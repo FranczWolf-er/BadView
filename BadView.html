@@ -132,6 +132,7 @@ progress{width:100%}
     <div id="imgwrap">
       <div id="empty">
         <p><b>Začněte tlačítkem „Otevřít složku s fotkami“.</b></p>
+        <p>Rozdělaná práce se průběžně ukládá v prohlížeči. Po opětovném otevření stejné složky ji aplikace nabídne obnovit.</p>
         <p>Originály se nikdy nemění. Při exportu se vybrané fotky zkopírují do zvolené složky a pojmenují podle matrice.</p>
         <p class="help">
           <kbd>←</kbd> <kbd>→</kbd> předchozí / další fotka<br>
@@ -403,7 +404,6 @@ $('typeSel').addEventListener('change', e => {
 $('btnOpen').addEventListener('click', openFolder);
 async function openFolder(){
   if (!window.showDirectoryPicker){ alert('Tento prohlížeč neumí pracovat se složkami. Použijte prosím Google Chrome nebo Microsoft Edge.'); return; }
-  if (hasAssignments() && !confirm('Otevřením nové složky se ztratí současné přiřazení fotek. Pokračovat?')) return;
   let dir;
   try { dir = await window.showDirectoryPicker({id:'fotky-src', mode:'read'}); } catch(e){ return; }
   $('status').textContent = 'Načítám…';
@@ -420,6 +420,7 @@ async function openFolder(){
   photos.sort((a,b) => (a.date - b.date) || a.name.localeCompare(b.name, 'cs', {numeric:true}));
   thumbQueue.length = 0;
   state.photos = photos; state.srcDir = dir; state.idx = photos.length ? 0 : -1; state.numBuf = '';
+  restoreWork();
   buildThumbs();
   setFilter("all");
   if (!photos.length) toast('Ve složce nejsou žádné fotky JPG.', true);
@@ -594,6 +595,7 @@ function renderSide(){
   cur?.scrollIntoView({block:'nearest'});
 }
 function renderAll(){
+  scheduleSave();
   renderViewer(); renderSide(); renderFltPart();
   state.photos.forEach(renderThumb);
   const a = state.photos.filter(p => p.partId).length;
@@ -612,7 +614,7 @@ note.addEventListener('focus', () => { noteBefore = note.value; });
 note.addEventListener('input', () => {
   const p = state.photos[state.idx]; if (!p) return;
   p.note = note.value; renderThumb(p, state.idx);
-  renderInfo();
+  renderInfo(); scheduleSave();
 });
 note.addEventListener('keydown', e => {
   if (e.key === 'Enter'){ e.preventDefault(); note.value = note.value.trim(); note.dispatchEvent(new Event('input')); note.blur(); }
@@ -703,7 +705,40 @@ $('img').addEventListener('click', e => {
   w.classList.add('zoom');
   w.scrollLeft = fx*img.naturalWidth - w.clientWidth/2; w.scrollTop = fy*img.naturalHeight - w.clientHeight/2;
 });
-window.addEventListener('beforeunload', e => { if (hasAssignments()){ e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', () => saveWork());
+
+/* ================== Uložení rozdělané práce ================== */
+const LS_WORK = 'fotoprohlidky.prace.';
+const workKey = () => state.srcDir ? LS_WORK + state.srcDir.name : null;
+let saveT = null;
+function scheduleSave(){ clearTimeout(saveT); saveT = setTimeout(saveWork, 400); }
+function saveWork(){
+  const k = workKey(); if (!k) return;
+  const items = {};
+  state.photos.forEach(p => {
+    if (!p.partId && !p.note && !p.defect && !(p.shapes && p.shapes.length)) return;
+    const part = p.partId && partById(p.partId);
+    items[p.name] = {partId:p.partId, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, shapes:p.shapes || []};
+  });
+  if (!Object.keys(items).length){ try { localStorage.removeItem(k); } catch(e){} return; }
+  lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, items}));
+}
+function restoreWork(){
+  const k = workKey(); let w = null;
+  try { w = JSON.parse(lsGet(k)); } catch(e){}
+  if (!w || !w.items) return;
+  const n = state.photos.filter(p => w.items[p.name]).length;
+  if (!n) return;
+  if (!confirm(`Pro složku „${state.srcDir.name}“ je uložená rozdělaná práce z ${fmtDate(new Date(w.t))} (${n} fotek).\n\nOK = pokračovat v ní, Zrušit = začít znovu.`)){ try { localStorage.removeItem(k); } catch(e){} return; }
+  if (w.typeKey && types.find(t => t.key === w.typeKey)){ state.typeKey = w.typeKey; lsSet(LS_TYPE, w.typeKey); $('typeSel').value = w.typeKey; }
+  const parts = curType().parts;
+  state.photos.forEach(p => {
+    const it = w.items[p.name]; if (!it) return;
+    const part = parts.find(x => x.id === it.partId) || parts.find(x => x.num === it.num && x.name === it.partName);
+    p.partId = part ? part.id : null; p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || [];
+  });
+  toast('Rozdělaná práce obnovena');
+}
 
 /* ================== Editor matrice ================== */
 let mx = null, mxKey = null; // pracovní kopie
