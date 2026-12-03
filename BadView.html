@@ -53,7 +53,7 @@ header .sp{flex:1}
 .part:hover{background:var(--panel2)}
 .part .n{width:28px;color:var(--muted);font-variant-numeric:tabular-nums}
 .part .nm{flex:1}
-.part .c{font-size:12px;background:var(--bg);border-radius:10px;padding:0 7px;color:var(--muted);visibility:hidden}
+.part .c{cursor:pointer;font-size:12px;background:var(--bg);border-radius:10px;padding:0 7px;color:var(--muted);visibility:hidden}
 .part.has .c{visibility:visible;color:var(--ok)}
 .part.cur{background:var(--sel);border-left-color:var(--accent)}
 .part.match{outline:1px solid var(--warn);outline-offset:-1px}
@@ -112,6 +112,7 @@ progress{width:100%}
     <label><input type="radio" name="flt" value="all" checked> vše</label>
     <label><input type="radio" name="flt" value="un"> nepřiřazené</label>
     <label><input type="radio" name="flt" value="as"> přiřazené</label>
+    <select id="fltPart" style="width:100%;padding:3px 4px;font-size:12px"><option value="">jen jedna část…</option></select>
     <span id="counts" style="width:100%"></span>
   </div>
   <div id="thumbs"></div>
@@ -362,7 +363,7 @@ $('typeSel').addEventListener('change', e => {
   state.photos.forEach(p => p.partId = null);
   state.typeKey = nk; lsSet(LS_TYPE, nk);
   e.target.blur();
-  renderAll();
+  setFilter("all");
 });
 
 /* ================== Načtení složky ================== */
@@ -387,7 +388,7 @@ async function openFolder(){
   thumbQueue.length = 0;
   state.photos = photos; state.srcDir = dir; state.idx = photos.length ? 0 : -1; state.numBuf = '';
   buildThumbs();
-  renderAll();
+  setFilter("all");
   if (!photos.length) toast('Ve složce nejsou žádné fotky JPG.', true);
 }
 
@@ -426,11 +427,36 @@ function renderThumb(p, i){
   if (p.note){ if (!n){ n = document.createElement('span'); n.className = 'nt'; n.textContent = 'P'; el.appendChild(n); } n.title = p.note; }
   else if (n) n.remove();
 }
-function passFilter(p){ return state.filter === 'all' || (state.filter === 'un' ? !p.partId : !!p.partId); }
-document.querySelectorAll('input[name=flt]').forEach(r => r.addEventListener('change', e => {
-  state.filter = e.target.value; e.target.blur();
+function passFilter(p){
+  const f = state.filter;
+  if (f === 'all') return true;
+  if (f === 'un') return !p.partId;
+  if (f === 'as') return !!p.partId;
+  return p.partId === f.slice(2);
+}
+function setFilter(f){
+  state.filter = f;
+  document.querySelectorAll('input[name=flt]').forEach(r => r.checked = r.value === f);
+  $('fltPart').value = f.startsWith('p:') ? f : '';
   if (state.idx >= 0 && !passFilter(state.photos[state.idx])){ const n = nextIdx(1, true); if (n >= 0) state.idx = n; }
   renderAll();
+  state.photos[state.idx]?.el?.scrollIntoView({block:'center'});
+}
+function renderFltPart(){
+  const s = $('fltPart'), counts = {};
+  state.photos.forEach(x => { if (x.partId) counts[x.partId] = (counts[x.partId] || 0) + 1; });
+  s.innerHTML = '<option value="">jen jedna část…</option>';
+  curType().parts.filter(p => counts[p.id]).forEach(p => {
+    const o = document.createElement('option'); o.value = 'p:' + p.id; o.textContent = `${pad2(p.num)} ${p.name} (${counts[p.id]})`; s.appendChild(o);
+  });
+  if (state.filter.startsWith('p:') && !counts[state.filter.slice(2)]){
+    const o = document.createElement('option'); o.value = state.filter; o.textContent = '(část bez fotek)'; s.appendChild(o);
+  }
+  s.value = state.filter.startsWith('p:') ? state.filter : '';
+}
+$('fltPart').addEventListener('change', e => { e.target.blur(); setFilter(e.target.value || 'all'); });
+document.querySelectorAll('input[name=flt]').forEach(r => r.addEventListener('change', e => {
+  e.target.blur(); setFilter(e.target.value);
 }));
 
 /* ================== Navigace ================== */
@@ -460,15 +486,15 @@ function assign(partId){
   if ($('autoNext').checked){
     const i = nextIdx(1, false);
     if (i >= 0) { go(i); return; }
-    // poslední fotka nebo filtr „nepřiřazené“
-    const w = nextIdx(1, true);
-    if (w >= 0 && state.filter === 'un') { go(w); return; }
   }
+  if (!passFilter(p)){ const w = nextIdx(1, true); if (w >= 0) { go(w); return; } }
   renderAll();
 }
 function unassign(){
   const p = state.photos[state.idx]; if (!p || !p.partId) return;
-  p.partId = null; toast('Přiřazení zrušeno'); renderAll();
+  p.partId = null; toast('Přiřazení zrušeno');
+  if (!passFilter(p)){ const w = nextIdx(1, true); if (w >= 0) { go(w); return; } }
+  renderAll();
 }
 function commitNum(){
   if (!state.numBuf) return;
@@ -520,13 +546,15 @@ function renderSide(){
     d.innerHTML = `<span class="n">${s2}</span><span class="nm"></span><span class="c">${counts[part.id] || 0}</span>`;
     d.querySelector('.nm').textContent = part.name;
     d.addEventListener('click', () => { state.numBuf = ''; if (state.idx >= 0) assign(part.id); });
+    const c = d.querySelector('.c'); c.title = 'Zobrazit jen fotky této části';
+    c.addEventListener('click', ev => { ev.stopPropagation(); setFilter(state.filter === 'p:' + part.id ? 'all' : 'p:' + part.id); });
     box.appendChild(d);
   });
   const cur = box.querySelector('.part.match') || box.querySelector('.part.cur');
   cur?.scrollIntoView({block:'nearest'});
 }
 function renderAll(){
-  renderViewer(); renderSide();
+  renderViewer(); renderSide(); renderFltPart();
   state.photos.forEach(renderThumb);
   const a = state.photos.filter(p => p.partId).length;
   $('counts').textContent = state.photos.length ? `Přiřazeno ${a} z ${state.photos.length}` : '';
