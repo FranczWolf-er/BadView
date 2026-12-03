@@ -534,7 +534,18 @@ function drawThumb(p){
   cv.width = sw ? p.tb.height : p.tb.width; cv.height = sw ? p.tb.width : p.tb.height;
   drawRotated(cv.getContext('2d'), p.tb, rot);
 }
-function pushUndo(){}
+const undoStack = [];
+const snapOf = p => ({p, partId:p.partId, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || []))});
+function pushUndo(p, snap){ undoStack.push(snap || snapOf(p)); if (undoStack.length > 200) undoStack.shift(); }
+function undo(){
+  const u = undoStack.pop(); if (!u){ toast('Není co vrátit'); return; }
+  const p = u.p, i = state.photos.indexOf(p); if (i < 0) return;
+  const imgChanged = (p.rot || 0) !== u.rot || JSON.stringify(p.shapes || []) !== JSON.stringify(u.shapes);
+  p.partId = u.partId; p.note = u.note; p.defect = u.defect; p.rot = u.rot; p.shapes = u.shapes;
+  if (imgChanged){ if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; } drawThumb(p); }
+  if (!passFilter(p)) setFilter('all');
+  go(i); toast('Vráceno');
+}
 async function rotatePhoto(){
   const p = state.photos[state.idx]; if (!p) return;
   pushUndo(p);
@@ -617,6 +628,7 @@ function step(dir){ const i = nextIdx(dir, false); if (i >= 0) go(i); }
 /* ================== Přiřazení ================== */
 function assign(partId){
   const p = state.photos[state.idx]; if (!p) return;
+  pushUndo(p);
   p.partId = partId;
   const part = partById(partId);
   toast(`${pad2(part.num)} ${part.name}`);
@@ -629,6 +641,7 @@ function assign(partId){
 }
 function unassign(){
   const p = state.photos[state.idx]; if (!p || !p.partId) return;
+  pushUndo(p);
   p.partId = null; toast('Přiřazení zrušeno');
   if (!passFilter(p)){ const w = nextIdx(1, true); if (w >= 0) { go(w); return; } }
   renderAll();
@@ -713,7 +726,9 @@ function renderAll(){
 /* ================== Poznámka ================== */
 const note = $('note');
 let noteBefore = '';
-note.addEventListener('focus', () => { noteBefore = note.value; });
+let noteSnap = null;
+note.addEventListener('focus', () => { noteBefore = note.value; const p = state.photos[state.idx]; noteSnap = p ? snapOf(p) : null; });
+note.addEventListener('blur', () => { if (noteSnap && noteSnap.p.note !== noteSnap.note) pushUndo(noteSnap.p, noteSnap); noteSnap = null; });
 note.addEventListener('input', () => {
   const p = state.photos[state.idx]; if (!p) return;
   p.note = note.value; renderThumb(p, state.idx);
@@ -739,7 +754,7 @@ function nextUnassigned(){
 $('btnNextUn').addEventListener('click', e => { e.target.blur(); nextUnassigned(); });
 function toggleDefect(){
   const p = state.photos[state.idx]; if (!p) return;
-  p.defect = !p.defect; toast(p.defect ? 'Označeno jako závada' : 'Závada zrušena');
+  pushUndo(p); p.defect = !p.defect; toast(p.defect ? 'Označeno jako závada' : 'Závada zrušena');
   if (!passFilter(p)){ const w = nextIdx(1, true); if (w >= 0) { go(w); return; } }
   renderAll();
 }
@@ -764,7 +779,7 @@ function compareStep(dir){
 function compareRemove(side){
   const a = state.idx, b = cmp.other, partId = state.photos[a].partId;
   const gone = side === 1 ? a : b;
-  state.photos[gone].partId = null;
+  pushUndo(state.photos[gone]); state.photos[gone].partId = null;
   toast(`Fotka ${state.photos[gone].name} odebrána z části`);
   const rest = state.photos.map((x, j) => j).filter(j => state.photos[j].partId === partId);
   if (rest.length < 2){ if (side === 1) state.idx = b; compareOff(); return; }
@@ -880,7 +895,7 @@ $('drUndo').addEventListener('click', () => { dr.shapes.pop(); redraw(); });
 $('drClear').addEventListener('click', () => { if (dr.shapes.length && confirm('Smazat celou kresbu?')){ dr.shapes = []; redraw(); } });
 function closeDraw(save){
   if (save){
-    const p = dr.photo; p.shapes = dr.shapes;
+    const p = dr.photo; pushUndo(p); p.shapes = dr.shapes;
     if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; }
   }
   dr.bmp = null;
@@ -906,6 +921,7 @@ document.addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')) return;
   const t = e.target;
   if (t && (t.tagName === 'INPUT' && (t.type === 'text' || t.type === 'number')) ) return;
+  if (e.ctrlKey && !e.altKey && (e.key === 'z' || e.key === 'Z')){ e.preventDefault(); undo(); return; }
   if (e.ctrlKey || e.altKey || e.metaKey) return;
   if (cmp.on){
     if (e.key === 'ArrowRight'){ e.preventDefault(); compareStep(1); }
