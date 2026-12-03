@@ -282,5 +282,79 @@
         "name": "Cizi zarizeni"
       }
     ]
+  },
+  {
+    "key": "zed",
+    "name": "Opěrná zeď",
+    "parts": [
+      {
+        "num": 1,
+        "name": "Pohled po smeru staniceni"
+      },
+      {
+        "num": 2,
+        "name": "Pohled proti smeru staniceni"
+      },
+      {
+        "num": 3,
+        "name": "Celkovy pohled na zed"
+      },
+      {
+        "num": 4,
+        "name": "Zacatek zdi"
+      },
+      {
+        "num": 5,
+        "name": "Konec zdi"
+      },
+      {
+        "num": 6,
+        "name": "Lic zdi"
+      },
+      {
+        "num": 7,
+        "name": "Koruna zdi"
+      },
+      {
+        "num": 8,
+        "name": "Rimsa"
+      },
+      {
+        "num": 9,
+        "name": "Dilatacni spary"
+      },
+      {
+        "num": 10,
+        "name": "Zaklad a pata zdi"
+      },
+      {
+        "num": 11,
+        "name": "Odvodnovaci otvory"
+      },
+      {
+        "num": 12,
+        "name": "Rubova drenaz"
+      },
+      {
+        "num": 13,
+        "name": "Zabradli"
+      },
+      {
+        "num": 14,
+        "name": "Svodidlo"
+      },
+      {
+        "num": 15,
+        "name": "Vozovka"
+      },
+      {
+        "num": 16,
+        "name": "Okoli zdi"
+      },
+      {
+        "num": 17,
+        "name": "Cizi zarizeni"
+      }
+    ]
   }
 ]

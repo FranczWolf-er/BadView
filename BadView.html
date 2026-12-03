@@ -298,6 +298,12 @@ const DEFAULT_TYPES = [
     [12,'Zabradli vpravo'],[13,'Svodidlo vpravo'],[14,'Zabradelni svodidlo vpravo'],[15,'Ulicni vpust vpravo'],[16,'Mriz vpravo'],
     [17,'Zabradli vlevo'],[18,'Svodidlo vlevo'],[19,'Zabradelni svodidlo vlevo'],[20,'Ulicni vpust vlevo'],[21,'Mriz vlevo'],
     [22,'Okoli propustku vpravo'],[23,'Okoli propustku vlevo'],[24,'Cizi zarizeni']
+  ]},
+  {key:'zed', name:'Opěrná zeď', parts:[
+    [1,'Pohled po smeru staniceni'],[2,'Pohled proti smeru staniceni'],[3,'Celkovy pohled na zed'],
+    [4,'Zacatek zdi'],[5,'Konec zdi'],[6,'Lic zdi'],[7,'Koruna zdi'],[8,'Rimsa'],
+    [9,'Dilatacni spary'],[10,'Zaklad a pata zdi'],[11,'Odvodnovaci otvory'],[12,'Rubova drenaz'],
+    [13,'Zabradli'],[14,'Svodidlo'],[15,'Vozovka'],[16,'Okoli zdi'],[17,'Cizi zarizeni']
   ]}
 ];
 const OLD_DEFAULT_NUMS = {"most": [1, 2, 3, 4, 10, 11, 12, 15, 16, 17, 18, 35, 36, 37, 40, 41, 42, 43, 44, 45, 51, 52, 53, 54, 55, 60, 65, 66, 70, 71, 73, 74, 75, 76, 80, 81, 82, 83, 84, 85, 86, 87, 88, 90], "propustek": [1, 2, 5, 6, 7, 8, 10, 11, 12, 13, 20, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 41, 42, 45]};
@@ -315,7 +321,7 @@ function validTypes(x){
     t.parts.every(p => p && Number.isFinite(p.num) && typeof p.name==='string'));
 }
 function loadTypes(){
-  try { const x = JSON.parse(lsGet(LS_MATRIX)); if (validTypes(x)) { x.forEach(t => { t.parts.forEach(p => { if (!p.id) p.id = uid(); }); const o = OLD_DEFAULT_NUMS[t.key]; if (o && o.length === t.parts.length && t.parts.every((p, i) => p.num === o[i])) t.parts.forEach((p, i) => p.num = i + 1); }); return x; } } catch(e){}
+  try { const x = JSON.parse(lsGet(LS_MATRIX)); if (validTypes(x)) { if (!lsGet('fotoprohlidky.zed.v1')){ lsSet('fotoprohlidky.zed.v1', '1'); if (!x.find(t => t.key === 'zed')) x.push(buildDefaults().find(t => t.key === 'zed')); } x.forEach(t => { t.parts.forEach(p => { if (!p.id) p.id = uid(); }); const o = OLD_DEFAULT_NUMS[t.key]; if (o && o.length === t.parts.length && t.parts.every((p, i) => p.num === o[i])) t.parts.forEach((p, i) => p.num = i + 1); }); return x; } } catch(e){}
   return buildDefaults();
 }
 let types = loadTypes();
@@ -804,7 +810,7 @@ $('mxDelType').addEventListener('click', () => {
   mx.splice(mx.indexOf(t), 1); mxKey = mx[0].key; renderMx();
 });
 $('mxReset').addEventListener('click', () => {
-  if (!confirm('Obnovit výchozí matrice Most a Propustek? Vaše úpravy těchto dvou typů se přepíšou (vlastní typy zůstanou).')) return;
+  if (!confirm('Obnovit výchozí matrice Most, Propustek a Opěrná zeď? Vaše úpravy těchto typů se přepíšou (vlastní typy zůstanou).')) return;
   const def = buildDefaults();
   def.forEach(d => { const i = mx.findIndex(t => t.key === d.key); if (i >= 0) mx[i] = d; else mx.unshift(d); });
   if (!mx.find(t => t.key === mxKey)) mxKey = mx[0].key;
