@@ -11,7 +11,7 @@ Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Ed
 1. Vyberte typ objektu (Most, Propustek nebo vlastní typ).
 2. Klikněte na **Otevřít složku s fotkami**, nebo na **Otevřít vybrané fotky…**, kde v okně se soubory vidíte náhledy a vyberete jen některé fotky (Ctrl / Shift). Fotky (JPG) se seřadí podle data pořízení.
 3. Ke každé vybrané fotce přiřaďte část konstrukce.
-4. **Exportovat kopie…** ukáže seznam nových názvů. Pak vyberete cílovou složku a fotky se do ní zkopírují. Originály zůstávají beze změny.
+4. **Exportovat kopie…** ukáže seznam nových názvů a fotky zkopíruje. Výchozí cíl je podsložka `Export` ve složce s fotkami (název jde změnit). Druhá možnost je vlastní složka: vyberete ji jednou přes **Změnit…** a aplikace si ji pamatuje. Originály zůstávají beze změny.
 
 ## Ovládání
 

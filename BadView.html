@@ -324,10 +324,12 @@ progress{width:100%}
       <div id="exProg" hidden><p id="exMsg"></p><progress id="exBar" value="0" max="1"></progress></div>
     </div>
     <div class="foot">
-      <span class="help">Originály zůstanou beze změny. Vše se uloží do jedné složky.</span>
+      <label id="exSubRow"><input type="radio" name="exMode" value="sub"> do podsložky ve složce s fotkami: <input type="text" id="exSubName" style="width:120px;padding:3px 6px"></label>
+      <label><input type="radio" name="exMode" value="last"> do složky: <b id="exLastName">nevybráno</b></label>
+      <button id="exPick">Změnit…</button>
       <span class="sp"></span>
       <button id="exClose">Zavřít</button>
-      <button id="exGo" class="primary">Vybrat cílovou složku a kopírovat</button>
+      <button id="exGo" class="primary">Kopírovat</button>
     </div>
   </div>
 </dialog>
@@ -1210,14 +1212,48 @@ $('btnExport').addEventListener('click', e => {
     tr.children[0].textContent = x.newName; tr.children[1].textContent = x.photo.name; tr.children[2].textContent = fmtDate(x.photo.date);
     body.appendChild(tr);
   });
-  $('exProg').hidden = true; $('exGo').disabled = false;
+  $('exProg').hidden = true; $('exGo').disabled = false; renderExTarget();
   $('dlgExport').showModal();
 });
 $('exClose').addEventListener('click', () => $('dlgExport').close());
+
+/* ---- cílová složka exportu ---- */
+const LS_EXMODE = 'fotoprohlidky.exportMode.v1', LS_EXSUB = 'fotoprohlidky.exportSub.v1';
+function idb(){ return new Promise((res, rej) => { const r = indexedDB.open('badview', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbGet(k){ try { const db = await idb(); return await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch(e){ return null; } }
+async function idbSet(k, v){ try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch(e){} }
+let lastOut = null;
+idbGet('lastOut').then(h => { lastOut = h || null; });
+async function canWrite(h){
+  try { const o = {mode:'readwrite'}; if (await h.queryPermission(o) === 'granted') return true; return await h.requestPermission(o) === 'granted'; } catch(e){ return false; }
+}
+function exMode(){ const m = lsGet(LS_EXMODE) || 'sub'; return (m === 'sub' && !state.srcDir) ? 'last' : m; }
+function renderExTarget(){
+  $('exSubRow').style.display = state.srcDir ? '' : 'none';
+  $('exSubName').value = lsGet(LS_EXSUB) || 'Export';
+  const m = exMode();
+  document.querySelectorAll('input[name=exMode]').forEach(r => r.checked = r.value === m);
+  $('exLastName').textContent = lastOut ? lastOut.name : 'nevybráno';
+}
+document.querySelectorAll('input[name=exMode]').forEach(r => r.addEventListener('change', e => lsSet(LS_EXMODE, e.target.value)));
+$('exSubName').addEventListener('input', e => { lsSet(LS_EXSUB, e.target.value); lsSet(LS_EXMODE, 'sub'); renderExTarget(); });
+async function pickOut(){
+  try { lastOut = await window.showDirectoryPicker({id:'fotky-out', mode:'readwrite', startIn: lastOut || state.startIn || 'pictures'}); } catch(e){ return null; }
+  idbSet('lastOut', lastOut); lsSet(LS_EXMODE, 'last'); renderExTarget(); return lastOut;
+}
+$('exPick').addEventListener('click', e => { e.target.blur(); pickOut(); });
+async function exportTarget(){
+  if (exMode() === 'sub'){
+    const name = cleanName(lsGet(LS_EXSUB) || 'Export') || 'Export';
+    if (!await canWrite(state.srcDir)){ alert('Bez povolení zápisu do složky s fotkami nejde podsložku vytvořit. Zvolte jinou cílovou složku.'); return null; }
+    try { return await state.srcDir.getDirectoryHandle(name, {create:true}); } catch(e){ alert('Podsložku se nepodařilo vytvořit: ' + e.message); return null; }
+  }
+  if (lastOut && await canWrite(lastOut)) return lastOut;
+  return await pickOut();
+}
 $('exGo').addEventListener('click', async () => {
   const plan = buildPlan(); if (!plan.length) return;
-  let dir;
-  try { dir = await window.showDirectoryPicker({id:'fotky-out', mode:'readwrite', startIn: state.startIn || 'pictures'}); } catch(e){ return; }
+  const dir = await exportTarget(); if (!dir) return;
   try { if (state.srcDir && await dir.isSameEntry(state.srcDir) && !confirm('Cílová složka je stejná jako složka s originály. Kopie se uloží vedle originálů. Pokračovat?')) return; } catch(e){}
   const exist = [];
   for (const x of plan){ try { await dir.getFileHandle(x.newName); exist.push(x.newName); } catch(e){} }
