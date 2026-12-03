@@ -731,8 +731,9 @@ function renderSide(){
     box.appendChild(d);
   });
   if (typeof layoutCols === 'function') layoutCols();
-  const cur = box.querySelector('.part.match') || box.querySelector('.part.cur');
-  cur?.scrollIntoView({block:'nearest'});
+  const ms = box.querySelectorAll('.part.match');
+  if (ms.length){ ms[ms.length-1].scrollIntoView({block:'nearest'}); ms[0].scrollIntoView({block:'nearest'}); }
+  else box.querySelector('.part.cur')?.scrollIntoView({block:'nearest'});
 }
 function renderAll(){
   scheduleSave();
