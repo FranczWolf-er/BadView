@@ -721,7 +721,7 @@ function renderSide(){
   curType().parts.forEach(part => {
     const d = document.createElement('div');
     const s = String(part.num), s2 = pad2(part.num);
-    const match = buf && (s.startsWith(buf) || s2.startsWith(buf));
+    const match = buf && s2.startsWith(buf);
     d.className = 'part' + (counts[part.id] ? ' has' : '') + (p && p.partId === part.id ? ' cur' : '') + (match ? ' match' : '') + (buf && !match ? ' dim' : '');
     d.innerHTML = `<span class="n">${s2}</span><span class="nm"></span><span class="c">${counts[part.id] || 0}</span>`;
     d.querySelector('.nm').textContent = part.name;
