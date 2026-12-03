@@ -57,7 +57,7 @@ header .sp{flex:1}
 #side{width:340px;min-width:220px;display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--line);min-height:0}
 #side .box{padding:10px 12px;border-bottom:1px solid var(--line)}
 #numrow{display:flex;gap:8px;align-items:center}
-#numbuf{font-size:22px;font-weight:700;min-width:60px;padding:2px 8px;border:1px dashed var(--line);border-radius:6px;text-align:center;color:var(--accent)}
+#numbuf{font-size:20px;font-weight:700;min-width:64px;padding:0 8px;border:1px dashed var(--line);border-radius:6px;text-align:center;color:var(--accent)}
 #numhint{font-size:12px;color:var(--muted)}
 #note{width:100%}
 #notelabel{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
@@ -126,7 +126,8 @@ progress{width:100%}
   <button id="btnExport" disabled>Export</button>
   <button id="btnHelp" title="Klávesové zkratky (?)">?</button>
   <span class="sp"></span>
-  <span id="status">Žádná složka</span>
+  <span id="status" hidden></span>
+  <div id="numbuf" title="Napište číslo části a stiskněte Enter">–</div>
 </header>
 
 <div id="main">
@@ -173,9 +174,6 @@ progress{width:100%}
   </div>
   <div id="sideResize" title="Táhnutím změníte šířku panelu"></div>
   <aside id="side">
-    <div class="box">
-      <div id="numrow"><div id="numbuf">–</div><div id="numhint">Napište číslo části a stiskněte Enter</div></div>
-    </div>
     <div class="box">
       <label id="notelabel" for="note">Poznámka k fotce (N) – např. závada</label>
       <div style="display:flex;gap:6px"><input id="note" type="text" placeholder="bez poznámky" list="defectList" autocomplete="off" disabled style="flex:1"><button id="btnDefects" title="Upravit seznam častých závad">Závady…</button></div>
