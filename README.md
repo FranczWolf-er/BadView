@@ -22,8 +22,18 @@ Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Ed
 | `←` `→` | předchozí / další fotka |
 | `N` | poznámka k fotce (např. závada), `Enter` uloží |
 | `Delete` | zrušit přiřazení |
+| `Z` | označit fotku se závadou (červený rámeček) |
+| `U` | skok na další nepřiřazenou fotku |
+| `C` | porovnat s jinou fotkou stejné části (← → přepíná, Esc konec) |
+| `D` | kreslení do fotky: rámeček, elipsa, čára, šipka, text (vypálí se jen do exportované kopie) |
 | `Esc` | smazat napsané číslo |
 | klik do fotky | přiblížit / oddálit |
+
+## Další funkce
+
+- Miniatury jsou vlevo a filtrují se na vše, nepřiřazené, přiřazené, se závadou nebo jen jednu část. Kliknutím na počet u části v matrici se zobrazí jen její fotky.
+- Tlačítko **Závady…** upraví seznam častých závad, které se nabízejí při psaní poznámky.
+- Rozdělaná práce se průběžně ukládá v prohlížeči. Po opětovném otevření stejné složky ji aplikace nabídne obnovit.
 
 ## Pojmenování výstupu
 

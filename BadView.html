@@ -34,6 +34,14 @@ header .sp{flex:1}
 #cmp figure{margin:0;display:flex;flex-direction:column;min-width:0;min-height:0}
 #cmp img{flex:1;min-height:0;width:100%;object-fit:contain}
 #cmp figcaption{padding:4px 8px;font-size:12px;background:var(--panel);text-align:center}
+#dlgDraw{width:98vw;max-width:98vw;height:96vh;max-height:96vh}
+#dlgDraw .dlg{height:96vh;max-height:96vh}
+#drWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#111;overflow:hidden}
+#drCanvas{cursor:crosshair;max-width:100%;max-height:100%}
+.tool.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
+.sw{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+.th .dr{position:absolute;right:2px;bottom:2px;background:var(--accent);color:#06121f;font-size:11px;font-weight:700;padding:0 4px;border-radius:3px}
 #imgwrap.zoom{overflow:auto;display:block}
 #imgwrap.zoom img{max-width:none;max-height:none;cursor:zoom-out}
 #empty{color:var(--muted);text-align:center;padding:40px;max-width:560px}
@@ -109,6 +117,7 @@ progress{width:100%}
   <button id="btnMatrix">Upravit matrici</button>
   <button id="btnFormat">Formát názvu</button>
   <button id="btnExport" disabled>Exportovat kopie…</button>
+  <button id="btnDraw" disabled>Kreslit (D)</button>
   <span class="sp"></span>
   <span id="status">Žádná složka</span>
 </header>
@@ -137,7 +146,7 @@ progress{width:100%}
         <p class="help">
           <kbd>←</kbd> <kbd>→</kbd> předchozí / další fotka<br>
           číslo části + <kbd>Enter</kbd> přiřadit (např. <kbd>3</kbd><kbd>2</kbd><kbd>Enter</kbd> = 32 Vozovka)<br>
-          <kbd>N</kbd> napsat poznámku (Enter uloží) · <kbd>Z</kbd> označit závadu · <kbd>C</kbd> porovnat s jinou fotkou stejné části · <kbd>U</kbd> další nepřiřazená · <kbd>Delete</kbd> zrušit přiřazení · <kbd>Esc</kbd> smazat napsané číslo
+          <kbd>N</kbd> napsat poznámku (Enter uloží) · <kbd>Z</kbd> označit závadu · <kbd>D</kbd> kreslit do fotky · <kbd>C</kbd> porovnat s jinou fotkou stejné části · <kbd>U</kbd> další nepřiřazená · <kbd>Delete</kbd> zrušit přiřazení · <kbd>Esc</kbd> smazat napsané číslo
         </p>
       </div>
       <img id="img" alt="" hidden>
@@ -247,6 +256,30 @@ progress{width:100%}
       <button id="dfCancel">Zrušit</button>
       <button id="dfSave" class="primary">Uložit</button>
     </div>
+  </div>
+</dialog>
+
+<!-- Kreslení -->
+<dialog id="dlgDraw">
+  <div class="dlg">
+    <div class="foot" style="border-top:0;border-bottom:1px solid var(--line)">
+      <b>Kreslení do fotky</b>
+      <button class="tool" data-t="rect" title="R">Rámeček (R)</button>
+      <button class="tool" data-t="ellipse" title="E">Elipsa (E)</button>
+      <button class="tool" data-t="line" title="L">Čára (L)</button>
+      <button class="tool" data-t="arrow" title="A">Šipka (A)</button>
+      <button class="tool" data-t="text" title="T">Text (T)</button>
+      <span id="drColors" style="display:flex;gap:6px;margin-left:8px"></span>
+      <label>Tloušťka <select id="drW"><option value="2">tenká</option><option value="4" selected>střední</option><option value="7">silná</option><option value="11">velmi silná</option></select></label>
+      <label>Písmo <select id="drFs"><option value="25">malé</option><option value="40" selected>střední</option><option value="60">velké</option></select></label>
+      <span class="sp"></span>
+      <button id="drUndo" title="Ctrl+Z">Zpět</button>
+      <button id="drClear">Smazat vše</button>
+      <button id="drCancel">Zrušit</button>
+      <button id="drOk" class="primary">Hotovo</button>
+    </div>
+    <div id="drWrap"><canvas id="drCanvas"></canvas></div>
+    <div class="foot help" style="padding:4px 16px">Kresba se vypálí jen do exportované kopie, originál zůstane beze změny. Datum pořízení (EXIF) se v kopii zachová.</div>
   </div>
 </dialog>
 
@@ -466,6 +499,8 @@ function renderThumb(p, i){
   el.classList.toggle('def', !!p.defect);
   let z = el.querySelector('.zd');
   if (p.defect){ if (!z){ z = document.createElement('span'); z.className = 'zd'; z.textContent = 'ZÁVADA'; el.appendChild(z); } } else if (z) z.remove();
+  let dr = el.querySelector('.dr');
+  if (p.shapes && p.shapes.length){ if (!dr){ dr = document.createElement('span'); dr.className = 'dr'; dr.textContent = '✎'; el.appendChild(dr); } } else if (dr) dr.remove();
   let n = el.querySelector('.nt');
   if (p.note){ if (!n){ n = document.createElement('span'); n.className = 'nt'; n.textContent = 'P'; el.appendChild(n); } n.title = p.note; }
   else if (n) n.remove();
@@ -557,7 +592,11 @@ function renderViewer(){
   if (state.curUrl){ URL.revokeObjectURL(state.curUrl); state.curUrl = null; }
   if (!p){ img.hidden = true; $('empty').hidden = false; renderInfo(); return; }
   $('empty').hidden = true; img.hidden = false;
-  state.curUrl = URL.createObjectURL(p.file); img.src = state.curUrl;
+  if (p.shapes && p.shapes.length){
+    if (p.compUrl) img.src = p.compUrl;
+    else { state.curUrl = URL.createObjectURL(p.file); img.src = state.curUrl;
+      composite(p).then(b => { p.compUrl = URL.createObjectURL(b); if (state.photos[state.idx] === p && !cmp.on) img.src = p.compUrl; }); }
+  } else { state.curUrl = URL.createObjectURL(p.file); img.src = state.curUrl; }
   renderInfo();
 }
 function renderInfo(){
@@ -611,6 +650,7 @@ function renderAll(){
   $('btnNextUn').disabled = a === tot;
   $('status').textContent = state.srcDir ? `Složka: ${state.srcDir.name} (${state.photos.length} fotek)` : 'Žádná složka';
   $('btnExport').disabled = !a;
+  $('btnDraw').disabled = state.idx < 0;
 }
 
 /* ================== Poznámka ================== */
@@ -675,6 +715,120 @@ function renderCompare(){
   toast(`Porovnání: ${pad2(part.num)} ${part.name} (${samePart().length + 1} fotek)`);
 }
 
+/* ================== Kreslení ================== */
+const COLORS = ['#ff2020','#ffd400','#ffffff','#000000','#1e6bff','#00c853'];
+const dr = {tool:'rect', color:COLORS[0], shapes:[], bmp:null, cur:null, photo:null, scale:1};
+function drawShape(ctx, sh, base){
+  ctx.save();
+  ctx.strokeStyle = ctx.fillStyle = sh.color; ctx.lineWidth = sh.w * base; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const {x1, y1, x2, y2} = sh;
+  if (sh.t === 'rect'){ ctx.strokeRect(Math.min(x1,x2), Math.min(y1,y2), Math.abs(x2-x1), Math.abs(y2-y1)); }
+  else if (sh.t === 'ellipse'){ ctx.beginPath(); ctx.ellipse((x1+x2)/2, (y1+y2)/2, Math.abs(x2-x1)/2, Math.abs(y2-y1)/2, 0, 0, Math.PI*2); ctx.stroke(); }
+  else if (sh.t === 'line' || sh.t === 'arrow'){
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    if (sh.t === 'arrow'){
+      const a = Math.atan2(y2-y1, x2-x1), h = sh.w*base*3 + 12*base;
+      ctx.beginPath(); ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - h*Math.cos(a - 0.45), y2 - h*Math.sin(a - 0.45));
+      ctx.lineTo(x2 - h*Math.cos(a + 0.45), y2 - h*Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
+    }
+  } else if (sh.t === 'text'){
+    const fs = sh.fs * base; ctx.font = `bold ${fs}px Segoe UI, Arial, sans-serif`; ctx.textBaseline = 'top';
+    ctx.lineWidth = Math.max(2, fs/8); ctx.strokeStyle = sh.color === '#000000' ? '#fff' : '#000';
+    sh.text.split('\n').forEach((ln, i) => { ctx.strokeText(ln, x1, y1 + i*fs*1.15); ctx.fillText(ln, x1, y1 + i*fs*1.15); });
+  }
+  ctx.restore();
+}
+const baseOf = (w, h) => Math.max(w, h) / 1000;
+async function composite(p){
+  const bmp = await createImageBitmap(p.file);
+  const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+  const ctx = c.getContext('2d'); ctx.drawImage(bmp, 0, 0);
+  const base = baseOf(bmp.width, bmp.height); bmp.close();
+  p.shapes.forEach(sh => drawShape(ctx, sh, base));
+  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+}
+// přenést EXIF z originálu do nové JPEG (orientace nastavena na 1, pixely jsou už otočené)
+async function compositeWithExif(p){
+  const blob = await composite(p);
+  try {
+    const orig = new Uint8Array(await p.file.slice(0, 256*1024).arrayBuffer());
+    const v = new DataView(orig.buffer); let off = 2, app1 = null;
+    while (off + 4 <= orig.length){
+      const m = v.getUint16(off), len = v.getUint16(off+2);
+      if ((m & 0xFF00) !== 0xFF00 || m === 0xFFDA) break;
+      if (m === 0xFFE1 && v.getUint32(off+4) === 0x45786966){ app1 = orig.slice(off, off + 2 + len); break; }
+      off += 2 + len;
+    }
+    if (!app1) return blob;
+    const a = new DataView(app1.buffer), t = 10, le = a.getUint16(t) === 0x4949;
+    const ifd = t + a.getUint32(t+4, le), n = a.getUint16(ifd, le);
+    for (let i = 0; i < n; i++){ const e = ifd + 2 + i*12; if (a.getUint16(e, le) === 0x0112) a.setUint16(e+8, 1, le); }
+    const nb = new Uint8Array(await blob.arrayBuffer());
+    let k = 2; // přeskočit JFIF APP0 nové fotky
+    if (nb[2] === 0xFF && nb[3] === 0xE0) k = 4 + ((nb[4] << 8) | nb[5]);
+    return new Blob([nb.slice(0, 2), app1, nb.slice(k)], {type:'image/jpeg'});
+  } catch(e){ return blob; }
+}
+async function openDraw(){
+  const p = state.photos[state.idx]; if (!p) return;
+  dr.photo = p; dr.shapes = (p.shapes || []).map(x => ({...x})); dr.cur = null;
+  dr.bmp = await createImageBitmap(p.file);
+  const c = $('drCanvas'); c.width = dr.bmp.width; c.height = dr.bmp.height;
+  setTool(dr.tool); renderColors(); $('dlgDraw').showModal(); redraw();
+}
+function redraw(){
+  const c = $('drCanvas'), ctx = c.getContext('2d'), base = baseOf(c.width, c.height);
+  ctx.drawImage(dr.bmp, 0, 0);
+  dr.shapes.forEach(sh => drawShape(ctx, sh, base));
+  if (dr.cur) drawShape(ctx, dr.cur, base);
+}
+function setTool(t){ dr.tool = t; document.querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.t === t)); }
+function renderColors(){
+  const box = $('drColors'); box.innerHTML = '';
+  COLORS.forEach(col => { const b = document.createElement('button'); b.className = 'sw' + (col === dr.color ? ' on' : ''); b.style.background = col; b.title = col;
+    b.addEventListener('click', () => { dr.color = col; renderColors(); }); box.appendChild(b); });
+}
+document.querySelectorAll('.tool').forEach(b => b.addEventListener('click', () => setTool(b.dataset.t)));
+function canvasPt(e){ const c = $('drCanvas'), r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; }
+$('drCanvas').addEventListener('pointerdown', e => {
+  const [x, y] = canvasPt(e);
+  if (dr.tool === 'text'){
+    const txt = prompt('Text:'); if (txt && txt.trim()){ dr.shapes.push({t:'text', x1:x, y1:y, x2:x, y2:y, color:dr.color, w:+$('drW').value, fs:+$('drFs').value, text:txt.trim()}); redraw(); }
+    return;
+  }
+  dr.cur = {t:dr.tool, x1:x, y1:y, x2:x, y2:y, color:dr.color, w:+$('drW').value};
+  $('drCanvas').setPointerCapture(e.pointerId);
+});
+$('drCanvas').addEventListener('pointermove', e => { if (!dr.cur) return; [dr.cur.x2, dr.cur.y2] = canvasPt(e); redraw(); });
+$('drCanvas').addEventListener('pointerup', () => {
+  if (!dr.cur) return;
+  if (Math.hypot(dr.cur.x2 - dr.cur.x1, dr.cur.y2 - dr.cur.y1) > 3) dr.shapes.push(dr.cur);
+  dr.cur = null; redraw();
+});
+$('drUndo').addEventListener('click', () => { dr.shapes.pop(); redraw(); });
+$('drClear').addEventListener('click', () => { if (dr.shapes.length && confirm('Smazat celou kresbu?')){ dr.shapes = []; redraw(); } });
+function closeDraw(save){
+  if (save){
+    const p = dr.photo; p.shapes = dr.shapes;
+    if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; }
+  }
+  dr.bmp && dr.bmp.close(); dr.bmp = null;
+  $('dlgDraw').close(); renderAll();
+}
+$('drCancel').addEventListener('click', () => closeDraw(false));
+$('drOk').addEventListener('click', () => closeDraw(true));
+$('dlgDraw').addEventListener('cancel', e => { e.preventDefault(); closeDraw(false); });
+$('dlgDraw').addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  const k = e.key.toLowerCase();
+  if (e.ctrlKey && k === 'z'){ e.preventDefault(); dr.shapes.pop(); redraw(); return; }
+  const m = {r:'rect', e:'ellipse', l:'line', a:'arrow', t:'text'}[k];
+  if (m && !e.ctrlKey){ e.preventDefault(); setTool(m); }
+});
+
+$('btnDraw').addEventListener('click', e => { e.target.blur(); openDraw(); });
+
 /* ================== Klávesnice ================== */
 document.addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')) return;
@@ -698,6 +852,7 @@ document.addEventListener('keydown', e => {
     case 'Home': e.preventDefault(); { const f = state.photos.findIndex(passFilter); if (f >= 0) go(f); } break;
     case 'End': e.preventDefault(); { for (let i = state.photos.length-1; i >= 0; i--) if (passFilter(state.photos[i])) { go(i); break; } } break;
     case 'Delete': e.preventDefault(); unassign(); break;
+    case 'd': case 'D': e.preventDefault(); openDraw(); break;
     case 'c': case 'C': e.preventDefault(); compareToggle(); break;
     case 'u': case 'U': e.preventDefault(); nextUnassigned(); break;
     case 'z': case 'Z': e.preventDefault(); toggleDefect(); break;
@@ -962,7 +1117,7 @@ $('exGo').addEventListener('click', async () => {
     try {
       const fh = await dir.getFileHandle(x.newName, {create:true});
       const ws = await fh.createWritable();
-      await ws.write(x.photo.file); await ws.close(); ok++;
+      await ws.write(x.photo.shapes && x.photo.shapes.length ? await compositeWithExif(x.photo) : x.photo.file); await ws.close(); ok++;
     } catch(e){ errs.push(`${x.newName}: ${e.message}`); }
     bar.value++;
   }
