@@ -33,7 +33,10 @@ header .sp{flex:1}
 #imgwrap.zoom img{max-width:none;max-height:none;cursor:zoom-out}
 #empty{color:var(--muted);text-align:center;padding:40px;max-width:560px}
 #empty kbd,.help kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
-#info{display:flex;gap:16px;align-items:center;padding:6px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+#info{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:3px 12px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:13px}
+#info .k{color:var(--muted)}
+#info .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#iNew{font-family:Consolas,monospace;color:var(--accent)}
 #info .assigned{font-weight:600}
 #info .assigned.none{color:var(--muted);font-weight:400}
 #info .muted{color:var(--muted)}
@@ -57,12 +60,12 @@ header .sp{flex:1}
 .part.dim{opacity:.35}
 .help{font-size:12px;color:var(--muted);line-height:1.7}
 
-#strip{height:132px;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line)}
-#stripbar{display:flex;gap:10px;align-items:center;padding:4px 12px;font-size:12px;color:var(--muted)}
+#strip{width:200px;display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line);min-height:0}
+#stripbar{display:flex;gap:4px 10px;flex-wrap:wrap;align-items:center;padding:6px 10px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
 #stripbar label{display:flex;gap:4px;align-items:center;cursor:pointer}
-#thumbs{flex:1;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:0 12px 8px;align-items:flex-start}
-.th{position:relative;flex:0 0 auto;height:92px;min-width:70px;border:2px solid transparent;border-radius:4px;cursor:pointer;background:#111;display:flex;align-items:center;justify-content:center}
-.th canvas{height:88px;display:block;border-radius:2px}
+#thumbs{flex:1;display:flex;flex-direction:column;gap:6px;overflow-y:auto;overflow-x:hidden;padding:8px 10px}
+.th{position:relative;flex:0 0 auto;min-height:60px;width:100%;border:2px solid transparent;border-radius:4px;cursor:pointer;background:#111;display:flex;align-items:center;justify-content:center}
+.th canvas{width:100%;height:auto;display:block;border-radius:2px}
 .th.cur{border-color:var(--accent)}
 .th .b{position:absolute;left:2px;top:2px;background:var(--ok);color:#062;font-size:11px;font-weight:700;padding:0 4px;border-radius:3px}
 .th .nt{position:absolute;right:2px;top:2px;background:var(--warn);color:#331;font-size:11px;font-weight:700;padding:0 4px;border-radius:3px}
@@ -84,7 +87,7 @@ tr.dup input.mx-num{border-color:var(--bad);color:var(--bad)}
 .err{color:var(--bad)}
 .okc{color:var(--ok)}
 .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:8px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:8px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
 #toast.show{opacity:1}
 #toast.bad{border-color:var(--bad);color:var(--bad)}
 progress{width:100%}
@@ -103,6 +106,17 @@ progress{width:100%}
 </header>
 
 <div id="main">
+<div id="strip">
+  <div id="stripbar">
+    <span>Zobrazit:</span>
+    <label><input type="radio" name="flt" value="all" checked> vše</label>
+    <label><input type="radio" name="flt" value="un"> nepřiřazené</label>
+    <label><input type="radio" name="flt" value="as"> přiřazené</label>
+    <span id="counts" style="width:100%"></span>
+  </div>
+  <div id="thumbs"></div>
+</div>
+
   <div id="viewer">
     <div id="imgwrap">
       <div id="empty">
@@ -110,18 +124,19 @@ progress{width:100%}
         <p>Originály se nikdy nemění. Při exportu se vybrané fotky zkopírují do zvolené složky a pojmenují podle matrice.</p>
         <p class="help">
           <kbd>←</kbd> <kbd>→</kbd> předchozí / další fotka<br>
-          číslo části + <kbd>Enter</kbd> přiřadit (např. <kbd>7</kbd><kbd>4</kbd><kbd>Enter</kbd> = 74 Vozovka)<br>
+          číslo části + <kbd>Enter</kbd> přiřadit (např. <kbd>3</kbd><kbd>2</kbd><kbd>Enter</kbd> = 32 Vozovka)<br>
           <kbd>N</kbd> napsat poznámku (Enter uloží) · <kbd>Delete</kbd> zrušit přiřazení · <kbd>Esc</kbd> smazat napsané číslo
         </p>
       </div>
       <img id="img" alt="" hidden>
     </div>
     <div id="info">
-      <span id="iPos" class="muted"></span>
-      <span id="iName"></span>
-      <span id="iDate" class="muted"></span>
-      <span class="sp" style="flex:1"></span>
-      <span id="iPart" class="assigned none"></span>
+      <span class="k">Fotka</span><span class="v" id="iPos"></span>
+      <span class="k">Část</span><span class="v" id="iPart"></span>
+      <span class="k">Soubor</span><span class="v" id="iName"></span>
+      <span class="k">Poznámka</span><span class="v" id="iNote"></span>
+      <span class="k">Pořízeno</span><span class="v" id="iDate"></span>
+      <span class="k">Nový název</span><span class="v" id="iNew"></span>
     </div>
   </div>
   <aside id="side">
@@ -137,18 +152,6 @@ progress{width:100%}
       <label><input type="checkbox" id="autoNext" checked> Po přiřazení přejít na další fotku</label>
     </div>
   </aside>
-</div>
-
-<div id="strip">
-  <div id="stripbar">
-    <span>Zobrazit:</span>
-    <label><input type="radio" name="flt" value="all" checked> vše</label>
-    <label><input type="radio" name="flt" value="un"> nepřiřazené</label>
-    <label><input type="radio" name="flt" value="as"> přiřazené</label>
-    <span class="sp" style="flex:1"></span>
-    <span id="counts"></span>
-  </div>
-  <div id="thumbs"></div>
 </div>
 
 <!-- Editor matrice -->
@@ -405,9 +408,8 @@ async function pumpThumbs(){
   while (thumbQueue.length){
     const p = thumbQueue.shift();
     try {
-      const bmp = await createImageBitmap(p.file, {resizeHeight:176, resizeQuality:'medium'});
+      const bmp = await createImageBitmap(p.file, {resizeWidth:360, resizeQuality:'medium'});
       const cv = p.el.querySelector('canvas'); cv.width = bmp.width; cv.height = bmp.height;
-      cv.style.width = Math.round(bmp.width/2) + 'px';
       cv.getContext('2d').drawImage(bmp, 0, 0); bmp.close();
     } catch(e){}
   }
@@ -445,7 +447,7 @@ function go(i){
   if (i < 0 || i >= state.photos.length) return;
   state.idx = i; $('imgwrap').classList.remove('zoom');
   renderAll();
-  state.photos[i].el?.scrollIntoView({block:'nearest', inline:'center'});
+  state.photos[i].el?.scrollIntoView({block:'center'});
 }
 function step(dir){ const i = nextIdx(dir, false); if (i >= 0) go(i); }
 
@@ -482,15 +484,23 @@ function commitNum(){
 function renderViewer(){
   const p = state.photos[state.idx], img = $('img');
   if (state.curUrl){ URL.revokeObjectURL(state.curUrl); state.curUrl = null; }
-  if (!p){ img.hidden = true; $('empty').hidden = false; ['iPos','iName','iDate','iPart'].forEach(id => $(id).textContent = ''); return; }
+  if (!p){ img.hidden = true; $('empty').hidden = false; renderInfo(); return; }
   $('empty').hidden = true; img.hidden = false;
   state.curUrl = URL.createObjectURL(p.file); img.src = state.curUrl;
+  renderInfo();
+}
+function renderInfo(){
+  const p = state.photos[state.idx];
+  const ids = ['iPos','iName','iDate','iPart','iNote','iNew'];
+  if (!p){ ids.forEach(id => $(id).textContent = ''); return; }
   $('iPos').textContent = `${state.idx+1} / ${state.photos.length}`;
   $('iName').textContent = p.name;
-  $('iDate').textContent = (p.exif ? 'pořízeno ' : 'změněno ') + fmtDate(p.date);
+  $('iDate').textContent = fmtDate(p.date) + (p.exif ? '' : ' (datum změny souboru)');
   const part = p.partId && partById(p.partId);
-  $('iPart').textContent = part ? `→ ${pad2(part.num)} ${part.name}${p.note ? ' - ' + p.note : ''}` : 'nepřiřazeno';
-  $('iPart').className = 'assigned' + (part ? '' : ' none');
+  $('iPart').textContent = part ? `${pad2(part.num)} ${part.name}` : 'nepřiřazeno';
+  $('iNote').textContent = p.note || '–';
+  const x = part && buildPlan().find(x => x.photo === p);
+  $('iNew').textContent = x ? x.newName : '–';
 }
 function renderSide(){
   const p = state.photos[state.idx];
@@ -531,8 +541,7 @@ note.addEventListener('focus', () => { noteBefore = note.value; });
 note.addEventListener('input', () => {
   const p = state.photos[state.idx]; if (!p) return;
   p.note = note.value; renderThumb(p, state.idx);
-  const part = p.partId && partById(p.partId);
-  if (part) $('iPart').textContent = `→ ${pad2(part.num)} ${part.name}${p.note ? ' - ' + p.note : ''}`;
+  renderInfo();
 });
 note.addEventListener('keydown', e => {
   if (e.key === 'Enter'){ e.preventDefault(); note.value = note.value.trim(); note.dispatchEvent(new Event('input')); note.blur(); }
