@@ -96,6 +96,7 @@ progress{width:100%}
   <label>Typ objektu: <select id="typeSel"></select></label>
   <button id="btnOpen" class="primary">Otevřít složku s fotkami</button>
   <button id="btnMatrix">Upravit matrici</button>
+  <button id="btnFormat">Formát názvu</button>
   <button id="btnExport" disabled>Exportovat kopie…</button>
   <span class="sp"></span>
   <span id="status">Žádná složka</span>
@@ -177,6 +178,36 @@ progress{width:100%}
       <span class="sp"></span>
       <button id="mxCancel">Zrušit</button>
       <button id="mxSave" class="primary">Uložit</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Formát názvu -->
+<dialog id="dlgFormat" style="width:680px">
+  <div class="dlg">
+    <h2>Formát názvu fotek</h2>
+    <div class="body">
+      <p><label>Šablona názvu<br><input type="text" id="fmTpl" style="width:100%;font-family:Consolas,monospace"></label></p>
+      <p class="help">
+        Značky: <b>{poradi}</b> průběžné číslo fotky · <b>{cast}</b> název části · <b>{pozn}</b> poznámka ·
+        <b>{cislo}</b> číslo části v matrici · <b>{datum}</b> datum pořízení (2026-12-03) · <b>{cas}</b> čas pořízení (14-35) · <b>{original}</b> původní název souboru.<br>
+        Text v hranatých závorkách se vynechá, když je značka uvnitř prázdná. Např. <b>[ - {pozn}]</b> přidá „ - poznámka“ jen u fotek s poznámkou.
+      </p>
+      <div class="toolbar">
+        <label>Počet číslic pořadí:
+          <select id="fmPad"><option value="0">automaticky (min. 2)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+        <label>Číslovat od: <input type="number" id="fmStart" min="0" max="9999" style="width:80px"></label>
+        <label><input type="checkbox" id="fmDia"> Odstranit diakritiku</label>
+      </div>
+      <p>Ukázka:</p>
+      <ul id="fmPrev" style="font-family:Consolas,monospace;margin-top:0"></ul>
+      <p id="fmErr" class="err"></p>
+    </div>
+    <div class="foot">
+      <button id="fmDefault">Výchozí formát</button>
+      <span class="sp"></span>
+      <button id="fmCancel">Zrušit</button>
+      <button id="fmSave" class="primary">Uložit</button>
     </div>
   </div>
 </dialog>
@@ -650,15 +681,74 @@ function buildPlan(){
   const order = new Map(parts.map((p, i) => [p.id, i]));
   const list = state.photos.filter(p => p.partId && order.has(p.partId))
     .sort((a,b) => (order.get(a.partId) - order.get(b.partId)) || (a.date - b.date) || a.name.localeCompare(b.name, 'cs', {numeric:true}));
-  const w = Math.max(2, String(list.length).length);
+  const used = new Set();
   return list.map((p, i) => {
     const part = partById(p.partId);
     const ext = (p.name.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase();
-    const note = cleanName(p.note || '');
-    const base = `${String(i+1).padStart(w, '0')} ${cleanName(part.name)}` + (note ? ` - ${note}` : '');
-    return {photo:p, newName: base + ext};
+    let base = formatName(fmt, {i, total:list.length, part, note:p.note || '', date:p.date, original:p.name.replace(/\.[^.]+$/, '')}) || 'foto';
+    let name = base + ext, k = 2;
+    while (used.has(name.toLowerCase())) name = `${base} (${k++})${ext}`;
+    used.add(name.toLowerCase());
+    return {photo:p, newName: name};
   });
 }
+
+/* ================== Formát názvu ================== */
+const LS_FMT = 'fotoprohlidky.format.v1';
+const DEFAULT_FMT = {tpl:'{poradi} {cast}[ - {pozn}]', pad:0, start:1, dia:true};
+let fmt = (() => { try { return Object.assign({}, DEFAULT_FMT, JSON.parse(lsGet(LS_FMT)) || {}); } catch(e){ return {...DEFAULT_FMT}; } })();
+function formatName(f, x){
+  const n = x.i + (Number.isFinite(f.start) ? f.start : 1);
+  const last = x.total - 1 + (Number.isFinite(f.start) ? f.start : 1);
+  const w = f.pad > 0 ? f.pad : Math.max(2, String(last).length);
+  const d = x.date;
+  const vals = {
+    poradi: String(n).padStart(w, '0'),
+    cast: x.part.name, pozn: x.note.trim(),
+    cislo: pad2(x.part.num),
+    datum: d ? `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}` : '',
+    cas: d ? `${pad2(d.getHours())}-${pad2(d.getMinutes())}` : '',
+    original: x.original,
+  };
+  const fill = s => s.replace(/\{(\w+)\}/g, (m, k) => k in vals ? vals[k] : m);
+  // volitelné části [ ... ] – vynechat, pokud je některá značka uvnitř prázdná
+  let out = f.tpl.replace(/\[([^\]]*)\]/g, (m, inner) => {
+    const keys = [...inner.matchAll(/\{(\w+)\}/g)].map(a => a[1]);
+    return keys.some(k => k in vals && !vals[k]) ? '' : fill(inner);
+  });
+  out = fill(out);
+  if (f.dia) out = stripDia(out);
+  return out.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '');
+}
+function readFmtForm(){
+  return {tpl:$('fmTpl').value, pad:+$('fmPad').value, start:parseInt($('fmStart').value, 10), dia:$('fmDia').checked};
+}
+function renderFmtPreview(){
+  const f = readFmtForm();
+  const now = new Date(2026, 10, 20, 9, 35, 0);
+  const parts = curType().parts;
+  const pa = parts.find(p => p.num === 53) || parts[0] || {num:53, name:'NK'};
+  const pb = parts.find(p => p.num === 74) || parts[1] || pa;
+  const ex = [
+    {i:0, part:pa, note:'trhlina v římse', date:now, original:'IMG_1234'},
+    {i:1, part:pb, note:'', date:now, original:'IMG_1240'},
+  ];
+  const ul = $('fmPrev'); ul.innerHTML = '';
+  ex.forEach(x => { const li = document.createElement('li'); li.textContent = (formatName(f, {...x, total:2}) || '(prázdný název)') + '.jpg'; ul.appendChild(li); });
+  $('fmErr').textContent = !Number.isFinite(f.start) ? 'Zadejte číslo, od kterého se má číslovat.' :
+    (!/\{poradi\}/.test(f.tpl) ? 'Pozor: bez {poradi} mohou mít fotky stejný název – pak se za něj doplní (2), (3)…' : '');
+}
+function fillFmtForm(f){ $('fmTpl').value = f.tpl; $('fmPad').value = String(f.pad); $('fmStart').value = f.start; $('fmDia').checked = f.dia; renderFmtPreview(); }
+$('btnFormat').addEventListener('click', e => { e.target.blur(); fillFmtForm(fmt); $('dlgFormat').showModal(); });
+['fmTpl','fmPad','fmStart','fmDia'].forEach(id => $(id).addEventListener('input', renderFmtPreview));
+$('fmDefault').addEventListener('click', () => fillFmtForm(DEFAULT_FMT));
+$('fmCancel').addEventListener('click', () => $('dlgFormat').close());
+$('fmSave').addEventListener('click', () => {
+  const f = readFmtForm();
+  if (!Number.isFinite(f.start)) return;
+  if (!f.tpl.trim()){ $('fmErr').textContent = 'Šablona nesmí být prázdná.'; return; }
+  fmt = f; lsSet(LS_FMT, JSON.stringify(fmt)); $('dlgFormat').close(); toast('Formát názvu uložen');
+});
 $('btnExport').addEventListener('click', e => {
   e.target.blur();
   const plan = buildPlan();

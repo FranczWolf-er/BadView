@@ -33,6 +33,20 @@ Stáhněte `fotky-prohlidky.html` a otevřete ho v **Google Chrome** nebo **Micr
 - Příklad: `01 NK - trhlina.jpg`, `02 Vozovka.jpg`.
 - Nepřiřazené fotky se nekopírují.
 
+Podobu názvu jde změnit tlačítkem **Formát názvu**. Výchozí šablona je `{poradi} {cast}[ - {pozn}]`.
+
+| Značka | Význam |
+|---|---|
+| `{poradi}` | průběžné číslo fotky (01, 02…) |
+| `{cast}` | název části z matrice |
+| `{pozn}` | poznámka k fotce |
+| `{cislo}` | číslo části v matrici |
+| `{datum}` | datum pořízení (2026-12-03) |
+| `{cas}` | čas pořízení (14-35) |
+| `{original}` | původní název souboru |
+
+Text v hranatých závorkách se vynechá, když je značka uvnitř prázdná. Nastavit jde také počet číslic, číslo, od kterého se čísluje, a odstranění diakritiky.
+
 ## Matrice
 
 Matrice (seznam částí konstrukce) jde upravit přímo v aplikaci přes **Upravit matrici**: přidat, přejmenovat, přečíslovat nebo smazat část a přidat vlastní typ objektu. Čísla určují jen pořadí. Úpravy si pamatuje prohlížeč.
