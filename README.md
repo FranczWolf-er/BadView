@@ -4,7 +4,7 @@ Jednosouborová HTML aplikace na výběr a pojmenování fotek z prohlídek most
 
 ## Spuštění
 
-Stáhněte `fotky-prohlidky.html` a otevřete ho v **Google Chrome** nebo **Microsoft Edge** (jiné prohlížeče neumí pracovat se složkami).
+Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Edge** (jiné prohlížeče neumí pracovat se složkami).
 
 ## Postup
 
