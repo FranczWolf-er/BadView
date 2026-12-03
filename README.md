@@ -24,6 +24,7 @@ Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Ed
 | `Delete` | zrušit přiřazení |
 | `Z` | označit fotku se závadou (červený rámeček) |
 | `U` | skok na další nepřiřazenou fotku |
+| `R` | otočit fotku o 90° (projeví se v exportované kopii) |
 | `F` | zobrazit jen fotky části aktuální fotky (znovu F = vše) |
 | `C` | porovnat s jinou fotkou stejné části (← → přepíná, 1 / 2 odebere levou / pravou fotku z části, Esc konec) |
 | `D` | kreslení do fotky: rámeček, elipsa, čára, šipka, text (vypálí se jen do exportované kopie) |

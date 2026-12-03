@@ -146,7 +146,7 @@ progress{width:100%}
         <p class="help">
           <kbd>←</kbd> <kbd>→</kbd> předchozí / další fotka<br>
           číslo části + <kbd>Enter</kbd> přiřadit (např. <kbd>3</kbd><kbd>2</kbd><kbd>Enter</kbd> = 32 Vozovka)<br>
-          <kbd>N</kbd> napsat poznámku (Enter uloží) · <kbd>Z</kbd> označit závadu · <kbd>F</kbd> jen fotky této části (zapnout/vypnout) · <kbd>D</kbd> kreslit do fotky · <kbd>C</kbd> porovnat s jinou fotkou stejné části · <kbd>U</kbd> další nepřiřazená · <kbd>Delete</kbd> zrušit přiřazení · <kbd>Esc</kbd> smazat napsané číslo
+          <kbd>N</kbd> napsat poznámku (Enter uloží) · <kbd>Z</kbd> označit závadu · <kbd>F</kbd> jen fotky této části (zapnout/vypnout) · <kbd>R</kbd> otočit o 90° · <kbd>D</kbd> kreslit do fotky · <kbd>C</kbd> porovnat s jinou fotkou stejné části · <kbd>U</kbd> další nepřiřazená · <kbd>Delete</kbd> zrušit přiřazení · <kbd>Esc</kbd> smazat napsané číslo
         </p>
       </div>
       <img id="img" alt="" hidden>
@@ -482,12 +482,42 @@ async function pumpThumbs(){
   while (thumbQueue.length){
     const p = thumbQueue.shift();
     try {
-      const bmp = await createImageBitmap(p.file, {resizeWidth:360, resizeQuality:'medium'});
-      const cv = p.el.querySelector('canvas'); cv.width = bmp.width; cv.height = bmp.height;
-      cv.getContext('2d').drawImage(bmp, 0, 0); bmp.close();
+      p.tb = await createImageBitmap(p.file, {resizeWidth:360, resizeQuality:'medium'});
+      drawThumb(p);
     } catch(e){}
   }
   thumbBusy = false;
+}
+function drawRotated(ctx, bmp, rot){
+  const w = bmp.width, h = bmp.height;
+  ctx.save();
+  if (rot === 90){ ctx.translate(h, 0); ctx.rotate(Math.PI/2); }
+  else if (rot === 180){ ctx.translate(w, h); ctx.rotate(Math.PI); }
+  else if (rot === 270){ ctx.translate(0, w); ctx.rotate(-Math.PI/2); }
+  ctx.drawImage(bmp, 0, 0); ctx.restore();
+}
+function rotCanvas(bmp, rot){
+  const c = document.createElement('canvas'), sw = rot === 90 || rot === 270;
+  c.width = sw ? bmp.height : bmp.width; c.height = sw ? bmp.width : bmp.height;
+  drawRotated(c.getContext('2d'), bmp, rot); return c;
+}
+function drawThumb(p){
+  if (!p.tb || !p.el) return;
+  const cv = p.el.querySelector('canvas'), rot = p.rot || 0, sw = rot === 90 || rot === 270;
+  cv.width = sw ? p.tb.height : p.tb.width; cv.height = sw ? p.tb.width : p.tb.height;
+  drawRotated(cv.getContext('2d'), p.tb, rot);
+}
+function pushUndo(){}
+async function rotatePhoto(){
+  const p = state.photos[state.idx]; if (!p) return;
+  pushUndo(p);
+  const bmp = await createImageBitmap(p.file);
+  const rot = p.rot || 0, sw = rot === 90 || rot === 270;
+  const H = sw ? bmp.width : bmp.height; bmp.close(); // výška v aktuální orientaci
+  (p.shapes || []).forEach(sh => { [sh.x1, sh.y1] = [H - sh.y1, sh.x1]; [sh.x2, sh.y2] = [H - sh.y2, sh.x2]; });
+  p.rot = (rot + 90) % 360;
+  if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; }
+  drawThumb(p); renderAll(); toast(p.rot ? `Otočeno o ${p.rot}°` : 'Původní orientace');
 }
 function renderThumb(p, i){
   const el = p.el; if (!el) return;
@@ -592,7 +622,7 @@ function renderViewer(){
   if (state.curUrl){ URL.revokeObjectURL(state.curUrl); state.curUrl = null; }
   if (!p){ img.hidden = true; $('empty').hidden = false; renderInfo(); return; }
   $('empty').hidden = true; img.hidden = false;
-  if (p.shapes && p.shapes.length){
+  if ((p.shapes && p.shapes.length) || p.rot){
     if (p.compUrl) img.src = p.compUrl;
     else { state.curUrl = URL.createObjectURL(p.file); img.src = state.curUrl;
       composite(p).then(b => { p.compUrl = URL.createObjectURL(b); if (state.photos[state.idx] === p && !cmp.on) img.src = p.compUrl; }); }
@@ -723,7 +753,7 @@ function renderCompare(){
   cmp.urls.forEach(u => URL.revokeObjectURL(u)); cmp.urls = [];
   const a = state.photos[state.idx], b = state.photos[cmp.other], part = partById(a.partId);
   const cap = (p, i) => `${i+1}. ${p.name} · ${fmtDate(p.date)}${p.note ? ' · ' + p.note : ''}${p.defect ? ' · ZÁVADA' : ''}`;
-  [[a,'cmpA','cmpCapA',state.idx],[b,'cmpB','cmpCapB',cmp.other]].forEach(([p, im, c, i]) => { const u = URL.createObjectURL(p.file); cmp.urls.push(u); $(im).src = u; $(c).textContent = cap(p, i); });
+  [[a,'cmpA','cmpCapA',state.idx],[b,'cmpB','cmpCapB',cmp.other]].forEach(([p, im, c, i]) => { let u = p.compUrl; if (!u){ u = URL.createObjectURL(p.file); cmp.urls.push(u); if (p.rot || (p.shapes && p.shapes.length)) composite(p).then(b => { p.compUrl = URL.createObjectURL(b); if (cmp.on) $(im).src = p.compUrl; }); } $(im).src = u; $(c).textContent = cap(p, i); });
   $('cmpCapB').textContent += '   (← → jiná fotka, 1/2 odebrat z části, C nebo Esc konec)';
   $('cmp').hidden = false; $('img').hidden = true;
   toast(`Porovnání: ${pad2(part.num)} ${part.name} (${samePart().length + 1} fotek)`);
@@ -756,10 +786,9 @@ function drawShape(ctx, sh, base){
 const baseOf = (w, h) => Math.max(w, h) / 1000;
 async function composite(p){
   const bmp = await createImageBitmap(p.file);
-  const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
-  const ctx = c.getContext('2d'); ctx.drawImage(bmp, 0, 0);
-  const base = baseOf(bmp.width, bmp.height); bmp.close();
-  p.shapes.forEach(sh => drawShape(ctx, sh, base));
+  const c = rotCanvas(bmp, p.rot || 0), ctx = c.getContext('2d');
+  const base = baseOf(c.width, c.height); bmp.close();
+  (p.shapes || []).forEach(sh => drawShape(ctx, sh, base));
   return new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
 }
 // přenést EXIF z originálu do nové JPEG (orientace nastavena na 1, pixely jsou už otočené)
@@ -787,7 +816,7 @@ async function compositeWithExif(p){
 async function openDraw(){
   const p = state.photos[state.idx]; if (!p) return;
   dr.photo = p; dr.shapes = (p.shapes || []).map(x => ({...x})); dr.cur = null;
-  dr.bmp = await createImageBitmap(p.file);
+  const b0 = await createImageBitmap(p.file); dr.bmp = rotCanvas(b0, p.rot || 0); b0.close();
   const c = $('drCanvas'); c.width = dr.bmp.width; c.height = dr.bmp.height;
   setTool(dr.tool); renderColors(); $('dlgDraw').showModal(); redraw();
 }
@@ -827,7 +856,7 @@ function closeDraw(save){
     const p = dr.photo; p.shapes = dr.shapes;
     if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; }
   }
-  dr.bmp && dr.bmp.close(); dr.bmp = null;
+  dr.bmp = null;
   $('dlgDraw').close(); renderAll();
 }
 $('drCancel').addEventListener('click', () => closeDraw(false));
@@ -873,6 +902,7 @@ document.addEventListener('keydown', e => {
       else if (p && p.partId) setFilter('p:' + p.partId);
       else toast('Fotka není přiřazená k žádné části.', true);
     } break;
+    case 'r': case 'R': e.preventDefault(); rotatePhoto(); break;
     case 'd': case 'D': e.preventDefault(); openDraw(); break;
     case 'c': case 'C': e.preventDefault(); compareToggle(); break;
     case 'u': case 'U': e.preventDefault(); nextUnassigned(); break;
@@ -898,9 +928,9 @@ function saveWork(){
   const k = workKey(); if (!k) return;
   const items = {};
   state.photos.forEach(p => {
-    if (!p.partId && !p.note && !p.defect && !(p.shapes && p.shapes.length)) return;
+    if (!p.partId && !p.note && !p.defect && !p.rot && !(p.shapes && p.shapes.length)) return;
     const part = p.partId && partById(p.partId);
-    items[p.name] = {partId:p.partId, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, shapes:p.shapes || []};
+    items[p.name] = {partId:p.partId, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:p.shapes || []};
   });
   if (!Object.keys(items).length){ try { localStorage.removeItem(k); } catch(e){} return; }
   lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, items}));
@@ -917,7 +947,7 @@ function restoreWork(){
   state.photos.forEach(p => {
     const it = w.items[p.name]; if (!it) return;
     const part = parts.find(x => x.id === it.partId) || parts.find(x => x.num === it.num && x.name === it.partName);
-    p.partId = part ? part.id : null; p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || [];
+    p.partId = part ? part.id : null; p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || []; p.rot = it.rot || 0;
   });
   toast('Rozdělaná práce obnovena');
 }
@@ -1138,7 +1168,7 @@ $('exGo').addEventListener('click', async () => {
     try {
       const fh = await dir.getFileHandle(x.newName, {create:true});
       const ws = await fh.createWritable();
-      await ws.write(x.photo.shapes && x.photo.shapes.length ? await compositeWithExif(x.photo) : x.photo.file); await ws.close(); ok++;
+      await ws.write((x.photo.shapes && x.photo.shapes.length) || x.photo.rot ? await compositeWithExif(x.photo) : x.photo.file); await ws.close(); ok++;
     } catch(e){ errs.push(`${x.newName}: ${e.message}`); }
     bar.value++;
   }
