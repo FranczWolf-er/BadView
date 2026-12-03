@@ -114,6 +114,7 @@ progress{width:100%}
   <h1>BadView <span style="font-weight:400;color:var(--muted)">· třídění fotek z prohlídek</span></h1>
   <label>Typ objektu: <select id="typeSel"></select></label>
   <button id="btnOpen" class="primary">Otevřít složku s fotkami</button>
+  <button id="btnFiles" title="Otevře okno se soubory, kde jsou vidět náhledy. Vyberte fotky myší s Ctrl nebo Shift.">Otevřít vybrané fotky…</button>
   <button id="btnMatrix">Upravit matrici</button>
   <button id="btnFormat">Formát názvu</button>
   <button id="btnExport" disabled>Exportovat kopie…</button>
@@ -141,7 +142,7 @@ progress{width:100%}
   <div id="viewer">
     <div id="imgwrap">
       <div id="empty">
-        <p><b>Začněte tlačítkem „Otevřít složku s fotkami“.</b></p>
+        <p><b>Začněte tlačítkem „Otevřít složku s fotkami“</b>, nebo „Otevřít vybrané fotky…“: v okně se soubory uvidíte náhledy (Zobrazení → Velké ikony) a vyberete jen některé fotky s Ctrl nebo Shift.</p>
         <p>Rozdělaná práce se průběžně ukládá v prohlížeči. Po opětovném otevření stejné složky ji aplikace nabídne obnovit.</p>
         <p>Originály se nikdy nemění. Při exportu se vybrané fotky zkopírují do zvolené složky a pojmenují podle matrice.</p>
         <p class="help">
@@ -468,16 +469,31 @@ $('typeSel').addEventListener('change', e => {
 
 /* ================== Načtení složky ================== */
 $('btnOpen').addEventListener('click', openFolder);
+$('btnFiles').addEventListener('click', openFiles);
 async function openFolder(){
   if (!window.showDirectoryPicker){ alert('Tento prohlížeč neumí pracovat se složkami. Použijte prosím Google Chrome nebo Microsoft Edge.'); return; }
   let dir;
   try { dir = await window.showDirectoryPicker({id:'fotky-src', mode:'read'}); } catch(e){ return; }
   $('status').textContent = 'Načítám…';
+  const handles = [];
+  for await (const [name, h] of dir.entries()) if (h.kind === 'file' && /\.(jpe?g)$/i.test(name)) handles.push(h);
+  await loadPhotos(handles, dir, dir.name);
+}
+async function openFiles(){
+  if (!window.showOpenFilePicker){ alert('Tento prohlížeč neumí otevírat soubory. Použijte prosím Google Chrome nebo Microsoft Edge.'); return; }
+  let hs;
+  try { hs = await window.showOpenFilePicker({id:'fotky-src', multiple:true, types:[{description:'Fotky JPG', accept:{'image/jpeg':['.jpg','.jpeg']}}]}); } catch(e){ return; }
+  $('status').textContent = 'Načítám…';
+  hs = hs.filter(h => /\.(jpe?g)$/i.test(h.name));
+  const names = hs.map(h => h.name).sort();
+  let hash = 0; for (const c of names.join('|')) hash = (hash * 31 + c.charCodeAt(0)) | 0;
+  await loadPhotos(hs, null, `výběr ${hs.length} fotek (${names[0] || ''}…)`, 'vyber:' + (hash >>> 0).toString(36));
+}
+async function loadPhotos(handles, dir, label, key){
   const photos = [];
-  for await (const [name, h] of dir.entries()){
-    if (h.kind !== 'file' || !/\.(jpe?g)$/i.test(name)) continue;
+  for (const h of handles){
     const file = await h.getFile();
-    photos.push({file, name, date:null, exif:false, partId:null, note:'', defect:false, el:null});
+    photos.push({file, name:h.name, date:null, exif:false, partId:null, note:'', defect:false, el:null});
   }
   await Promise.all(photos.map(async p => {
     const d = await readExifDate(p.file);
@@ -485,11 +501,11 @@ async function openFolder(){
   }));
   photos.sort((a,b) => (a.date - b.date) || a.name.localeCompare(b.name, 'cs', {numeric:true}));
   thumbQueue.length = 0;
-  state.photos = photos; state.srcDir = dir; state.idx = photos.length ? 0 : -1; state.numBuf = '';
+  state.photos = photos; state.srcDir = dir; state.srcLabel = label; state.srcKey = key || label; state.startIn = dir || handles[0] || null; state.idx = photos.length ? 0 : -1; state.numBuf = '';
   restoreWork();
   buildThumbs();
   setFilter("all");
-  if (!photos.length) toast('Ve složce nejsou žádné fotky JPG.', true);
+  if (!photos.length) toast('Nejsou vybrané žádné fotky JPG.', true);
 }
 
 /* ================== Miniatury ================== */
@@ -718,7 +734,7 @@ function renderAll(){
   $('counts').textContent = tot ? `Přiřazeno ${a} z ${tot} · zbývá ${tot - a}` + (dn ? ` · závad ${dn}` : '') : '';
   $('progBar').max = tot || 1; $('progBar').value = a;
   $('btnNextUn').disabled = a === tot;
-  $('status').textContent = state.srcDir ? `Složka: ${state.srcDir.name} (${state.photos.length} fotek)` : 'Žádná složka';
+  $('status').textContent = state.srcLabel ? (state.srcDir ? `Složka: ${state.srcLabel} (${state.photos.length} fotek)` : `Fotky: ${state.srcLabel}`) : 'Žádná složka';
   $('btnExport').disabled = !a;
   $('btnDraw').disabled = state.idx < 0;
 }
@@ -967,7 +983,7 @@ window.addEventListener('beforeunload', () => saveWork());
 
 /* ================== Uložení rozdělané práce ================== */
 const LS_WORK = 'fotoprohlidky.prace.';
-const workKey = () => state.srcDir ? LS_WORK + state.srcDir.name : null;
+const workKey = () => state.srcKey ? LS_WORK + state.srcKey : null;
 let saveT = null;
 function scheduleSave(){ clearTimeout(saveT); saveT = setTimeout(saveWork, 400); }
 function saveWork(){
@@ -987,7 +1003,7 @@ function restoreWork(){
   if (!w || !w.items) return;
   const n = state.photos.filter(p => w.items[p.name]).length;
   if (!n) return;
-  if (!confirm(`Pro složku „${state.srcDir.name}“ je uložená rozdělaná práce z ${fmtDate(new Date(w.t))} (${n} fotek).\n\nOK = pokračovat v ní, Zrušit = začít znovu.`)){ try { localStorage.removeItem(k); } catch(e){} return; }
+  if (!confirm(`Pro „${state.srcLabel}“ je uložená rozdělaná práce z ${fmtDate(new Date(w.t))} (${n} fotek).\n\nOK = pokračovat v ní, Zrušit = začít znovu.`)){ try { localStorage.removeItem(k); } catch(e){} return; }
   if (w.typeKey && types.find(t => t.key === w.typeKey)){ state.typeKey = w.typeKey; lsSet(LS_TYPE, w.typeKey); $('typeSel').value = w.typeKey; }
   const parts = curType().parts;
   state.photos.forEach(p => {
@@ -1201,7 +1217,7 @@ $('exClose').addEventListener('click', () => $('dlgExport').close());
 $('exGo').addEventListener('click', async () => {
   const plan = buildPlan(); if (!plan.length) return;
   let dir;
-  try { dir = await window.showDirectoryPicker({id:'fotky-out', mode:'readwrite', startIn: state.srcDir || 'pictures'}); } catch(e){ return; }
+  try { dir = await window.showDirectoryPicker({id:'fotky-out', mode:'readwrite', startIn: state.startIn || 'pictures'}); } catch(e){ return; }
   try { if (state.srcDir && await dir.isSameEntry(state.srcDir) && !confirm('Cílová složka je stejná jako složka s originály. Kopie se uloží vedle originálů. Pokračovat?')) return; } catch(e){}
   const exist = [];
   for (const x of plan){ try { await dir.getFileHandle(x.newName); exist.push(x.newName); } catch(e){} }
