@@ -36,6 +36,7 @@ Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Ed
 ## Další funkce
 
 - Miniatury jsou vlevo a filtrují se na vše, nepřiřazené, přiřazené, se závadou nebo jen jednu část. Kliknutím na počet u části v matrici se zobrazí jen její fotky.
+- Pravý panel s částmi jde rozšířit tažením levé hrany (dvojklik vrátí původní šířku) a přepnout na 2 sloupce.
 - Tlačítko **Závady…** upraví seznam častých závad, které se nabízejí při psaní poznámky.
 - Rozdělaná práce se průběžně ukládá v prohlížeči. Po opětovném otevření stejné složky ji aplikace nabídne obnovit.
 
