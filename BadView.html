@@ -29,6 +29,11 @@ header .sp{flex:1}
 #viewer{flex:1;display:flex;flex-direction:column;min-width:0}
 #imgwrap{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#111}
 #imgwrap img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;display:block}
+#cmp{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#111}
+#cmp[hidden]{display:none}
+#cmp figure{margin:0;display:flex;flex-direction:column;min-width:0;min-height:0}
+#cmp img{flex:1;min-height:0;width:100%;object-fit:contain}
+#cmp figcaption{padding:4px 8px;font-size:12px;background:var(--panel);text-align:center}
 #imgwrap.zoom{overflow:auto;display:block}
 #imgwrap.zoom img{max-width:none;max-height:none;cursor:zoom-out}
 #empty{color:var(--muted);text-align:center;padding:40px;max-width:560px}
@@ -131,10 +136,14 @@ progress{width:100%}
         <p class="help">
           <kbd>←</kbd> <kbd>→</kbd> předchozí / další fotka<br>
           číslo části + <kbd>Enter</kbd> přiřadit (např. <kbd>3</kbd><kbd>2</kbd><kbd>Enter</kbd> = 32 Vozovka)<br>
-          <kbd>N</kbd> napsat poznámku (Enter uloží) · <kbd>Z</kbd> označit závadu · <kbd>Delete</kbd> zrušit přiřazení · <kbd>Esc</kbd> smazat napsané číslo
+          <kbd>N</kbd> napsat poznámku (Enter uloží) · <kbd>Z</kbd> označit závadu · <kbd>C</kbd> porovnat s jinou fotkou stejné části · <kbd>U</kbd> další nepřiřazená · <kbd>Delete</kbd> zrušit přiřazení · <kbd>Esc</kbd> smazat napsané číslo
         </p>
       </div>
       <img id="img" alt="" hidden>
+      <div id="cmp" hidden>
+        <figure><img id="cmpA" alt=""><figcaption id="cmpCapA"></figcaption></figure>
+        <figure><img id="cmpB" alt=""><figcaption id="cmpCapB"></figcaption></figure>
+      </div>
     </div>
     <div id="info">
       <span class="k">Fotka</span><span class="v" id="iPos"></span>
@@ -499,6 +508,7 @@ function nextIdx(dir, allowWrap){
 }
 function go(i){
   if (i < 0 || i >= state.photos.length) return;
+  if (cmp.on){ cmp.on = false; cmp.urls.forEach(u => URL.revokeObjectURL(u)); cmp.urls = []; $('cmp').hidden = true; }
   state.idx = i; $('imgwrap').classList.remove('zoom');
   renderAll();
   state.photos[i].el?.scrollIntoView({block:'center'});
@@ -630,12 +640,45 @@ function toggleDefect(){
 }
 $('defChk').addEventListener('change', e => { e.target.blur(); toggleDefect(); });
 
+/* ================== Porovnání ================== */
+const cmp = {on:false, other:-1, urls:[]};
+function samePart(i){ const p = state.photos[state.idx]; return state.photos.map((x, j) => j).filter(j => j !== state.idx && state.photos[j].partId === p.partId); }
+function compareToggle(){
+  if (cmp.on){ compareOff(); return; }
+  const p = state.photos[state.idx];
+  if (!p || !p.partId){ toast('Porovnání funguje jen u přiřazené fotky (v rámci jedné části).', true); return; }
+  const others = samePart();
+  if (!others.length){ toast('V této části není jiná fotka k porovnání.', true); return; }
+  cmp.on = true; cmp.other = others.find(j => j > state.idx) ?? others[0];
+  renderCompare();
+}
+function compareStep(dir){
+  const o = samePart(); if (!o.length) return;
+  let k = o.indexOf(cmp.other); k = (k + dir + o.length) % o.length; cmp.other = o[k]; renderCompare();
+}
+function compareOff(){ cmp.on = false; cmp.urls.forEach(u => URL.revokeObjectURL(u)); cmp.urls = []; $('cmp').hidden = true; renderAll(); }
+function renderCompare(){
+  cmp.urls.forEach(u => URL.revokeObjectURL(u)); cmp.urls = [];
+  const a = state.photos[state.idx], b = state.photos[cmp.other], part = partById(a.partId);
+  const cap = (p, i) => `${i+1}. ${p.name} · ${fmtDate(p.date)}${p.note ? ' · ' + p.note : ''}${p.defect ? ' · ZÁVADA' : ''}`;
+  [[a,'cmpA','cmpCapA',state.idx],[b,'cmpB','cmpCapB',cmp.other]].forEach(([p, im, c, i]) => { const u = URL.createObjectURL(p.file); cmp.urls.push(u); $(im).src = u; $(c).textContent = cap(p, i); });
+  $('cmpCapB').textContent += '   (← → jiná fotka, C nebo Esc konec)';
+  $('cmp').hidden = false; $('img').hidden = true;
+  toast(`Porovnání: ${pad2(part.num)} ${part.name} (${samePart().length + 1} fotek)`);
+}
+
 /* ================== Klávesnice ================== */
 document.addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')) return;
   const t = e.target;
   if (t && (t.tagName === 'INPUT' && (t.type === 'text' || t.type === 'number')) ) return;
   if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (cmp.on){
+    if (e.key === 'ArrowRight'){ e.preventDefault(); compareStep(1); }
+    else if (e.key === 'ArrowLeft'){ e.preventDefault(); compareStep(-1); }
+    else if (e.key === 'Escape' || e.key === 'c' || e.key === 'C'){ e.preventDefault(); compareOff(); }
+    return;
+  }
   if (/^[0-9]$/.test(e.key)){ if (state.numBuf.length < 3) state.numBuf += e.key; renderSide(); e.preventDefault(); return; }
   if (/^Numpad[0-9]$/.test(e.code)){ if (state.numBuf.length < 3) state.numBuf += e.code.slice(-1); renderSide(); e.preventDefault(); return; }
   switch (e.key){
@@ -647,6 +690,7 @@ document.addEventListener('keydown', e => {
     case 'Home': e.preventDefault(); { const f = state.photos.findIndex(passFilter); if (f >= 0) go(f); } break;
     case 'End': e.preventDefault(); { for (let i = state.photos.length-1; i >= 0; i--) if (passFilter(state.photos[i])) { go(i); break; } } break;
     case 'Delete': e.preventDefault(); unassign(); break;
+    case 'c': case 'C': e.preventDefault(); compareToggle(); break;
     case 'u': case 'U': e.preventDefault(); nextUnassigned(); break;
     case 'z': case 'Z': e.preventDefault(); toggleDefect(); break;
     case 'n': case 'N': if (state.idx >= 0){ e.preventDefault(); note.focus(); note.select(); } break;
