@@ -146,7 +146,7 @@ progress{width:100%}
         <p class="help">
           <kbd>←</kbd> <kbd>→</kbd> předchozí / další fotka<br>
           číslo části + <kbd>Enter</kbd> přiřadit (např. <kbd>3</kbd><kbd>2</kbd><kbd>Enter</kbd> = 32 Vozovka)<br>
-          <kbd>N</kbd> napsat poznámku (Enter uloží) · <kbd>Z</kbd> označit závadu · <kbd>D</kbd> kreslit do fotky · <kbd>C</kbd> porovnat s jinou fotkou stejné části · <kbd>U</kbd> další nepřiřazená · <kbd>Delete</kbd> zrušit přiřazení · <kbd>Esc</kbd> smazat napsané číslo
+          <kbd>N</kbd> napsat poznámku (Enter uloží) · <kbd>Z</kbd> označit závadu · <kbd>F</kbd> jen fotky této části (zapnout/vypnout) · <kbd>D</kbd> kreslit do fotky · <kbd>C</kbd> porovnat s jinou fotkou stejné části · <kbd>U</kbd> další nepřiřazená · <kbd>Delete</kbd> zrušit přiřazení · <kbd>Esc</kbd> smazat napsané číslo
         </p>
       </div>
       <img id="img" alt="" hidden>
@@ -852,6 +852,12 @@ document.addEventListener('keydown', e => {
     case 'Home': e.preventDefault(); { const f = state.photos.findIndex(passFilter); if (f >= 0) go(f); } break;
     case 'End': e.preventDefault(); { for (let i = state.photos.length-1; i >= 0; i--) if (passFilter(state.photos[i])) { go(i); break; } } break;
     case 'Delete': e.preventDefault(); unassign(); break;
+    case 'f': case 'F': e.preventDefault(); {
+      const p = state.photos[state.idx];
+      if (state.filter.startsWith('p:')) setFilter('all');
+      else if (p && p.partId) setFilter('p:' + p.partId);
+      else toast('Fotka není přiřazená k žádné části.', true);
+    } break;
     case 'd': case 'D': e.preventDefault(); openDraw(); break;
     case 'c': case 'C': e.preventDefault(); compareToggle(); break;
     case 'u': case 'U': e.preventDefault(); nextUnassigned(); break;
