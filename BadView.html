@@ -121,10 +121,9 @@ progress{width:100%}
   <label>Typ objektu: <select id="typeSel"></select></label>
   <button id="btnOpen" class="primary">Otevřít složku s fotkami</button>
   <button id="btnFiles" title="Otevře okno se soubory, kde jsou vidět náhledy. Vyberte fotky myší s Ctrl nebo Shift.">Otevřít vybrané fotky…</button>
-  <button id="btnMatrix">Upravit matrici</button>
   <button id="btnFormat">Formát názvu</button>
-  <button id="btnExport" disabled>Exportovat kopie…</button>
   <button id="btnDraw" disabled>Kreslit (D)</button>
+  <button id="btnExport" disabled>Export</button>
   <button id="btnHelp" title="Klávesové zkratky (?)">?</button>
   <span class="sp"></span>
   <span id="status">Žádná složka</span>
@@ -183,7 +182,7 @@ progress{width:100%}
       <datalist id="defectList"></datalist>
       <label style="display:block;margin-top:6px"><input type="checkbox" id="defChk" disabled> Fotka se závadou (Z)</label>
     </div>
-    <div class="box help" style="display:flex;align-items:center;gap:8px;padding:6px 12px">Části matrice <span class="sp" style="flex:1"></span> Sloupce
+    <div class="box help" style="display:flex;align-items:center;gap:8px;padding:6px 12px">Části matrice <button id="btnMatrix" title="Upravit matrici" style="padding:0 6px;font-size:15px;line-height:1.4">⚙</button> <span class="sp" style="flex:1"></span> Sloupce
       <span class="seg"><button id="col1">1</button><button id="col2">2</button></span></div>
     <div id="parts"></div>
     <div class="box help">
