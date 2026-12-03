@@ -118,6 +118,7 @@ progress{width:100%}
   <button id="btnFormat">Formát názvu</button>
   <button id="btnExport" disabled>Exportovat kopie…</button>
   <button id="btnDraw" disabled>Kreslit (D)</button>
+  <button id="btnHelp" title="Klávesové zkratky (?)">?</button>
   <span class="sp"></span>
   <span id="status">Žádná složka</span>
 </header>
@@ -146,7 +147,7 @@ progress{width:100%}
         <p class="help">
           <kbd>←</kbd> <kbd>→</kbd> předchozí / další fotka<br>
           číslo části + <kbd>Enter</kbd> přiřadit (např. <kbd>3</kbd><kbd>2</kbd><kbd>Enter</kbd> = 32 Vozovka)<br>
-          <kbd>N</kbd> napsat poznámku (Enter uloží) · <kbd>Z</kbd> označit závadu · <kbd>F</kbd> jen fotky této části (zapnout/vypnout) · <kbd>R</kbd> otočit o 90° · <kbd>D</kbd> kreslit do fotky · <kbd>C</kbd> porovnat s jinou fotkou stejné části · <kbd>U</kbd> další nepřiřazená · <kbd>Delete</kbd> zrušit přiřazení · <kbd>Esc</kbd> smazat napsané číslo
+          <kbd>?</kbd> všechny klávesové zkratky<br><kbd>N</kbd> napsat poznámku (Enter uloží) · <kbd>Z</kbd> označit závadu · <kbd>F</kbd> jen fotky této části (zapnout/vypnout) · <kbd>R</kbd> otočit o 90° · <kbd>D</kbd> kreslit do fotky · <kbd>C</kbd> porovnat s jinou fotkou stejné části · <kbd>U</kbd> další nepřiřazená · <kbd>Delete</kbd> zrušit přiřazení · <kbd>Esc</kbd> smazat napsané číslo
         </p>
       </div>
       <img id="img" alt="" hidden>
@@ -280,6 +281,32 @@ progress{width:100%}
     </div>
     <div id="drWrap"><canvas id="drCanvas"></canvas></div>
     <div class="foot help" style="padding:4px 16px">Kresba se vypálí jen do exportované kopie, originál zůstane beze změny. Datum pořízení (EXIF) se v kopii zachová.</div>
+  </div>
+</dialog>
+
+<!-- Nápověda -->
+<dialog id="dlgHelp" style="width:600px">
+  <div class="dlg">
+    <h2>Klávesové zkratky</h2>
+    <div class="body">
+      <table>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>předchozí / další fotka (také PageUp / PageDown)</td></tr>
+        <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>první / poslední fotka</td></tr>
+        <tr><td>číslo + <kbd>Enter</kbd></td><td>přiřadit fotku k části matrice (Backspace opraví číslo, Esc ho smaže)</td></tr>
+        <tr><td><kbd>Delete</kbd></td><td>zrušit přiřazení</td></tr>
+        <tr><td><kbd>N</kbd></td><td>poznámka k fotce (Enter uloží, Esc zruší)</td></tr>
+        <tr><td><kbd>Z</kbd></td><td>označit / zrušit závadu</td></tr>
+        <tr><td><kbd>U</kbd></td><td>další nepřiřazená fotka</td></tr>
+        <tr><td><kbd>F</kbd></td><td>jen fotky části aktuální fotky (znovu F = vše)</td></tr>
+        <tr><td><kbd>C</kbd></td><td>porovnat se stejnou částí (← → jiná fotka, 1 / 2 odebrat levou / pravou z části, Esc konec)</td></tr>
+        <tr><td><kbd>R</kbd></td><td>otočit fotku o 90°</td></tr>
+        <tr><td><kbd>D</kbd></td><td>kreslení do fotky (R rámeček, E elipsa, L čára, A šipka, T text, Ctrl+Z zpět)</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>vrátit poslední akci</td></tr>
+        <tr><td><kbd>?</kbd></td><td>tato nápověda</td></tr>
+        <tr><td>klik do fotky</td><td>přiblížit / oddálit</td></tr>
+      </table>
+    </div>
+    <div class="foot"><span class="sp"></span><button id="helpClose" class="primary">Zavřít</button></div>
   </div>
 </dialog>
 
@@ -870,6 +897,8 @@ $('dlgDraw').addEventListener('keydown', e => {
   if (m && !e.ctrlKey){ e.preventDefault(); setTool(m); }
 });
 
+$('btnHelp').addEventListener('click', e => { e.target.blur(); $('dlgHelp').showModal(); });
+$('helpClose').addEventListener('click', () => $('dlgHelp').close());
 $('btnDraw').addEventListener('click', e => { e.target.blur(); openDraw(); });
 
 /* ================== Klávesnice ================== */
@@ -902,6 +931,7 @@ document.addEventListener('keydown', e => {
       else if (p && p.partId) setFilter('p:' + p.partId);
       else toast('Fotka není přiřazená k žádné části.', true);
     } break;
+    case '?': e.preventDefault(); $('dlgHelp').showModal(); break;
     case 'r': case 'R': e.preventDefault(); rotatePhoto(); break;
     case 'd': case 'D': e.preventDefault(); openDraw(); break;
     case 'c': case 'C': e.preventDefault(); compareToggle(); break;
