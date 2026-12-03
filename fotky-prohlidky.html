@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Třídění fotek z prohlídek</title>
+<style>
+:root{
+  --bg:#1b1d21; --panel:#24272c; --panel2:#2c3036; --line:#3a3f47; --text:#e6e8eb; --muted:#9aa1ab;
+  --accent:#4ea1ff; --ok:#3ecf8e; --warn:#f5b041; --bad:#ff6b6b; --sel:#35506f;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.4 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#06121f;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+select,input[type=text],input[type=number]{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+
+header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:15px;margin:0 8px 0 0;font-weight:600}
+header .sp{flex:1}
+#status{color:var(--muted);font-size:13px}
+
+#main{flex:1;display:flex;min-height:0}
+#viewer{flex:1;display:flex;flex-direction:column;min-width:0}
+#imgwrap{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#111}
+#imgwrap img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;display:block}
+#imgwrap.zoom{overflow:auto;display:block}
+#imgwrap.zoom img{max-width:none;max-height:none;cursor:zoom-out}
+#empty{color:var(--muted);text-align:center;padding:40px;max-width:560px}
+#empty kbd,.help kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+#info{display:flex;gap:16px;align-items:center;padding:6px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+#info .assigned{font-weight:600}
+#info .assigned.none{color:var(--muted);font-weight:400}
+#info .muted{color:var(--muted)}
+
+#side{width:340px;display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--line);min-height:0}
+#side .box{padding:10px 12px;border-bottom:1px solid var(--line)}
+#numrow{display:flex;gap:8px;align-items:center}
+#numbuf{font-size:22px;font-weight:700;min-width:60px;padding:2px 8px;border:1px dashed var(--line);border-radius:6px;text-align:center;color:var(--accent)}
+#numhint{font-size:12px;color:var(--muted)}
+#note{width:100%}
+#notelabel{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+#parts{flex:1;overflow:auto;padding:4px 0}
+.part{display:flex;gap:8px;align-items:center;padding:4px 12px;cursor:pointer;border-left:3px solid transparent}
+.part:hover{background:var(--panel2)}
+.part .n{width:28px;color:var(--muted);font-variant-numeric:tabular-nums}
+.part .nm{flex:1}
+.part .c{font-size:12px;background:var(--bg);border-radius:10px;padding:0 7px;color:var(--muted);visibility:hidden}
+.part.has .c{visibility:visible;color:var(--ok)}
+.part.cur{background:var(--sel);border-left-color:var(--accent)}
+.part.match{outline:1px solid var(--warn);outline-offset:-1px}
+.part.dim{opacity:.35}
+.help{font-size:12px;color:var(--muted);line-height:1.7}
+
+#strip{height:132px;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line)}
+#stripbar{display:flex;gap:10px;align-items:center;padding:4px 12px;font-size:12px;color:var(--muted)}
+#stripbar label{display:flex;gap:4px;align-items:center;cursor:pointer}
+#thumbs{flex:1;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:0 12px 8px;align-items:flex-start}
+.th{position:relative;flex:0 0 auto;height:92px;min-width:70px;border:2px solid transparent;border-radius:4px;cursor:pointer;background:#111;display:flex;align-items:center;justify-content:center}
+.th canvas{height:88px;display:block;border-radius:2px}
+.th.cur{border-color:var(--accent)}
+.th .b{position:absolute;left:2px;top:2px;background:var(--ok);color:#062;font-size:11px;font-weight:700;padding:0 4px;border-radius:3px}
+.th .nt{position:absolute;right:2px;top:2px;background:var(--warn);color:#331;font-size:11px;font-weight:700;padding:0 4px;border-radius:3px}
+.th.hidden{display:none}
+
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:0;max-width:min(900px,95vw);width:900px;max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlg{display:flex;flex-direction:column;max-height:90vh}
+.dlg h2{margin:0;font-size:16px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dlg .body{padding:12px 16px;overflow:auto;flex:1}
+.dlg .foot{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.dlg .foot .sp{flex:1}
+table{border-collapse:collapse;width:100%}
+td,th{padding:3px 6px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--muted);font-weight:500}
+.mx-num{width:70px}
+.mx-name{width:100%}
+tr.dup input.mx-num{border-color:var(--bad);color:var(--bad)}
+.err{color:var(--bad)}
+.okc{color:var(--ok)}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:8px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+#toast.show{opacity:1}
+#toast.bad{border-color:var(--bad);color:var(--bad)}
+progress{width:100%}
+</style>
+</head>
+<body>
+<header>
+  <h1>Třídění fotek z prohlídek</h1>
+  <label>Typ objektu: <select id="typeSel"></select></label>
+  <button id="btnOpen" class="primary">Otevřít složku s fotkami</button>
+  <button id="btnMatrix">Upravit matrici</button>
+  <button id="btnExport" disabled>Exportovat kopie…</button>
+  <span class="sp"></span>
+  <span id="status">Žádná složka</span>
+</header>
+
+<div id="main">
+  <div id="viewer">
+    <div id="imgwrap">
+      <div id="empty">
+        <p><b>Začněte tlačítkem „Otevřít složku s fotkami“.</b></p>
+        <p>Originály se nikdy nemění. Při exportu se vybrané fotky zkopírují do zvolené složky a pojmenují podle matrice.</p>
+        <p class="help">
+          <kbd>←</kbd> <kbd>→</kbd> předchozí / další fotka<br>
+          číslo části + <kbd>Enter</kbd> přiřadit (např. <kbd>7</kbd><kbd>4</kbd><kbd>Enter</kbd> = 74 Vozovka)<br>
+          <kbd>N</kbd> napsat poznámku (Enter uloží) · <kbd>Delete</kbd> zrušit přiřazení · <kbd>Esc</kbd> smazat napsané číslo
+        </p>
+      </div>
+      <img id="img" alt="" hidden>
+    </div>
+    <div id="info">
+      <span id="iPos" class="muted"></span>
+      <span id="iName"></span>
+      <span id="iDate" class="muted"></span>
+      <span class="sp" style="flex:1"></span>
+      <span id="iPart" class="assigned none"></span>
+    </div>
+  </div>
+  <aside id="side">
+    <div class="box">
+      <div id="numrow"><div id="numbuf">–</div><div id="numhint">Napište číslo části a stiskněte Enter</div></div>
+    </div>
+    <div class="box">
+      <label id="notelabel" for="note">Poznámka k fotce (N) – např. závada</label>
+      <input id="note" type="text" placeholder="bez poznámky" disabled>
+    </div>
+    <div id="parts"></div>
+    <div class="box help">
+      <label><input type="checkbox" id="autoNext" checked> Po přiřazení přejít na další fotku</label>
+    </div>
+  </aside>
+</div>
+
+<div id="strip">
+  <div id="stripbar">
+    <span>Zobrazit:</span>
+    <label><input type="radio" name="flt" value="all" checked> vše</label>
+    <label><input type="radio" name="flt" value="un"> nepřiřazené</label>
+    <label><input type="radio" name="flt" value="as"> přiřazené</label>
+    <span class="sp" style="flex:1"></span>
+    <span id="counts"></span>
+  </div>
+  <div id="thumbs"></div>
+</div>
+
+<!-- Editor matrice -->
+<dialog id="dlgMatrix">
+  <div class="dlg">
+    <h2>Editor matrice</h2>
+    <div class="body">
+      <div class="toolbar">
+        <label>Typ: <select id="mxType"></select></label>
+        <button id="mxNewType">Nový typ</button>
+        <button id="mxRenType">Přejmenovat typ</button>
+        <button id="mxDelType">Smazat typ</button>
+      </div>
+      <table>
+        <thead><tr><th style="width:90px">Číslo</th><th>Název části</th><th style="width:40px"></th></tr></thead>
+        <tbody id="mxBody"></tbody>
+      </table>
+      <p><button id="mxAdd">+ Přidat část</button></p>
+      <p id="mxErr" class="err"></p>
+      <p class="help">Číslo určuje jen pořadí části. Fotky se ve výsledku číslují průběžně 01, 02, 03… Diakritiku můžete psát, při exportu se odstraní.</p>
+    </div>
+    <div class="foot">
+      <button id="mxExport">Export JSON</button>
+      <button id="mxImport">Import JSON</button>
+      <button id="mxReset">Obnovit výchozí matrice</button>
+      <input type="file" id="mxFile" accept=".json,application/json" hidden>
+      <span class="sp"></span>
+      <button id="mxCancel">Zrušit</button>
+      <button id="mxSave" class="primary">Uložit</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Export -->
+<dialog id="dlgExport">
+  <div class="dlg">
+    <h2>Export kopií</h2>
+    <div class="body">
+      <p id="exSummary"></p>
+      <table>
+        <thead><tr><th>Nový název</th><th>Originál</th><th>Pořízeno</th></tr></thead>
+        <tbody id="exBody"></tbody>
+      </table>
+      <div id="exProg" hidden><p id="exMsg"></p><progress id="exBar" value="0" max="1"></progress></div>
+    </div>
+    <div class="foot">
+      <span class="help">Originály zůstanou beze změny. Vše se uloží do jedné složky.</span>
+      <span class="sp"></span>
+      <button id="exClose">Zavřít</button>
+      <button id="exGo" class="primary">Vybrat cílovou složku a kopírovat</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ================== Výchozí matrice ================== */
+const DEFAULT_TYPES = [
+  {key:'most', name:'Most', parts:[
+    [1,'Pohled po smeru staniceni'],[2,'Pohled proti smeru staniceni'],[3,'Pohled zprava'],[4,'Pohled zleva'],
+    [10,'OP1'],[11,'OP1 kridlo'],[12,'OP1 rubova drenaz'],
+    [15,'P2'],[16,'P3'],[17,'P4'],[18,'P5'],
+    [35,'OP2'],[36,'OP2 kridlo'],[37,'OP2 rubova drenaz'],
+    [40,'Loziska'],[41,'Loziska pevna'],[42,'Loziska podelne posuvna'],[43,'Loziska pricne posuvna'],[44,'Loziska vsesmerna'],[45,'Loziska poruchy'],
+    [51,'NK pricnik OP1'],[52,'NK pricnik OP2'],[53,'NK'],[54,'NK pole 1'],[55,'NK pole 2'],
+    [60,'Pohled do prostoru pod mostem'],
+    [65,'MDZ OP1'],[66,'MDZ OP2'],
+    [70,'Rimsy'],[71,'Rimsy SDP'],[73,'Zalivky'],[74,'Vozovka'],[75,'Svodidla'],[76,'Zabradli'],
+    [80,'Odvodneni'],[81,'Odvodneni NK'],[82,'Dlazby'],[83,'PHS'],[84,'Ochrana proti dotyku'],[85,'Vybaveni'],
+    [86,'Okoli mostu'],[87,'Okoli mostu zprava'],[88,'Okoli mostu zleva'],[90,'Cizi zarizeni']
+  ]},
+  {key:'propustek', name:'Propustek', parts:[
+    [1,'Pohled po smeru staniceni'],[2,'Pohled proti smeru staniceni'],
+    [5,'Pohled zprava'],[6,'Detailni pohled na prave celo'],[7,'Pohled do propustku zprava'],[8,'Prava rimsa'],
+    [10,'Pohled zleva'],[11,'Detailni pohled na leve celo'],[12,'Pohled do propustku zleva'],[13,'Leva rimsa'],
+    [20,'Vozovka'],
+    [21,'Zabradli vpravo'],[22,'Svodidlo vpravo'],[23,'Zabradelni svodidlo vpravo'],[24,'Ulicni vpust vpravo'],[25,'Mriz vpravo'],
+    [31,'Zabradli vlevo'],[32,'Svodidlo vlevo'],[33,'Zabradelni svodidlo vlevo'],[34,'Ulicni vpust vlevo'],[35,'Mriz vlevo'],
+    [41,'Okoli propustku vpravo'],[42,'Okoli propustku vlevo'],[45,'Cizi zarizeni']
+  ]}
+];
+const LS_MATRIX = 'fotoprohlidky.matrice.v1';
+const LS_TYPE = 'fotoprohlidky.typ.v1';
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+function buildDefaults(){
+  return DEFAULT_TYPES.map(t => ({key:t.key, name:t.name, parts:t.parts.map(([num,name]) => ({id:uid(), num, name}))}));
+}
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+function validTypes(x){
+  return Array.isArray(x) && x.length && x.every(t => t && typeof t.key==='string' && typeof t.name==='string' && Array.isArray(t.parts) &&
+    t.parts.every(p => p && Number.isFinite(p.num) && typeof p.name==='string'));
+}
+function loadTypes(){
+  try { const x = JSON.parse(lsGet(LS_MATRIX)); if (validTypes(x)) { x.forEach(t => t.parts.forEach(p => { if (!p.id) p.id = uid(); })); return x; } } catch(e){}
+  return buildDefaults();
+}
+let types = loadTypes();
+function saveTypes(){ lsSet(LS_MATRIX, JSON.stringify(types)); }
+const sortParts = parts => parts.sort((a,b) => a.num - b.num);
+types.forEach(t => sortParts(t.parts));
+
+/* ================== Pomocné ================== */
+const $ = id => document.getElementById(id);
+const stripDia = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+function cleanName(s){
+  return stripDia(s).replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '');
+}
+const pad2 = n => String(n).padStart(2, '0');
+function fmtDate(d){ return d ? `${d.getDate()}. ${d.getMonth()+1}. ${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}` : ''; }
+let toastT;
+function toast(msg, bad){
+  const t = $('toast'); t.textContent = msg; t.className = 'show' + (bad ? ' bad' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = '', 1800);
+}
+
+/* ---- EXIF DateTimeOriginal ---- */
+async function readExifDate(file){
+  try {
+    const buf = await file.slice(0, 256*1024).arrayBuffer();
+    const v = new DataView(buf);
+    if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return null;
+    let off = 2;
+    while (off + 4 <= v.byteLength){
+      const marker = v.getUint16(off);
+      if ((marker & 0xFF00) !== 0xFF00) return null;
+      if (marker === 0xFFDA || marker === 0xFFD9) return null;
+      const len = v.getUint16(off + 2);
+      if (marker === 0xFFE1 && off + 10 <= v.byteLength && v.getUint32(off + 4) === 0x45786966) return parseTiffDate(v, off + 10);
+      off += 2 + len;
+    }
+  } catch(e){}
+  return null;
+}
+function parseTiffDate(v, t){
+  const le = v.getUint16(t) === 0x4949;
+  const u16 = o => v.getUint16(t + o, le), u32 = o => v.getUint32(t + o, le);
+  const readIfd = o => { const n = u16(o), tags = {}; for (let i = 0; i < n; i++){ const e = o + 2 + i*12; tags[u16(e)] = {count:u32(e+4), valOff:e+8}; } return tags; };
+  const str = tag => { const o = tag.count > 4 ? u32(tag.valOff) : tag.valOff; let s = ''; for (let i = 0; i < tag.count - 1; i++){ const c = v.getUint8(t + o + i); if (!c) break; s += String.fromCharCode(c); } return s; };
+  const ifd0 = readIfd(u32(4));
+  let s = null;
+  if (ifd0[0x8769]){ const ex = readIfd(u32(ifd0[0x8769].valOff)); if (ex[0x9003]) s = str(ex[0x9003]); else if (ex[0x9004]) s = str(ex[0x9004]); }
+  if (!s && ifd0[0x0132]) s = str(ifd0[0x0132]);
+  const m = s && s.match(/^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+  if (!m) return null;
+  const d = new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5], +m[6]);
+  return isNaN(d) ? null : d;
+}
+
+/* ================== Stav ================== */
+const state = {
+  typeKey: lsGet(LS_TYPE) || 'most',
+  photos: [],     // {file, name, date, exif, partId, note, el}
+  idx: -1,
+  srcDir: null,
+  numBuf: '',
+  filter: 'all',
+  curUrl: null,
+};
+if (!types.find(t => t.key === state.typeKey)) state.typeKey = types[0].key;
+const curType = () => types.find(t => t.key === state.typeKey) || types[0];
+const partById = id => curType().parts.find(p => p.id === id);
+const hasAssignments = () => state.photos.some(p => p.partId);
+
+/* ================== Typ objektu ================== */
+function renderTypeSel(){
+  const s = $('typeSel'); s.innerHTML = '';
+  types.forEach(t => { const o = document.createElement('option'); o.value = t.key; o.textContent = t.name; s.appendChild(o); });
+  s.value = state.typeKey;
+}
+$('typeSel').addEventListener('change', e => {
+  const nk = e.target.value;
+  if (hasAssignments() && !confirm('Změna typu objektu zruší všechna přiřazení fotek k částem. Pokračovat?')){ e.target.value = state.typeKey; return; }
+  state.photos.forEach(p => p.partId = null);
+  state.typeKey = nk; lsSet(LS_TYPE, nk);
+  e.target.blur();
+  renderAll();
+});
+
+/* ================== Načtení složky ================== */
+$('btnOpen').addEventListener('click', openFolder);
+async function openFolder(){
+  if (!window.showDirectoryPicker){ alert('Tento prohlížeč neumí pracovat se složkami. Použijte prosím Google Chrome nebo Microsoft Edge.'); return; }
+  if (hasAssignments() && !confirm('Otevřením nové složky se ztratí současné přiřazení fotek. Pokračovat?')) return;
+  let dir;
+  try { dir = await window.showDirectoryPicker({id:'fotky-src', mode:'read'}); } catch(e){ return; }
+  $('status').textContent = 'Načítám…';
+  const photos = [];
+  for await (const [name, h] of dir.entries()){
+    if (h.kind !== 'file' || !/\.(jpe?g)$/i.test(name)) continue;
+    const file = await h.getFile();
+    photos.push({file, name, date:null, exif:false, partId:null, note:'', el:null});
+  }
+  await Promise.all(photos.map(async p => {
+    const d = await readExifDate(p.file);
+    p.exif = !!d; p.date = d || new Date(p.file.lastModified);
+  }));
+  photos.sort((a,b) => (a.date - b.date) || a.name.localeCompare(b.name, 'cs', {numeric:true}));
+  thumbQueue.length = 0;
+  state.photos = photos; state.srcDir = dir; state.idx = photos.length ? 0 : -1; state.numBuf = '';
+  buildThumbs();
+  renderAll();
+  if (!photos.length) toast('Ve složce nejsou žádné fotky JPG.', true);
+}
+
+/* ================== Miniatury ================== */
+const thumbQueue = []; let thumbBusy = false;
+function buildThumbs(){
+  const c = $('thumbs'); c.innerHTML = '';
+  state.photos.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'th'; d.title = p.name;
+    const cv = document.createElement('canvas'); cv.width = 120; cv.height = 88; d.appendChild(cv);
+    d.addEventListener('click', () => go(i));
+    c.appendChild(d); p.el = d; thumbQueue.push(p);
+  });
+  pumpThumbs();
+}
+async function pumpThumbs(){
+  if (thumbBusy) return; thumbBusy = true;
+  while (thumbQueue.length){
+    const p = thumbQueue.shift();
+    try {
+      const bmp = await createImageBitmap(p.file, {resizeHeight:176, resizeQuality:'medium'});
+      const cv = p.el.querySelector('canvas'); cv.width = bmp.width; cv.height = bmp.height;
+      cv.style.width = Math.round(bmp.width/2) + 'px';
+      cv.getContext('2d').drawImage(bmp, 0, 0); bmp.close();
+    } catch(e){}
+  }
+  thumbBusy = false;
+}
+function renderThumb(p, i){
+  const el = p.el; if (!el) return;
+  el.classList.toggle('cur', i === state.idx);
+  el.classList.toggle('hidden', !passFilter(p));
+  let b = el.querySelector('.b'), part = p.partId && partById(p.partId);
+  if (part){ if (!b){ b = document.createElement('span'); b.className = 'b'; el.appendChild(b); } b.textContent = pad2(part.num); b.title = part.name; }
+  else if (b) b.remove();
+  let n = el.querySelector('.nt');
+  if (p.note){ if (!n){ n = document.createElement('span'); n.className = 'nt'; n.textContent = 'P'; el.appendChild(n); } n.title = p.note; }
+  else if (n) n.remove();
+}
+function passFilter(p){ return state.filter === 'all' || (state.filter === 'un' ? !p.partId : !!p.partId); }
+document.querySelectorAll('input[name=flt]').forEach(r => r.addEventListener('change', e => {
+  state.filter = e.target.value; e.target.blur();
+  if (state.idx >= 0 && !passFilter(state.photos[state.idx])){ const n = nextIdx(1, true); if (n >= 0) state.idx = n; }
+  renderAll();
+}));
+
+/* ================== Navigace ================== */
+function nextIdx(dir, allowWrap){
+  const n = state.photos.length;
+  for (let k = 1; k < n; k++){
+    let i = state.idx + dir*k;
+    if (i < 0 || i >= n){ if (!allowWrap) return -1; i = (i + n) % n; }
+    if (passFilter(state.photos[i])) return i;
+  }
+  return -1;
+}
+function go(i){
+  if (i < 0 || i >= state.photos.length) return;
+  state.idx = i; $('imgwrap').classList.remove('zoom');
+  renderAll();
+  state.photos[i].el?.scrollIntoView({block:'nearest', inline:'center'});
+}
+function step(dir){ const i = nextIdx(dir, false); if (i >= 0) go(i); }
+
+/* ================== Přiřazení ================== */
+function assign(partId){
+  const p = state.photos[state.idx]; if (!p) return;
+  p.partId = partId;
+  const part = partById(partId);
+  toast(`${pad2(part.num)} ${part.name}`);
+  if ($('autoNext').checked){
+    const i = nextIdx(1, false);
+    if (i >= 0) { go(i); return; }
+    // poslední fotka nebo filtr „nepřiřazené“
+    const w = nextIdx(1, true);
+    if (w >= 0 && state.filter === 'un') { go(w); return; }
+  }
+  renderAll();
+}
+function unassign(){
+  const p = state.photos[state.idx]; if (!p || !p.partId) return;
+  p.partId = null; toast('Přiřazení zrušeno'); renderAll();
+}
+function commitNum(){
+  if (!state.numBuf) return;
+  const n = parseInt(state.numBuf, 10);
+  const part = curType().parts.find(x => x.num === n);
+  state.numBuf = '';
+  if (!part){ toast(`Část s číslem ${n} v matrici není.`, true); renderSide(); return; }
+  if (state.idx < 0){ renderSide(); return; }
+  assign(part.id);
+}
+
+/* ================== Vykreslení ================== */
+function renderViewer(){
+  const p = state.photos[state.idx], img = $('img');
+  if (state.curUrl){ URL.revokeObjectURL(state.curUrl); state.curUrl = null; }
+  if (!p){ img.hidden = true; $('empty').hidden = false; ['iPos','iName','iDate','iPart'].forEach(id => $(id).textContent = ''); return; }
+  $('empty').hidden = true; img.hidden = false;
+  state.curUrl = URL.createObjectURL(p.file); img.src = state.curUrl;
+  $('iPos').textContent = `${state.idx+1} / ${state.photos.length}`;
+  $('iName').textContent = p.name;
+  $('iDate').textContent = (p.exif ? 'pořízeno ' : 'změněno ') + fmtDate(p.date);
+  const part = p.partId && partById(p.partId);
+  $('iPart').textContent = part ? `→ ${pad2(part.num)} ${part.name}${p.note ? ' - ' + p.note : ''}` : 'nepřiřazeno';
+  $('iPart').className = 'assigned' + (part ? '' : ' none');
+}
+function renderSide(){
+  const p = state.photos[state.idx];
+  $('numbuf').textContent = state.numBuf || '–';
+  const note = $('note');
+  note.disabled = !p;
+  if (document.activeElement !== note) note.value = p ? p.note : '';
+  const counts = {};
+  state.photos.forEach(x => { if (x.partId) counts[x.partId] = (counts[x.partId] || 0) + 1; });
+  const box = $('parts'); box.innerHTML = '';
+  const buf = state.numBuf;
+  curType().parts.forEach(part => {
+    const d = document.createElement('div');
+    const s = String(part.num), s2 = pad2(part.num);
+    const match = buf && (s.startsWith(buf) || s2.startsWith(buf));
+    d.className = 'part' + (counts[part.id] ? ' has' : '') + (p && p.partId === part.id ? ' cur' : '') + (match ? ' match' : '') + (buf && !match ? ' dim' : '');
+    d.innerHTML = `<span class="n">${s2}</span><span class="nm"></span><span class="c">${counts[part.id] || 0}</span>`;
+    d.querySelector('.nm').textContent = part.name;
+    d.addEventListener('click', () => { state.numBuf = ''; if (state.idx >= 0) assign(part.id); });
+    box.appendChild(d);
+  });
+  const cur = box.querySelector('.part.match') || box.querySelector('.part.cur');
+  cur?.scrollIntoView({block:'nearest'});
+}
+function renderAll(){
+  renderViewer(); renderSide();
+  state.photos.forEach(renderThumb);
+  const a = state.photos.filter(p => p.partId).length;
+  $('counts').textContent = state.photos.length ? `Přiřazeno ${a} z ${state.photos.length}` : '';
+  $('status').textContent = state.srcDir ? `Složka: ${state.srcDir.name} (${state.photos.length} fotek)` : 'Žádná složka';
+  $('btnExport').disabled = !a;
+}
+
+/* ================== Poznámka ================== */
+const note = $('note');
+let noteBefore = '';
+note.addEventListener('focus', () => { noteBefore = note.value; });
+note.addEventListener('input', () => {
+  const p = state.photos[state.idx]; if (!p) return;
+  p.note = note.value; renderThumb(p, state.idx);
+  const part = p.partId && partById(p.partId);
+  if (part) $('iPart').textContent = `→ ${pad2(part.num)} ${part.name}${p.note ? ' - ' + p.note : ''}`;
+});
+note.addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ e.preventDefault(); note.value = note.value.trim(); note.dispatchEvent(new Event('input')); note.blur(); }
+  else if (e.key === 'Escape'){ e.preventDefault(); note.value = noteBefore; note.dispatchEvent(new Event('input')); note.blur(); }
+  e.stopPropagation();
+});
+
+/* ================== Klávesnice ================== */
+document.addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]')) return;
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' && (t.type === 'text' || t.type === 'number')) ) return;
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (/^[0-9]$/.test(e.key)){ if (state.numBuf.length < 3) state.numBuf += e.key; renderSide(); e.preventDefault(); return; }
+  if (/^Numpad[0-9]$/.test(e.code)){ if (state.numBuf.length < 3) state.numBuf += e.code.slice(-1); renderSide(); e.preventDefault(); return; }
+  switch (e.key){
+    case 'Enter': e.preventDefault(); commitNum(); break;
+    case 'Backspace': e.preventDefault(); if (state.numBuf){ state.numBuf = state.numBuf.slice(0,-1); renderSide(); } break;
+    case 'Escape': state.numBuf = ''; renderSide(); break;
+    case 'ArrowRight': case 'PageDown': e.preventDefault(); step(1); break;
+    case 'ArrowLeft': case 'PageUp': e.preventDefault(); step(-1); break;
+    case 'Home': e.preventDefault(); { const f = state.photos.findIndex(passFilter); if (f >= 0) go(f); } break;
+    case 'End': e.preventDefault(); { for (let i = state.photos.length-1; i >= 0; i--) if (passFilter(state.photos[i])) { go(i); break; } } break;
+    case 'Delete': e.preventDefault(); unassign(); break;
+    case 'n': case 'N': if (state.idx >= 0){ e.preventDefault(); note.focus(); note.select(); } break;
+  }
+});
+$('img').addEventListener('click', e => {
+  const w = $('imgwrap'), img = $('img');
+  if (w.classList.contains('zoom')){ w.classList.remove('zoom'); return; }
+  const r = img.getBoundingClientRect(), fx = (e.clientX - r.left)/r.width, fy = (e.clientY - r.top)/r.height;
+  w.classList.add('zoom');
+  w.scrollLeft = fx*img.naturalWidth - w.clientWidth/2; w.scrollTop = fy*img.naturalHeight - w.clientHeight/2;
+});
+window.addEventListener('beforeunload', e => { if (hasAssignments()){ e.preventDefault(); e.returnValue = ''; } });
+
+/* ================== Editor matrice ================== */
+let mx = null, mxKey = null; // pracovní kopie
+function openMatrix(){
+  mx = JSON.parse(JSON.stringify(types)); mxKey = state.typeKey;
+  renderMx(); $('mxErr').textContent = ''; $('dlgMatrix').showModal();
+}
+const mxType = () => mx.find(t => t.key === mxKey);
+function renderMx(){
+  const s = $('mxType'); s.innerHTML = '';
+  mx.forEach(t => { const o = document.createElement('option'); o.value = t.key; o.textContent = t.name; s.appendChild(o); });
+  s.value = mxKey;
+  const body = $('mxBody'); body.innerHTML = '';
+  const t = mxType();
+  const nums = {}; t.parts.forEach(p => nums[p.num] = (nums[p.num] || 0) + 1);
+  t.parts.forEach(p => {
+    const tr = document.createElement('tr'); if (nums[p.num] > 1) tr.className = 'dup';
+    tr.innerHTML = `<td><input type="number" class="mx-num" min="0" max="999"></td><td><input type="text" class="mx-name"></td><td><button title="Smazat">✕</button></td>`;
+    const [ni, na] = tr.querySelectorAll('input');
+    ni.value = p.num; na.value = p.name;
+    ni.addEventListener('change', () => { p.num = parseInt(ni.value, 10); sortParts(t.parts); renderMx(); });
+    na.addEventListener('input', () => { p.name = na.value; });
+    tr.querySelector('button').addEventListener('click', () => { t.parts.splice(t.parts.indexOf(p), 1); renderMx(); });
+    body.appendChild(tr);
+  });
+  checkMx();
+}
+function checkMx(){
+  for (const t of mx){
+    const seen = new Set();
+    for (const p of t.parts){
+      if (!Number.isFinite(p.num) || p.num < 0) return `${t.name}: neplatné číslo u „${p.name}“.`;
+      if (seen.has(p.num)) return `${t.name}: číslo ${p.num} je použito vícekrát.`;
+      if (!cleanName(p.name)) return `${t.name}: část s číslem ${p.num} nemá název.`;
+      seen.add(p.num);
+    }
+  }
+  return '';
+}
+$('btnMatrix').addEventListener('click', e => { e.target.blur(); openMatrix(); });
+$('mxType').addEventListener('change', e => { mxKey = e.target.value; renderMx(); });
+$('mxAdd').addEventListener('click', () => {
+  const t = mxType(); const max = t.parts.reduce((m,p) => Math.max(m, p.num || 0), 0);
+  t.parts.push({id:uid(), num:max+1, name:''}); renderMx();
+  const ins = $('mxBody').querySelectorAll('.mx-name'); ins[ins.length-1].focus();
+});
+$('mxNewType').addEventListener('click', () => {
+  const name = prompt('Název nového typu objektu (např. Opěrná zeď):'); if (!name || !name.trim()) return;
+  const copy = confirm('Zkopírovat části z aktuálně zobrazeného typu?\n(OK = zkopírovat, Zrušit = začít s prázdnou matricí)');
+  const key = 't' + uid();
+  mx.push({key, name:name.trim(), parts: copy ? mxType().parts.map(p => ({id:uid(), num:p.num, name:p.name})) : []});
+  mxKey = key; renderMx();
+});
+$('mxRenType').addEventListener('click', () => {
+  const t = mxType(); const name = prompt('Nový název typu:', t.name); if (name && name.trim()){ t.name = name.trim(); renderMx(); }
+});
+$('mxDelType').addEventListener('click', () => {
+  if (mx.length < 2){ alert('Musí zůstat alespoň jeden typ.'); return; }
+  const t = mxType(); if (!confirm(`Smazat typ „${t.name}“ i s jeho matricí?`)) return;
+  mx.splice(mx.indexOf(t), 1); mxKey = mx[0].key; renderMx();
+});
+$('mxReset').addEventListener('click', () => {
+  if (!confirm('Obnovit výchozí matrice Most a Propustek? Vaše úpravy těchto dvou typů se přepíšou (vlastní typy zůstanou).')) return;
+  const def = buildDefaults();
+  def.forEach(d => { const i = mx.findIndex(t => t.key === d.key); if (i >= 0) mx[i] = d; else mx.unshift(d); });
+  if (!mx.find(t => t.key === mxKey)) mxKey = mx[0].key;
+  renderMx();
+});
+$('mxCancel').addEventListener('click', () => $('dlgMatrix').close());
+$('mxSave').addEventListener('click', () => {
+  mx.forEach(t => t.parts.forEach(p => p.name = p.name.trim()));
+  const err = checkMx(); $('mxErr').textContent = err; if (err) return;
+  // fotky přiřazené ke smazaným částem
+  const cur = mx.find(t => t.key === state.typeKey);
+  const lost = state.photos.filter(p => p.partId && !(cur && cur.parts.find(x => x.id === p.partId)));
+  if (lost.length && !confirm(`${lost.length} fotek je přiřazeno ke smazané části (nebo smazanému typu) a přijdou o přiřazení. Uložit?`)) return;
+  lost.forEach(p => p.partId = null);
+  mx.forEach(t => sortParts(t.parts));
+  types = mx; saveTypes();
+  if (!cur){ state.typeKey = types[0].key; lsSet(LS_TYPE, state.typeKey); }
+  $('dlgMatrix').close(); renderTypeSel(); renderAll(); toast('Matrice uložena');
+});
+$('mxExport').addEventListener('click', () => {
+  const err = checkMx(); if (err){ $('mxErr').textContent = err; return; }
+  const data = mx.map(t => ({key:t.key, name:t.name, parts:t.parts.map(p => ({num:p.num, name:p.name.trim()}))}));
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'matrice.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('mxImport').addEventListener('click', () => $('mxFile').click());
+$('mxFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const x = JSON.parse(await f.text());
+    if (!validTypes(x)) throw new Error('Neplatný formát');
+    // zachovat id existujících částí podle typu+čísla, aby nezmizela přiřazení
+    mx = x.map(t => {
+      const old = mx.find(o => o.key === t.key);
+      return {key:t.key, name:t.name, parts:sortParts(t.parts.map(p => {
+        const o = old && old.parts.find(q => q.num === p.num);
+        return {id: o ? o.id : uid(), num:p.num, name:String(p.name)};
+      }))};
+    });
+    mxKey = mx.find(t => t.key === mxKey) ? mxKey : mx[0].key;
+    renderMx(); $('mxErr').textContent = ''; toast('Matrice načtena – nezapomeňte Uložit');
+  } catch(err){ $('mxErr').textContent = 'Soubor se nepodařilo načíst: ' + err.message; }
+});
+
+/* ================== Export ================== */
+function buildPlan(){
+  const parts = curType().parts;
+  const order = new Map(parts.map((p, i) => [p.id, i]));
+  const list = state.photos.filter(p => p.partId && order.has(p.partId))
+    .sort((a,b) => (order.get(a.partId) - order.get(b.partId)) || (a.date - b.date) || a.name.localeCompare(b.name, 'cs', {numeric:true}));
+  const w = Math.max(2, String(list.length).length);
+  return list.map((p, i) => {
+    const part = partById(p.partId);
+    const ext = (p.name.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase();
+    const note = cleanName(p.note || '');
+    const base = `${String(i+1).padStart(w, '0')} ${cleanName(part.name)}` + (note ? ` - ${note}` : '');
+    return {photo:p, newName: base + ext};
+  });
+}
+$('btnExport').addEventListener('click', e => {
+  e.target.blur();
+  const plan = buildPlan();
+  const un = state.photos.length - plan.length;
+  $('exSummary').textContent = `Zkopíruje se ${plan.length} fotek` + (un ? ` (${un} nepřiřazených se nekopíruje).` : '.');
+  const body = $('exBody'); body.innerHTML = '';
+  plan.forEach(x => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td></td><td class="help"></td><td class="help"></td>';
+    tr.children[0].textContent = x.newName; tr.children[1].textContent = x.photo.name; tr.children[2].textContent = fmtDate(x.photo.date);
+    body.appendChild(tr);
+  });
+  $('exProg').hidden = true; $('exGo').disabled = false;
+  $('dlgExport').showModal();
+});
+$('exClose').addEventListener('click', () => $('dlgExport').close());
+$('exGo').addEventListener('click', async () => {
+  const plan = buildPlan(); if (!plan.length) return;
+  let dir;
+  try { dir = await window.showDirectoryPicker({id:'fotky-out', mode:'readwrite', startIn: state.srcDir || 'pictures'}); } catch(e){ return; }
+  try { if (state.srcDir && await dir.isSameEntry(state.srcDir) && !confirm('Cílová složka je stejná jako složka s originály. Kopie se uloží vedle originálů. Pokračovat?')) return; } catch(e){}
+  const exist = [];
+  for (const x of plan){ try { await dir.getFileHandle(x.newName); exist.push(x.newName); } catch(e){} }
+  if (exist.length && !confirm(`V cílové složce už existuje ${exist.length} souborů se stejným názvem (např. „${exist[0]}“). Přepsat je?`)) return;
+  $('exGo').disabled = true; $('exProg').hidden = false;
+  const bar = $('exBar'); bar.max = plan.length; bar.value = 0;
+  let ok = 0; const errs = [];
+  for (const x of plan){
+    $('exMsg').textContent = `Kopíruji ${x.newName}…`;
+    try {
+      const fh = await dir.getFileHandle(x.newName, {create:true});
+      const ws = await fh.createWritable();
+      await ws.write(x.photo.file); await ws.close(); ok++;
+    } catch(e){ errs.push(`${x.newName}: ${e.message}`); }
+    bar.value++;
+  }
+  $('exMsg').innerHTML = '';
+  const m = document.createElement('span');
+  m.className = errs.length ? 'err' : 'okc';
+  m.textContent = `Hotovo: zkopírováno ${ok} z ${plan.length} fotek do složky „${dir.name}“.` + (errs.length ? ' Chyby: ' + errs.join('; ') : '');
+  $('exMsg').appendChild(m);
+});
+
+/* ================== Start ================== */
+renderTypeSel(); renderAll();
+if (!window.showDirectoryPicker){ $('empty').insertAdjacentHTML('afterbegin', '<p class="err"><b>Tento prohlížeč neumí pracovat se složkami. Otevřete soubor v Google Chrome nebo Microsoft Edge.</b></p>'); }
+</script>
+</body>
+</html>

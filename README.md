@@ -1,0 +1,40 @@
+# BadView – třídění fotek z mostních prohlídek
+
+Jednosouborová HTML aplikace na výběr a pojmenování fotek z prohlídek mostů, propustků a dalších konstrukcí. Nic se neinstaluje a nepotřebuje server.
+
+## Spuštění
+
+Stáhněte `fotky-prohlidky.html` a otevřete ho v **Google Chrome** nebo **Microsoft Edge** (jiné prohlížeče neumí pracovat se složkami).
+
+## Postup
+
+1. Vyberte typ objektu (Most, Propustek nebo vlastní typ).
+2. Klikněte na **Otevřít složku s fotkami**. Fotky (JPG) se seřadí podle data pořízení.
+3. Ke každé vybrané fotce přiřaďte část konstrukce.
+4. **Exportovat kopie…** ukáže seznam nových názvů. Pak vyberete cílovou složku a fotky se do ní zkopírují. Originály zůstávají beze změny.
+
+## Ovládání
+
+| Klávesa | Akce |
+|---|---|
+| číslo části + `Enter` | přiřadit fotku k části (např. `74` `Enter` = Vozovka) |
+| klik na část v seznamu | přiřadit fotku k části |
+| `←` `→` | předchozí / další fotka |
+| `N` | poznámka k fotce (např. závada), `Enter` uloží |
+| `Delete` | zrušit přiřazení |
+| `Esc` | smazat napsané číslo |
+| klik do fotky | přiblížit / oddálit |
+
+## Pojmenování výstupu
+
+- Všechny kopie jdou do jedné složky, bez podsložek.
+- Fotky jsou seřazené podle pořadí částí v matrici, uvnitř části podle data pořízení (EXIF), a očíslované průběžně 01, 02, 03…
+- Název = pořadové číslo + název části + případně ` - poznámka`, bez diakritiky.
+- Příklad: `01 NK - trhlina.jpg`, `02 Vozovka.jpg`.
+- Nepřiřazené fotky se nekopírují.
+
+## Matrice
+
+Matrice (seznam částí konstrukce) jde upravit přímo v aplikaci přes **Upravit matrici**: přidat, přejmenovat, přečíslovat nebo smazat část a přidat vlastní typ objektu. Čísla určují jen pořadí. Úpravy si pamatuje prohlížeč.
+
+`matrice.json` obsahuje výchozí matrice Most a Propustek. Jde načíst přes **Import JSON** v editoru matrice a stejně tak můžete svou upravenou matrici exportovat a zálohovat.

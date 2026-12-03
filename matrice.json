@@ -1,0 +1,286 @@
+[
+  {
+    "key": "most",
+    "name": "Most",
+    "parts": [
+      {
+        "num": 1,
+        "name": "Pohled po smeru staniceni"
+      },
+      {
+        "num": 2,
+        "name": "Pohled proti smeru staniceni"
+      },
+      {
+        "num": 3,
+        "name": "Pohled zprava"
+      },
+      {
+        "num": 4,
+        "name": "Pohled zleva"
+      },
+      {
+        "num": 10,
+        "name": "OP1"
+      },
+      {
+        "num": 11,
+        "name": "OP1 kridlo"
+      },
+      {
+        "num": 12,
+        "name": "OP1 rubova drenaz"
+      },
+      {
+        "num": 15,
+        "name": "P2"
+      },
+      {
+        "num": 16,
+        "name": "P3"
+      },
+      {
+        "num": 17,
+        "name": "P4"
+      },
+      {
+        "num": 18,
+        "name": "P5"
+      },
+      {
+        "num": 35,
+        "name": "OP2"
+      },
+      {
+        "num": 36,
+        "name": "OP2 kridlo"
+      },
+      {
+        "num": 37,
+        "name": "OP2 rubova drenaz"
+      },
+      {
+        "num": 40,
+        "name": "Loziska"
+      },
+      {
+        "num": 41,
+        "name": "Loziska pevna"
+      },
+      {
+        "num": 42,
+        "name": "Loziska podelne posuvna"
+      },
+      {
+        "num": 43,
+        "name": "Loziska pricne posuvna"
+      },
+      {
+        "num": 44,
+        "name": "Loziska vsesmerna"
+      },
+      {
+        "num": 45,
+        "name": "Loziska poruchy"
+      },
+      {
+        "num": 51,
+        "name": "NK pricnik OP1"
+      },
+      {
+        "num": 52,
+        "name": "NK pricnik OP2"
+      },
+      {
+        "num": 53,
+        "name": "NK"
+      },
+      {
+        "num": 54,
+        "name": "NK pole 1"
+      },
+      {
+        "num": 55,
+        "name": "NK pole 2"
+      },
+      {
+        "num": 60,
+        "name": "Pohled do prostoru pod mostem"
+      },
+      {
+        "num": 65,
+        "name": "MDZ OP1"
+      },
+      {
+        "num": 66,
+        "name": "MDZ OP2"
+      },
+      {
+        "num": 70,
+        "name": "Rimsy"
+      },
+      {
+        "num": 71,
+        "name": "Rimsy SDP"
+      },
+      {
+        "num": 73,
+        "name": "Zalivky"
+      },
+      {
+        "num": 74,
+        "name": "Vozovka"
+      },
+      {
+        "num": 75,
+        "name": "Svodidla"
+      },
+      {
+        "num": 76,
+        "name": "Zabradli"
+      },
+      {
+        "num": 80,
+        "name": "Odvodneni"
+      },
+      {
+        "num": 81,
+        "name": "Odvodneni NK"
+      },
+      {
+        "num": 82,
+        "name": "Dlazby"
+      },
+      {
+        "num": 83,
+        "name": "PHS"
+      },
+      {
+        "num": 84,
+        "name": "Ochrana proti dotyku"
+      },
+      {
+        "num": 85,
+        "name": "Vybaveni"
+      },
+      {
+        "num": 86,
+        "name": "Okoli mostu"
+      },
+      {
+        "num": 87,
+        "name": "Okoli mostu zprava"
+      },
+      {
+        "num": 88,
+        "name": "Okoli mostu zleva"
+      },
+      {
+        "num": 90,
+        "name": "Cizi zarizeni"
+      }
+    ]
+  },
+  {
+    "key": "propustek",
+    "name": "Propustek",
+    "parts": [
+      {
+        "num": 1,
+        "name": "Pohled po smeru staniceni"
+      },
+      {
+        "num": 2,
+        "name": "Pohled proti smeru staniceni"
+      },
+      {
+        "num": 5,
+        "name": "Pohled zprava"
+      },
+      {
+        "num": 6,
+        "name": "Detailni pohled na prave celo"
+      },
+      {
+        "num": 7,
+        "name": "Pohled do propustku zprava"
+      },
+      {
+        "num": 8,
+        "name": "Prava rimsa"
+      },
+      {
+        "num": 10,
+        "name": "Pohled zleva"
+      },
+      {
+        "num": 11,
+        "name": "Detailni pohled na leve celo"
+      },
+      {
+        "num": 12,
+        "name": "Pohled do propustku zleva"
+      },
+      {
+        "num": 13,
+        "name": "Leva rimsa"
+      },
+      {
+        "num": 20,
+        "name": "Vozovka"
+      },
+      {
+        "num": 21,
+        "name": "Zabradli vpravo"
+      },
+      {
+        "num": 22,
+        "name": "Svodidlo vpravo"
+      },
+      {
+        "num": 23,
+        "name": "Zabradelni svodidlo vpravo"
+      },
+      {
+        "num": 24,
+        "name": "Ulicni vpust vpravo"
+      },
+      {
+        "num": 25,
+        "name": "Mriz vpravo"
+      },
+      {
+        "num": 31,
+        "name": "Zabradli vlevo"
+      },
+      {
+        "num": 32,
+        "name": "Svodidlo vlevo"
+      },
+      {
+        "num": 33,
+        "name": "Zabradelni svodidlo vlevo"
+      },
+      {
+        "num": 34,
+        "name": "Ulicni vpust vlevo"
+      },
+      {
+        "num": 35,
+        "name": "Mriz vlevo"
+      },
+      {
+        "num": 41,
+        "name": "Okoli propustku vpravo"
+      },
+      {
+        "num": 42,
+        "name": "Okoli propustku vlevo"
+      },
+      {
+        "num": 45,
+        "name": "Cizi zarizeni"
+      }
+    ]
+  }
+]
