@@ -146,7 +146,8 @@ progress{width:100%}
     </div>
     <div class="box">
       <label id="notelabel" for="note">Poznámka k fotce (N) – např. závada</label>
-      <input id="note" type="text" placeholder="bez poznámky" disabled>
+      <div style="display:flex;gap:6px"><input id="note" type="text" placeholder="bez poznámky" list="defectList" autocomplete="off" disabled style="flex:1"><button id="btnDefects" title="Upravit seznam častých závad">Závady…</button></div>
+      <datalist id="defectList"></datalist>
     </div>
     <div id="parts"></div>
     <div class="box help">
@@ -212,6 +213,23 @@ progress{width:100%}
       <span class="sp"></span>
       <button id="fmCancel">Zrušit</button>
       <button id="fmSave" class="primary">Uložit</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Seznam závad -->
+<dialog id="dlgDefects" style="width:520px">
+  <div class="dlg">
+    <h2>Časté závady</h2>
+    <div class="body">
+      <p class="help">Jedna závada na řádek. Při psaní poznámky se nabízejí jako našeptávání.</p>
+      <textarea id="dfText" rows="16" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit"></textarea>
+    </div>
+    <div class="foot">
+      <button id="dfDefault">Výchozí seznam</button>
+      <span class="sp"></span>
+      <button id="dfCancel">Zrušit</button>
+      <button id="dfSave" class="primary">Uložit</button>
     </div>
   </div>
 </dialog>
@@ -832,6 +850,25 @@ $('exGo').addEventListener('click', async () => {
   m.textContent = `Hotovo: zkopírováno ${ok} z ${plan.length} fotek do složky „${dir.name}“.` + (errs.length ? ' Chyby: ' + errs.join('; ') : '');
   $('exMsg').appendChild(m);
 });
+
+/* ================== Časté závady ================== */
+const LS_DEF = 'fotoprohlidky.zavady.v1';
+const DEFAULT_DEFECTS = ['trhlina','trhliny','výluhy','zatékání','koroze výztuže','obnažená výztuž','odprýskaný beton','degradace betonu',
+  'vegetace','nánosy','zanesení','podemletí','vymleté spáry','chybějící spárovací hmota','výtluk','vyjeté koleje','poškozená zálivka',
+  'poškozené zábradlí','poškozené svodidlo','koroze','poškozený nátěr','ucpaný odvodňovač','poškozená izolace','posun ložiska','deformace'];
+let defects = (() => { try { const x = JSON.parse(lsGet(LS_DEF)); if (Array.isArray(x)) return x; } catch(e){} return DEFAULT_DEFECTS.slice(); })();
+function renderDefects(){
+  const dl = $('defectList'); dl.innerHTML = '';
+  defects.forEach(d => { const o = document.createElement('option'); o.value = d; dl.appendChild(o); });
+}
+$('btnDefects').addEventListener('click', e => { e.target.blur(); $('dfText').value = defects.join('\n'); $('dlgDefects').showModal(); });
+$('dfDefault').addEventListener('click', () => { $('dfText').value = DEFAULT_DEFECTS.join('\n'); });
+$('dfCancel').addEventListener('click', () => $('dlgDefects').close());
+$('dfSave').addEventListener('click', () => {
+  defects = [...new Set($('dfText').value.split('\n').map(x => x.trim()).filter(Boolean))];
+  lsSet(LS_DEF, JSON.stringify(defects)); renderDefects(); $('dlgDefects').close(); toast('Seznam závad uložen');
+});
+renderDefects();
 
 /* ================== Start ================== */
 renderTypeSel(); renderAll();
