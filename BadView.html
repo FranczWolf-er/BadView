@@ -113,6 +113,16 @@ tr.dup input.mx-num{border-color:var(--bad);color:var(--bad)}
 #toast.show{opacity:1}
 #toast.bad{border-color:var(--bad);color:var(--bad)}
 progress{width:100%}
+.saber{display:flex;align-items:center;height:34px;margin:8px 0}
+.saber .hilt{flex:0 0 90px;height:16px;border-radius:3px;position:relative;
+  background:linear-gradient(180deg,#d9dde2 0%,#8a9099 45%,#3c4148 55%,#9aa0a8 100%)}
+.saber .hilt::before{content:'';position:absolute;left:30px;width:34px;top:0;bottom:0;
+  background:repeating-linear-gradient(90deg,#111 0 4px,#555 4px 6px)}
+.saber .hilt::after{content:'';position:absolute;right:-4px;top:-3px;width:8px;height:22px;border-radius:2px;background:linear-gradient(180deg,#e6e9ed,#6b717a)}
+.saber .track{flex:1;height:10px;position:relative;margin-left:4px}
+.saber .blade{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:0 6px 6px 0;background:#fff;
+  box-shadow:0 0 4px 2px #fff,0 0 10px 5px #ff2a2a,0 0 22px 9px rgba(255,0,0,.6);transition:width .25s ease-out;animation:hum .12s infinite alternate}
+@keyframes hum{from{box-shadow:0 0 4px 2px #fff,0 0 10px 5px #ff2a2a,0 0 22px 9px rgba(255,0,0,.55)}to{box-shadow:0 0 4px 2px #fff,0 0 12px 6px #ff3a3a,0 0 26px 11px rgba(255,0,0,.7)}}
 </style>
 </head>
 <body>
@@ -351,7 +361,7 @@ progress{width:100%}
         <thead><tr><th>Nový název</th><th>Originál</th><th>Pořízeno</th></tr></thead>
         <tbody id="exBody"></tbody>
       </table>
-      <div id="exProg" hidden><p id="exMsg"></p><progress id="exBar" value="0" max="1"></progress></div>
+      <div id="exProg" hidden><p id="exMsg"></p><progress id="exBar" value="0" max="1" hidden></progress><div class="saber" aria-hidden="true"><div class="hilt"></div><div class="track"><div class="blade" id="exBlade"></div></div></div></div>
     </div>
     <div class="foot">
       <label id="exSubRow"><input type="radio" name="exMode" value="sub"> do podsložky ve složce s fotkami: <input type="text" id="exSubName" style="width:120px;padding:3px 6px"></label>
@@ -1405,7 +1415,7 @@ $('exGo').addEventListener('click', async () => {
   for (const x of plan){ try { await dir.getFileHandle(x.newName); exist.push(x.newName); } catch(e){} }
   if (exist.length && !confirm(`V cílové složce už existuje ${exist.length} souborů se stejným názvem (např. „${exist[0]}“). Přepsat je?`)) return;
   $('exGo').disabled = true; $('exProg').hidden = false;
-  const bar = $('exBar'); bar.max = plan.length; bar.value = 0;
+  const bar = $('exBar'); bar.max = plan.length; bar.value = 0; $('exBlade').style.width = '0';
   let ok = 0; const errs = [];
   for (const x of plan){
     $('exMsg').textContent = `Kopíruji ${x.newName}…`;
@@ -1414,7 +1424,7 @@ $('exGo').addEventListener('click', async () => {
       const ws = await fh.createWritable();
       await ws.write((x.photo.shapes && x.photo.shapes.length) || x.photo.rot ? await compositeWithExif(x.photo) : x.photo.file); await ws.close(); ok++;
     } catch(e){ errs.push(`${x.newName}: ${e.message}`); }
-    bar.value++;
+    bar.value++; $('exBlade').style.width = (100 * bar.value / bar.max) + '%';
   }
   $('exMsg').innerHTML = '';
   const m = document.createElement('span');
