@@ -79,6 +79,10 @@ header .sp{flex:1}
 #parts.cols2{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;align-content:start}
 #parts.cols2 .part{padding:var(--ppad,4px) 8px;min-width:0}
 #parts.cols2 .part .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewPop{position:absolute;right:8px;top:100%;z-index:20;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;box-shadow:0 6px 20px rgba(0,0,0,.4);color:var(--text)}
+#viewPop[hidden]{display:none}
+#viewPop .vrow{display:flex;align-items:center;gap:8px;margin:4px 0}
+#viewPop .vrow>span:first-child{width:56px;color:var(--muted)}
 #sideResize{width:6px;cursor:col-resize;background:var(--line);flex:0 0 auto}
 #sideResize:hover,#sideResize.drag{background:var(--accent)}
 .seg{display:inline-flex}.seg button{padding:2px 9px;font-size:12px;border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}.seg button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
@@ -212,10 +216,16 @@ progress{width:100%}
   </div>
   <div id="sideResize" title="Táhnutím změníte šířku panelu"></div>
   <aside id="side">
-    <div class="box help" style="display:flex;align-items:center;gap:8px;padding:6px 12px;white-space:nowrap;flex-wrap:wrap"><span id="fieldsBox" style="display:inline-flex;align-items:center;gap:4px" title="Počet polí mostu: vygeneruje OP1, P2… a koncovou opěru">Polí <input type="number" id="fields" min="1" max="30" value="1" style="width:52px;padding:2px 4px"></span> Části matrice <button id="btnMatrix" title="Upravit matrici" style="padding:0 6px;font-size:15px;line-height:1.4">⚙</button> <span class="sp" style="flex:1"></span> Sloupce
-      <span class="seg"><button id="col1">1</button><button id="col2">2</button></span>
-      <span class="seg" title="Velikost písma seznamu"><button id="fsDown">A−</button><button id="fsUp">A+</button></span>
-      <span class="seg" title="Mezery mezi řádky"><button id="gap0">těsně</button><button id="gap1">střed</button><button id="gap2">volně</button></span></div>
+    <div class="box help" style="display:flex;align-items:center;gap:8px;padding:6px 12px;white-space:nowrap;position:relative"><span id="fieldsBox" style="display:inline-flex;align-items:center;gap:4px" title="Počet polí mostu: vygeneruje OP1, P2… a koncovou opěru">Polí <input type="number" id="fields" min="1" max="30" value="1" style="width:52px;padding:2px 4px"></span>
+      <span class="sp" style="flex:1"></span>
+      <span class="seg" title="Počet sloupců seznamu"><button id="col1">1</button><button id="col2">2</button></span>
+      <button id="btnMatrix" title="Upravit matrici" style="padding:0 6px;font-size:15px;line-height:1.4">⚙</button>
+      <button id="btnView" title="Písmo a mezery seznamu" style="padding:0 7px;font-size:13px;line-height:1.6;font-weight:700">Aa</button>
+      <div id="viewPop" hidden>
+        <div class="vrow"><span>Písmo</span><span class="seg"><button id="fsDown">A−</button><button id="fsUp">A+</button></span><b id="fsVal"></b></div>
+        <div class="vrow"><span>Mezery</span><span class="seg"><button id="gap0">těsně</button><button id="gap1">střed</button><button id="gap2">volně</button></span></div>
+      </div>
+    </div>
     <div id="parts"></div>
     <div class="box help">
       <label><input type="checkbox" id="autoNext" checked> Po přiřazení přejít na další fotku</label>
@@ -1095,13 +1105,16 @@ function applyListStyle(){
   const g = [0, 1, 2].includes(+lsGet(LS_PGAP)) && lsGet(LS_PGAP) !== null ? +lsGet(LS_PGAP) : 1;
   $('parts').style.setProperty('--pfs', fs + 'px'); $('parts').style.setProperty('--ppad', GAPS[g] + 'px');
   [0, 1, 2].forEach(i => $('gap' + i).classList.toggle('on', i === g));
-  $('fsDown').disabled = fs <= 10; $('fsUp').disabled = fs >= 20;
+  $('fsDown').disabled = fs <= 10; $('fsUp').disabled = fs >= 20; $('fsVal').textContent = fs + ' px';
   return fs;
 }
 $('fsDown').addEventListener('click', e => { e.currentTarget.blur(); lsSet(LS_PFS, String(applyListStyle() - 1)); applyListStyle(); });
 $('fsUp').addEventListener('click', e => { e.currentTarget.blur(); lsSet(LS_PFS, String(applyListStyle() + 1)); applyListStyle(); });
 [0, 1, 2].forEach(i => $('gap' + i).addEventListener('click', e => { e.currentTarget.blur(); lsSet(LS_PGAP, String(i)); applyListStyle(); }));
 applyListStyle();
+$('btnView').addEventListener('click', e => { e.stopPropagation(); e.currentTarget.blur(); $('viewPop').hidden = !$('viewPop').hidden; });
+$('viewPop').addEventListener('click', e => e.stopPropagation());
+document.addEventListener('click', () => { $('viewPop').hidden = true; });
 
 $('fields').addEventListener('change', e => {
   const n = Math.max(1, Math.min(30, parseInt(e.target.value, 10) || 1));
