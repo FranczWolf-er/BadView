@@ -121,8 +121,8 @@ progress{width:100%}
 .saber .hilt::after{content:'';position:absolute;right:-4px;top:-3px;width:8px;height:22px;border-radius:2px;background:linear-gradient(180deg,#e6e9ed,#6b717a)}
 .saber .track{flex:1;height:10px;position:relative;margin-left:4px}
 .saber .blade{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:0 6px 6px 0;background:#fff;
-  box-shadow:0 0 4px 2px #fff,0 0 10px 5px #ff2a2a,0 0 22px 9px rgba(255,0,0,.6);transition:width .25s ease-out;animation:hum .12s infinite alternate}
-@keyframes hum{from{box-shadow:0 0 4px 2px #fff,0 0 10px 5px #ff2a2a,0 0 22px 9px rgba(255,0,0,.55)}to{box-shadow:0 0 4px 2px #fff,0 0 12px 6px #ff3a3a,0 0 26px 11px rgba(255,0,0,.7)}}
+  box-shadow:0 0 4px 2px #fff,0 0 10px 5px var(--sc,#ff2a2a),0 0 22px 9px var(--sg,rgba(255,0,0,.6));transition:width .25s ease-out;animation:hum .12s infinite alternate}
+@keyframes hum{from{box-shadow:0 0 4px 2px #fff,0 0 10px 5px var(--sc,#ff2a2a),0 0 22px 9px var(--sg,rgba(255,0,0,.55))}to{box-shadow:0 0 4px 2px #fff,0 0 13px 6px var(--sc,#ff2a2a),0 0 27px 11px var(--sg,rgba(255,0,0,.7))}}
 </style>
 </head>
 <body>
@@ -1420,6 +1420,9 @@ $('exGo').addEventListener('click', async () => {
   if (exist.length && !confirm(`V cílové složce už existuje ${exist.length} souborů se stejným názvem (např. „${exist[0]}“). Přepsat je?`)) return;
   $('exGo').disabled = true; $('exProg').hidden = false;
   const bar = $('exBar'); bar.max = plan.length; bar.value = 0; $('exBlade').style.width = '0';
+  { const C = [['#2a6bff','rgba(40,110,255,.65)'],['#ff2a2a','rgba(255,0,0,.6)'],['#ffd21f','rgba(255,210,0,.6)'],['#b23cff','rgba(170,40,255,.65)'],['#2bff4a','rgba(30,255,70,.6)']];
+    const i = (parseInt(lsGet('fotoprohlidky.mec.v1'), 10) || 0) % C.length; lsSet('fotoprohlidky.mec.v1', String(i + 1));
+    $('exBlade').style.setProperty('--sc', C[i][0]); $('exBlade').style.setProperty('--sg', C[i][1]); }
   let ok = 0; const errs = [];
   for (const x of plan){
     $('exMsg').textContent = `Kopíruji ${x.newName}…`;
