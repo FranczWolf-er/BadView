@@ -49,7 +49,7 @@
       },
       {
         "num": 12,
-        "name": "Loziska"
+        "name": "Loziska {loz}"
       },
       {
         "num": 13,
@@ -73,94 +73,86 @@
       },
       {
         "num": 18,
-        "name": "NK pricnik OP1"
+        "name": "NK pricnik {pric}"
       },
       {
         "num": 19,
-        "name": "NK pricnik {OPk}"
-      },
-      {
-        "num": 20,
         "name": "NK"
       },
       {
-        "num": 21,
+        "num": 20,
         "name": "NK pole {pole}"
       },
       {
-        "num": 22,
+        "num": 21,
         "name": "Pohled do prostoru pod mostem"
       },
       {
+        "num": 22,
+        "name": "MDZ {zav}"
+      },
+      {
         "num": 23,
-        "name": "MDZ OP1"
-      },
-      {
-        "num": 24,
-        "name": "MDZ {OPk}"
-      },
-      {
-        "num": 25,
         "name": "Rimsy"
       },
       {
-        "num": 26,
+        "num": 24,
         "name": "Rimsy SDP"
       },
       {
-        "num": 27,
+        "num": 25,
         "name": "Zalivky"
       },
       {
-        "num": 28,
+        "num": 26,
         "name": "Vozovka"
       },
       {
-        "num": 29,
+        "num": 27,
         "name": "Svodidla"
       },
       {
-        "num": 30,
+        "num": 28,
         "name": "Zabradli"
       },
       {
-        "num": 31,
+        "num": 29,
         "name": "Odvodneni"
       },
       {
-        "num": 32,
+        "num": 30,
         "name": "Odvodneni NK"
       },
       {
-        "num": 33,
+        "num": 31,
         "name": "Dlazby"
       },
       {
-        "num": 34,
+        "num": 32,
         "name": "PHS"
       },
       {
-        "num": 35,
+        "num": 33,
         "name": "Ochrana proti dotyku"
       },
       {
-        "num": 36,
+        "num": 34,
         "name": "Vybaveni"
       },
       {
-        "num": 37,
+        "num": 35,
         "name": "Okoli mostu"
       },
       {
-        "num": 38,
+        "num": 36,
         "name": "Okoli mostu zprava"
       },
       {
-        "num": 39,
+        "num": 37,
         "name": "Okoli mostu zleva"
       },
       {
-        "num": 40,
+        "num": 38,
         "name": "Cizi zarizeni"
       }
     ]

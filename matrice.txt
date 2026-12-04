@@ -14,35 +14,33 @@
 09 {OPk}
 10 {OPk} kridlo
 11 {OPk} rubova drenaz
-12 Loziska
+12 Loziska {loz}
 13 Loziska pevna
 14 Loziska podelne posuvna
 15 Loziska pricne posuvna
 16 Loziska vsesmerna
 17 Loziska poruchy
-18 NK pricnik OP1
-19 NK pricnik {OPk}
-20 NK
-21 NK pole {pole}
-22 Pohled do prostoru pod mostem
-23 MDZ OP1
-24 MDZ {OPk}
-25 Rimsy
-26 Rimsy SDP
-27 Zalivky
-28 Vozovka
-29 Svodidla
-30 Zabradli
-31 Odvodneni
-32 Odvodneni NK
-33 Dlazby
-34 PHS
-35 Ochrana proti dotyku
-36 Vybaveni
-37 Okoli mostu
-38 Okoli mostu zprava
-39 Okoli mostu zleva
-40 Cizi zarizeni
+18 NK pricnik {pric}
+19 NK
+20 NK pole {pole}
+21 Pohled do prostoru pod mostem
+22 MDZ {zav}
+23 Rimsy
+24 Rimsy SDP
+25 Zalivky
+26 Vozovka
+27 Svodidla
+28 Zabradli
+29 Odvodneni
+30 Odvodneni NK
+31 Dlazby
+32 PHS
+33 Ochrana proti dotyku
+34 Vybaveni
+35 Okoli mostu
+36 Okoli mostu zprava
+37 Okoli mostu zleva
+38 Cizi zarizeni
 
 [Propustek]
 01 Pohled po smeru staniceni

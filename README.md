@@ -87,7 +87,10 @@ V názvu části matrice můžete použít značky:
 - `{P}`: řádek se zopakuje pro každý pilíř (P2, P3…).
 - `{pole}`: řádek se zopakuje pro každé pole (1, 2…).
 - `{OPk}`: koncová opěra (OP2 u jednoho pole, OP4 u tří polí).
+- `{loz}`, `{pric}`, `{zav}`: řádek se zopakuje pro každou podpěru, která má ve schématu ložiska, příčník nebo závěr.
 
 Počet polí se zadává v pravém panelu („Polí“). U 3 polí tak matrice mostu obsahuje OP1, P2, P3, OP4 a části se očíslují průběžně. Výchozí matrice Most tyto značky už používá.
+
+**Schéma mostu** (tlačítko Schéma nebo klávesa S) nakreslí opěry, pilíře a pole podle počtu polí. Pod každou podpěrou zapnete, co na ní je (L ložiska, Př příčník, Z závěr), a matrice se podle toho upraví. Klik na prvek ve schématu přiřadí aktuální fotku.
 
 Typy ze souboru nahradí stejnojmenné typy, ostatní zůstanou. Řádky s `#` se ignorují. `matrice.txt` obsahuje výchozí matrice, starší `matrice.json` jde načíst taky.
