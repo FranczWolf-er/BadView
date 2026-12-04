@@ -129,9 +129,8 @@ progress{width:100%}
 <header>
   <h1>BadView</h1>
   <label>Typ objektu: <select id="typeSel"></select></label>
-  <button id="btnOpen" class="primary">Otevřít složku s fotkami</button>
   <button id="btnProjects" title="Rozdělané práce">Projekty</button>
-  <button id="btnFiles" title="Otevře okno se soubory, kde jsou vidět náhledy. Vyberte fotky myší s Ctrl nebo Shift.">Otevřít vybrané fotky…</button>
+  <button id="btnFiles" class="primary" title="Otevře okno se soubory, kde jsou vidět náhledy. Vyberte fotky myší s Ctrl nebo Shift.">Otevřít vybrané fotky…</button>
   <button id="btnFormat">Formát názvu</button>
   <button id="btnDraw" disabled>Kreslit (D)</button>
   <button id="btnExport" disabled title="Klávesa E">Export</button>
@@ -159,7 +158,7 @@ progress{width:100%}
   <div id="viewer">
     <div id="imgwrap">
       <div id="empty">
-        <p><b>Začněte tlačítkem „Otevřít složku s fotkami“</b>, nebo „Otevřít vybrané fotky…“: v okně se soubory uvidíte náhledy (Zobrazení → Velké ikony) a vyberete jen některé fotky s Ctrl nebo Shift.</p>
+        <p><b>Začněte tlačítkem „Otevřít vybrané fotky…“</b>: v okně se soubory uvidíte náhledy (Zobrazení → Velké ikony) a vyberete fotky myší s Ctrl nebo Shift, všechny pak Ctrl+A.</p>
         <p>Rozdělaná práce se průběžně ukládá v prohlížeči. Po opětovném otevření stejné složky ji aplikace nabídne obnovit.</p>
         <p>Originály se nikdy nemění. Při exportu se vybrané fotky zkopírují do zvolené složky a pojmenují podle matrice.</p>
         <p class="help">
@@ -511,7 +510,6 @@ $('typeSel').addEventListener('change', e => {
 });
 
 /* ================== Načtení složky ================== */
-$('btnOpen').addEventListener('click', openFolder);
 $('btnFiles').addEventListener('click', openFiles);
 async function openFolder(){
   if (!window.showDirectoryPicker){ alert('Tento prohlížeč neumí pracovat se složkami. Použijte prosím Google Chrome nebo Microsoft Edge.'); return; }
