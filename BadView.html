@@ -368,7 +368,7 @@ progress{width:100%}
       <button id="exPick">Změnit…</button>
       <span class="sp"></span>
       <button id="exDelWork" hidden>Smazat rozdělanou práci</button>
-      <button id="exClose">Zavřít</button>
+      <button id="exClose">Zavřít (Space)</button>
       <button id="exGo" class="primary">Export (E)</button>
     </div>
   </div>
@@ -1364,6 +1364,7 @@ $('btnExport').addEventListener('click', e => {
 $('exClose').addEventListener('click', () => $('dlgExport').close());
 $('dlgExport').addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type === 'text') return;
+  if (e.key === ' '){ e.preventDefault(); $('dlgExport').close(); return; }
   if ((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.altKey){ e.preventDefault(); if (!$('exGo').disabled) $('exGo').click(); }
 });
 $('exDelWork').addEventListener('click', () => {
