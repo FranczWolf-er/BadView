@@ -342,7 +342,7 @@ progress{width:100%}
       <p class="help">Práce se ukládá sama v tomto prohlížeči. Matrice, závady a nastavení se mazáním prací nemění.</p>
     </div>
     <div class="foot">
-      <label><input type="checkbox" id="pjAuto"> Automaticky mazat práce starší než 60 dní</label>
+      <span class="help">Uchovává se nejvýš 10 posledních prací, každá nejdéle 10 dní.</span>
       <span class="sp"></span>
       <button id="pjDelAll">Smazat vše</button>
       <button id="pjClose" class="primary">Zavřít</button>
@@ -1069,6 +1069,7 @@ function saveWork(){
   if (!Object.keys(items).length){ try { localStorage.removeItem(k); } catch(e){} return; }
   lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, label:state.srcLabel, total:state.photos.length,
     assigned:state.photos.filter(p => p.partId).length, items}));
+  autoClean();
 }
 function workEntries(){
   const out = [];
@@ -1128,7 +1129,6 @@ function renderProjects(){
     tr.children[4].append(bo, bd);
     body.appendChild(tr);
   });
-  $('pjAuto').checked = lsGet(LS_AUTOCLEAN) !== '0';
 }
 function clearCurrent(){ state.photos.forEach(p => { p.partId = null; p.note = ''; p.defect = false; p.rot = 0; p.shapes = []; p.compUrl = null; }); state.photos.forEach(drawThumb); undoStack.length = 0; renderAll(); }
 async function openProject(srcKey){
@@ -1156,11 +1156,9 @@ $('pjDelAll').addEventListener('click', () => {
   if (!confirm(`Smazat všech ${list.length} rozdělaných prací? Matrice a nastavení zůstanou.`)) return;
   list.forEach(e => deleteWork(e.srcKey)); clearCurrent(); renderProjects();
 });
-$('pjAuto').addEventListener('change', e => lsSet(LS_AUTOCLEAN, e.target.checked ? '1' : '0'));
 function autoClean(){
-  if (lsGet(LS_AUTOCLEAN) === '0') return;
-  const lim = Date.now() - 60*24*3600*1000;
-  workEntries().forEach(e => { if (e.w.t < lim) deleteWork(e.srcKey); });
+  const lim = Date.now() - 10*24*3600*1000;
+  workEntries().forEach((e, i) => { if (e.srcKey !== state.srcKey && (e.w.t < lim || i >= 10)) deleteWork(e.srcKey); });
 }
 autoClean();
 
