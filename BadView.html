@@ -189,7 +189,7 @@ progress{width:100%}
       <datalist id="defectList"></datalist>
       <label style="display:block;margin-top:6px"><input type="checkbox" id="defChk" disabled> Fotka se závadou (Z)</label>
     </div>
-    <div class="box help" style="display:flex;align-items:center;gap:8px;padding:6px 12px">Části matrice <button id="btnMatrix" title="Upravit matrici" style="padding:0 6px;font-size:15px;line-height:1.4">⚙</button> <span class="sp" style="flex:1"></span> Sloupce
+    <div class="box help" style="display:flex;align-items:center;gap:8px;padding:6px 12px"><span id="fieldsBox" style="display:inline-flex;align-items:center;gap:4px" title="Počet polí mostu: vygeneruje OP1, P2… a koncovou opěru">Polí <input type="number" id="fields" min="1" max="30" value="1" style="width:52px;padding:2px 4px"></span> Části matrice <button id="btnMatrix" title="Upravit matrici" style="padding:0 6px;font-size:15px;line-height:1.4">⚙</button> <span class="sp" style="flex:1"></span> Sloupce
       <span class="seg"><button id="col1">1</button><button id="col2">2</button></span></div>
     <div id="parts"></div>
     <div class="box help">
@@ -215,6 +215,7 @@ progress{width:100%}
       </table>
       <p><button id="mxAdd">+ Přidat část</button> <button id="mxRenum">Přečíslovat popořadě 1, 2, 3…</button></p>
       <p id="mxErr" class="err"></p>
+      <p class="help"><b>Proměnný počet polí:</b> v názvu části můžete použít <b>{P}</b> (řádek se zopakuje pro každý pilíř P2, P3…), <b>{pole}</b> (zopakuje se pro každé pole 1, 2…) a <b>{OPk}</b> (koncová opěra, např. OP4 u 3 polí). Počet polí se pak zadává v pravém panelu a části se očíslují průběžně.</p>
       <p class="help">Číslo určuje jen pořadí části. Novou část vložíte mezi jiné tak, že jí dáte číslo, kam patří (např. 12), a pak kliknete na „Přečíslovat popořadě“. Fotky se ve výsledku číslují průběžně 01, 02, 03… Diakritiku můžete psát, při exportu se odstraní.</p>
     </div>
     <div class="foot">
@@ -381,17 +382,13 @@ progress{width:100%}
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
-    [1,'Pohled po smeru staniceni'],[2,'Pohled proti smeru staniceni'],[3,'Pohled zprava'],[4,'Pohled zleva'],
-    [5,'OP1'],[6,'OP1 kridlo'],[7,'OP1 rubova drenaz'],
-    [8,'P2'],[9,'P3'],[10,'P4'],[11,'P5'],
-    [12,'OP2'],[13,'OP2 kridlo'],[14,'OP2 rubova drenaz'],
-    [15,'Loziska'],[16,'Loziska pevna'],[17,'Loziska podelne posuvna'],[18,'Loziska pricne posuvna'],[19,'Loziska vsesmerna'],[20,'Loziska poruchy'],
-    [21,'NK pricnik OP1'],[22,'NK pricnik OP2'],[23,'NK'],[24,'NK pole 1'],[25,'NK pole 2'],
-    [26,'Pohled do prostoru pod mostem'],
-    [27,'MDZ OP1'],[28,'MDZ OP2'],
-    [29,'Rimsy'],[30,'Rimsy SDP'],[31,'Zalivky'],[32,'Vozovka'],[33,'Svodidla'],[34,'Zabradli'],
-    [35,'Odvodneni'],[36,'Odvodneni NK'],[37,'Dlazby'],[38,'PHS'],[39,'Ochrana proti dotyku'],[40,'Vybaveni'],
-    [41,'Okoli mostu'],[42,'Okoli mostu zprava'],[43,'Okoli mostu zleva'],[44,'Cizi zarizeni']
+    [1,'Pohled po smeru staniceni'],[2,'Pohled proti smeru staniceni'],[3,'Pohled zprava'],[4,'Pohled zleva'],[5,'OP1'],[6,'OP1 kridlo'],
+    [7,'OP1 rubova drenaz'],[8,'{P}'],[9,'{OPk}'],[10,'{OPk} kridlo'],[11,'{OPk} rubova drenaz'],[12,'Loziska'],
+    [13,'Loziska pevna'],[14,'Loziska podelne posuvna'],[15,'Loziska pricne posuvna'],[16,'Loziska vsesmerna'],[17,'Loziska poruchy'],[18,'NK pricnik OP1'],
+    [19,'NK pricnik {OPk}'],[20,'NK'],[21,'NK pole {pole}'],[22,'Pohled do prostoru pod mostem'],[23,'MDZ OP1'],[24,'MDZ {OPk}'],
+    [25,'Rimsy'],[26,'Rimsy SDP'],[27,'Zalivky'],[28,'Vozovka'],[29,'Svodidla'],[30,'Zabradli'],
+    [31,'Odvodneni'],[32,'Odvodneni NK'],[33,'Dlazby'],[34,'PHS'],[35,'Ochrana proti dotyku'],[36,'Vybaveni'],
+    [37,'Okoli mostu'],[38,'Okoli mostu zprava'],[39,'Okoli mostu zleva'],[40,'Cizi zarizeni']
   ]},
   {key:'propustek', name:'Propustek', parts:[
     [1,'Pohled po smeru staniceni'],[2,'Pohled proti smeru staniceni'],
@@ -409,6 +406,7 @@ const DEFAULT_TYPES = [
     [13,'Zabradli'],[14,'Svodidlo'],[15,'Vozovka'],[16,'Okoli zdi'],[17,'Cizi zarizeni']
   ]}
 ];
+const OLD_MOST_NAMES = ["Pohled po smeru staniceni", "Pohled proti smeru staniceni", "Pohled zprava", "Pohled zleva", "OP1", "OP1 kridlo", "OP1 rubova drenaz", "P2", "P3", "P4", "P5", "OP2", "OP2 kridlo", "OP2 rubova drenaz", "Loziska", "Loziska pevna", "Loziska podelne posuvna", "Loziska pricne posuvna", "Loziska vsesmerna", "Loziska poruchy", "NK pricnik OP1", "NK pricnik OP2", "NK", "NK pole 1", "NK pole 2", "Pohled do prostoru pod mostem", "MDZ OP1", "MDZ OP2", "Rimsy", "Rimsy SDP", "Zalivky", "Vozovka", "Svodidla", "Zabradli", "Odvodneni", "Odvodneni NK", "Dlazby", "PHS", "Ochrana proti dotyku", "Vybaveni", "Okoli mostu", "Okoli mostu zprava", "Okoli mostu zleva", "Cizi zarizeni"];
 const OLD_DEFAULT_NUMS = {"most": [1, 2, 3, 4, 10, 11, 12, 15, 16, 17, 18, 35, 36, 37, 40, 41, 42, 43, 44, 45, 51, 52, 53, 54, 55, 60, 65, 66, 70, 71, 73, 74, 75, 76, 80, 81, 82, 83, 84, 85, 86, 87, 88, 90], "propustek": [1, 2, 5, 6, 7, 8, 10, 11, 12, 13, 20, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 41, 42, 45]};
 const LS_MATRIX = 'fotoprohlidky.matrice.v1';
 const LS_TYPE = 'fotoprohlidky.typ.v1';
@@ -424,7 +422,7 @@ function validTypes(x){
     t.parts.every(p => p && Number.isFinite(p.num) && typeof p.name==='string'));
 }
 function loadTypes(){
-  try { const x = JSON.parse(lsGet(LS_MATRIX)); if (validTypes(x)) { if (!lsGet('fotoprohlidky.zed.v1')){ lsSet('fotoprohlidky.zed.v1', '1'); if (!x.find(t => t.key === 'zed')) x.push(buildDefaults().find(t => t.key === 'zed')); } x.forEach(t => { t.parts.forEach(p => { if (!p.id) p.id = uid(); }); const o = OLD_DEFAULT_NUMS[t.key]; if (o && o.length === t.parts.length && t.parts.every((p, i) => p.num === o[i])) t.parts.forEach((p, i) => p.num = i + 1); }); return x; } } catch(e){}
+  try { const x = JSON.parse(lsGet(LS_MATRIX)); if (validTypes(x)) { if (!lsGet('fotoprohlidky.zed.v1')){ lsSet('fotoprohlidky.zed.v1', '1'); if (!x.find(t => t.key === 'zed')) x.push(buildDefaults().find(t => t.key === 'zed')); } if (!lsGet('fotoprohlidky.pole.v1')){ lsSet('fotoprohlidky.pole.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === OLD_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === OLD_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } x.forEach(t => { t.parts.forEach(p => { if (!p.id) p.id = uid(); }); const o = OLD_DEFAULT_NUMS[t.key]; if (o && o.length === t.parts.length && t.parts.every((p, i) => p.num === o[i])) t.parts.forEach((p, i) => p.num = i + 1); }); return x; } } catch(e){}
   return buildDefaults();
 }
 let types = loadTypes();
@@ -482,6 +480,7 @@ function parseTiffDate(v, t){
 /* ================== Stav ================== */
 const state = {
   typeKey: lsGet(LS_TYPE) || 'most',
+  fields: 1,
   photos: [],     // {file, name, date, exif, partId, note, el}
   idx: -1,
   srcDir: null,
@@ -491,7 +490,27 @@ const state = {
 };
 if (!types.find(t => t.key === state.typeKey)) state.typeKey = types[0].key;
 const curType = () => types.find(t => t.key === state.typeKey) || types[0];
-const partById = id => curType().parts.find(p => p.id === id);
+const TPL_RE = /\{(P|pole|OPk)\}/;
+const isTemplated = t => !!t && t.parts.some(p => TPL_RE.test(p.name));
+function expandParts(t, n){
+  n = Math.max(1, Math.min(30, n | 0 || 1));
+  if (!isTemplated(t)) return t.parts;
+  const out = [], sub = s => s.replace(/\{OPk\}/g, 'OP' + (n + 1));
+  t.parts.forEach(p => {
+    if (/\{P\}/.test(p.name)) for (let k = 2; k <= n; k++) out.push({id:p.id + ':' + k, name:sub(p.name).replace(/\{P\}/g, 'P' + k)});
+    else if (/\{pole\}/.test(p.name)) for (let k = 1; k <= n; k++) out.push({id:p.id + ':' + k, name:sub(p.name).replace(/\{pole\}/g, String(k))});
+    else out.push({id:p.id, name:sub(p.name)});
+  });
+  out.forEach((p, i) => p.num = i + 1);
+  return out;
+}
+let partsVer = 0, partsCache = {k:null, list:null};
+function curParts(){
+  const t = curType(), k = t.key + '|' + state.fields + '|' + partsVer;
+  if (partsCache.k !== k) partsCache = {k, list:expandParts(t, state.fields)};
+  return partsCache.list;
+}
+const partById = id => curParts().find(p => p.id === id);
 const hasAssignments = () => state.photos.some(p => p.partId);
 
 /* ================== Typ objektu ================== */
@@ -543,7 +562,7 @@ async function loadPhotos(handles, dir, label, key, auto){
   }));
   photos.sort((a,b) => (a.date - b.date) || a.name.localeCompare(b.name, 'cs', {numeric:true}));
   thumbQueue.length = 0;
-  state.photos = photos; state.srcDir = dir; state.srcLabel = label; state.srcKey = key || label; state.startIn = dir || handles[0] || null; state.idx = photos.length ? 0 : -1; state.numBuf = '';
+  state.fields = 1; state.photos = photos; state.srcDir = dir; state.srcLabel = label; state.srcKey = key || label; state.startIn = dir || handles[0] || null; state.idx = photos.length ? 0 : -1; state.numBuf = '';
   state.srcHandles = dir || handles;
   restoreWork(auto);
   idbSet('h:' + state.srcKey, state.srcHandles);
@@ -653,7 +672,7 @@ function renderFltPart(){
   const s = $('fltPart'), counts = {};
   state.photos.forEach(x => { if (x.partId) counts[x.partId] = (counts[x.partId] || 0) + 1; });
   s.innerHTML = '<option value="">jen jedna část…</option>';
-  curType().parts.filter(p => counts[p.id]).forEach(p => {
+  curParts().filter(p => counts[p.id]).forEach(p => {
     const o = document.createElement('option'); o.value = 'p:' + p.id; o.textContent = `${pad2(p.num)} ${p.name} (${counts[p.id]})`; s.appendChild(o);
   });
   if (state.filter.startsWith('p:') && !counts[state.filter.slice(2)]){
@@ -709,7 +728,7 @@ function unassign(){
 function commitNum(){
   if (!state.numBuf) return;
   const n = parseInt(state.numBuf, 10);
-  const part = curType().parts.find(x => x.num === n);
+  const part = curParts().find(x => x.num === n);
   state.numBuf = '';
   if (!part){ toast(`Část s číslem ${n} v matrici není.`, true); renderSide(); return; }
   if (state.idx < 0){ renderSide(); return; }
@@ -754,7 +773,7 @@ function renderSide(){
   state.photos.forEach(x => { if (x.partId) counts[x.partId] = (counts[x.partId] || 0) + 1; });
   const box = $('parts'); box.innerHTML = '';
   const buf = state.numBuf;
-  curType().parts.forEach(part => {
+  curParts().forEach(part => {
     const d = document.createElement('div');
     const s = String(part.num), s2 = pad2(part.num);
     const match = buf && s2.startsWith(buf);
@@ -773,6 +792,7 @@ function renderSide(){
 }
 function renderAll(){
   scheduleSave();
+  $('fieldsBox').style.display = isTemplated(curType()) ? '' : 'none'; if (document.activeElement !== $('fields')) $('fields').value = state.fields;
   renderViewer(); renderSide(); renderFltPart();
   state.photos.forEach(renderThumb);
   const a = state.photos.filter(p => p.partId).length;
@@ -1001,6 +1021,16 @@ $('col1').addEventListener('click', e => { e.target.blur(); setCols(1); });
 $('col2').addEventListener('click', e => { e.target.blur(); setCols(2); });
 setCols(lsGet(LS_COLS) === '2' ? 2 : 1);
 
+$('fields').addEventListener('change', e => {
+  const n = Math.max(1, Math.min(30, parseInt(e.target.value, 10) || 1));
+  const next = expandParts(curType(), n);
+  const lost = state.photos.filter(p => p.partId && !next.find(x => x.id === p.partId));
+  if (lost.length && !confirm(`${lost.length} fotek je přiřazeno k části, která při ${n} polích nebude existovat (např. pilíř nebo pole navíc). Přijdou o přiřazení. Pokračovat?`)){ e.target.value = state.fields; return; }
+  lost.forEach(p => p.partId = null);
+  state.fields = n; e.target.blur(); renderAll();
+});
+$('fields').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); e.stopPropagation(); });
+
 /* ================== Klávesnice ================== */
 document.addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')) return;
@@ -1067,7 +1097,7 @@ function saveWork(){
     items[p.name] = {partId:p.partId, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:p.shapes || []};
   });
   if (!Object.keys(items).length){ try { localStorage.removeItem(k); } catch(e){} return; }
-  lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, label:state.srcLabel, total:state.photos.length,
+  lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, fields:state.fields, label:state.srcLabel, total:state.photos.length,
     assigned:state.photos.filter(p => p.partId).length, items}));
   autoClean();
 }
@@ -1097,7 +1127,8 @@ function restoreWork(auto){
   if (!auto && !confirm(`Pro „${state.srcLabel}“ je uložená rozdělaná práce z ${fmtDate(new Date(w.t))} (${n} fotek).\n\nOK = pokračovat v ní, Zrušit = začít znovu.`)){ deleteWork(e.srcKey); return; }
   if (e.srcKey !== state.srcKey){ deleteWork(e.srcKey); } // přejmenovat na nový klíč (uloží se znovu)
   if (w.typeKey && types.find(t => t.key === w.typeKey)){ state.typeKey = w.typeKey; lsSet(LS_TYPE, w.typeKey); $('typeSel').value = w.typeKey; }
-  const parts = curType().parts;
+  state.fields = w.fields || 1;
+  const parts = curParts();
   state.photos.forEach(p => {
     const it = w.items[p.name]; if (!it) return;
     const part = parts.find(x => x.id === it.partId) || parts.find(x => x.num === it.num && x.name === it.partName);
@@ -1238,12 +1269,13 @@ $('mxSave').addEventListener('click', () => {
   const err = checkMx(); $('mxErr').textContent = err; if (err) return;
   // fotky přiřazené ke smazaným částem
   const cur = mx.find(t => t.key === state.typeKey);
-  const lost = state.photos.filter(p => p.partId && !(cur && cur.parts.find(x => x.id === p.partId)));
+  const lost = state.photos.filter(p => p.partId && !(cur && expandParts(cur, state.fields).find(x => x.id === p.partId)));
   if (lost.length && !confirm(`${lost.length} fotek je přiřazeno ke smazané části (nebo smazanému typu) a přijdou o přiřazení. Uložit?`)) return;
   lost.forEach(p => p.partId = null);
   mx.forEach(t => sortParts(t.parts));
   types = mx; saveTypes();
   if (!cur){ state.typeKey = types[0].key; lsSet(LS_TYPE, state.typeKey); }
+  partsVer++;
   $('dlgMatrix').close(); renderTypeSel(); renderAll(); toast('Matrice uložena');
 });
 $('mxExport').addEventListener('click', () => {
@@ -1306,7 +1338,7 @@ $('mxFile').addEventListener('change', async e => {
 
 /* ================== Export ================== */
 function buildPlan(){
-  const parts = curType().parts;
+  const parts = curParts();
   const order = new Map(parts.map((p, i) => [p.id, i]));
   const list = state.photos.filter(p => p.partId && order.has(p.partId))
     .sort((a,b) => (order.get(a.partId) - order.get(b.partId)) || (a.date - b.date) || a.name.localeCompare(b.name, 'cs', {numeric:true}));
@@ -1355,7 +1387,7 @@ function readFmtForm(){
 function renderFmtPreview(){
   const f = readFmtForm();
   const now = new Date(2026, 10, 20, 9, 35, 0);
-  const parts = curType().parts;
+  const parts = curParts();
   const pa = parts.find(p => p.num === 53) || parts[0] || {num:53, name:'NK'};
   const pb = parts.find(p => p.num === 74) || parts[1] || pa;
   const ex = [

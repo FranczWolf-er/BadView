@@ -33,150 +33,134 @@
       },
       {
         "num": 8,
-        "name": "P2"
+        "name": "{P}"
       },
       {
         "num": 9,
-        "name": "P3"
+        "name": "{OPk}"
       },
       {
         "num": 10,
-        "name": "P4"
+        "name": "{OPk} kridlo"
       },
       {
         "num": 11,
-        "name": "P5"
+        "name": "{OPk} rubova drenaz"
       },
       {
         "num": 12,
-        "name": "OP2"
-      },
-      {
-        "num": 13,
-        "name": "OP2 kridlo"
-      },
-      {
-        "num": 14,
-        "name": "OP2 rubova drenaz"
-      },
-      {
-        "num": 15,
         "name": "Loziska"
       },
       {
-        "num": 16,
+        "num": 13,
         "name": "Loziska pevna"
       },
       {
-        "num": 17,
+        "num": 14,
         "name": "Loziska podelne posuvna"
       },
       {
-        "num": 18,
+        "num": 15,
         "name": "Loziska pricne posuvna"
       },
       {
-        "num": 19,
+        "num": 16,
         "name": "Loziska vsesmerna"
       },
       {
-        "num": 20,
+        "num": 17,
         "name": "Loziska poruchy"
       },
       {
-        "num": 21,
+        "num": 18,
         "name": "NK pricnik OP1"
       },
       {
-        "num": 22,
-        "name": "NK pricnik OP2"
+        "num": 19,
+        "name": "NK pricnik {OPk}"
       },
       {
-        "num": 23,
+        "num": 20,
         "name": "NK"
       },
       {
-        "num": 24,
-        "name": "NK pole 1"
+        "num": 21,
+        "name": "NK pole {pole}"
       },
       {
-        "num": 25,
-        "name": "NK pole 2"
-      },
-      {
-        "num": 26,
+        "num": 22,
         "name": "Pohled do prostoru pod mostem"
       },
       {
-        "num": 27,
+        "num": 23,
         "name": "MDZ OP1"
       },
       {
-        "num": 28,
-        "name": "MDZ OP2"
+        "num": 24,
+        "name": "MDZ {OPk}"
       },
       {
-        "num": 29,
+        "num": 25,
         "name": "Rimsy"
       },
       {
-        "num": 30,
+        "num": 26,
         "name": "Rimsy SDP"
       },
       {
-        "num": 31,
+        "num": 27,
         "name": "Zalivky"
       },
       {
-        "num": 32,
+        "num": 28,
         "name": "Vozovka"
       },
       {
-        "num": 33,
+        "num": 29,
         "name": "Svodidla"
       },
       {
-        "num": 34,
+        "num": 30,
         "name": "Zabradli"
       },
       {
-        "num": 35,
+        "num": 31,
         "name": "Odvodneni"
       },
       {
-        "num": 36,
+        "num": 32,
         "name": "Odvodneni NK"
       },
       {
-        "num": 37,
+        "num": 33,
         "name": "Dlazby"
       },
       {
-        "num": 38,
+        "num": 34,
         "name": "PHS"
       },
       {
-        "num": 39,
+        "num": 35,
         "name": "Ochrana proti dotyku"
       },
       {
-        "num": 40,
+        "num": 36,
         "name": "Vybaveni"
       },
       {
-        "num": 41,
+        "num": 37,
         "name": "Okoli mostu"
       },
       {
-        "num": 42,
+        "num": 38,
         "name": "Okoli mostu zprava"
       },
       {
-        "num": 43,
+        "num": 39,
         "name": "Okoli mostu zleva"
       },
       {
-        "num": 44,
+        "num": 40,
         "name": "Cizi zarizeni"
       }
     ]
