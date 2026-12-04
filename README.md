@@ -91,8 +91,6 @@ V názvu části matrice můžete použít značky:
 
 Počet polí se zadává v pravém panelu („Polí“). U 3 polí tak matrice mostu obsahuje OP1, P2, P3, OP4 a části se očíslují průběžně. Výchozí matrice Most tyto značky už používá.
 
-**Schéma mostu** (tlačítko Schéma nebo klávesa S) nakreslí opěry, pilíře a pole podle počtu polí. Pod každou podpěrou zapnete, co na ní je (L ložiska, Př příčník, Z závěr), a matrice se podle toho upraví. Klik na prvek ve schématu přiřadí aktuální fotku. Zároveň se uloží přesné místo kliknutí: fotka se ve schématu zobrazí jako tečka (najetím myší náhled, kliknutím přechod na fotku, červená = závada).
-
-**Strana a pohled:** v pravém panelu jde u fotky zvolit stranu (vlevo / osa / vpravo) a pohled (shora / zespodu / čelo). Poloha se ukazuje v informačním panelu dole.
+**Schéma mostu** (tlačítko Schéma nebo klávesa S) nakreslí opěry, pilíře a pole podle počtu polí. Pod každou podpěrou zapnete, co na ní je (L ložiska, Př příčník, Z závěr), a matrice se podle toho upraví. Zelené prvky už mají přiřazené fotky.
 
 Typy ze souboru nahradí stejnojmenné typy, ostatní zůstanou. Řádky s `#` se ignorují. `matrice.txt` obsahuje výchozí matrice, starší `matrice.json` jde načíst taky.
