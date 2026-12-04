@@ -40,7 +40,7 @@ Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Ed
 - Miniatury jsou vlevo a filtrují se na vše, nepřiřazené, přiřazené, se závadou nebo jen jednu část. Kliknutím na počet u části v matrici se zobrazí jen její fotky.
 - Pravý panel s částmi jde rozšířit tažením levé hrany (dvojklik vrátí původní šířku) a přepnout na 2 sloupce.
 - Tlačítko **Závady…** upraví seznam častých závad, které se nabízejí při psaní poznámky.
-- Rozdělaná práce se průběžně ukládá v prohlížeči. Po opětovném otevření stejné složky ji aplikace nabídne obnovit.
+- Rozdělaná práce se průběžně ukládá v prohlížeči. Po opětovném otevření stejné složky ji aplikace nabídne obnovit. Tlačítko **Projekty** ukáže všechny uložené práce: jde je otevřít, smazat jednotlivě nebo všechny najednou. Volitelně se práce starší než 60 dní mažou samy. Po exportu jde práci smazat tlačítkem „Smazat rozdělanou práci“.
 
 ## Pojmenování výstupu
 

@@ -120,6 +120,7 @@ progress{width:100%}
   <h1>BadView</h1>
   <label>Typ objektu: <select id="typeSel"></select></label>
   <button id="btnOpen" class="primary">Otevřít složku s fotkami</button>
+  <button id="btnProjects" title="Rozdělané práce">Projekty</button>
   <button id="btnFiles" title="Otevře okno se soubory, kde jsou vidět náhledy. Vyberte fotky myší s Ctrl nebo Shift.">Otevřít vybrané fotky…</button>
   <button id="btnFormat">Formát názvu</button>
   <button id="btnDraw" disabled>Kreslit (D)</button>
@@ -319,6 +320,27 @@ progress{width:100%}
   </div>
 </dialog>
 
+<!-- Projekty -->
+<dialog id="dlgProjects" style="width:820px">
+  <div class="dlg">
+    <h2>Rozdělané práce</h2>
+    <div class="body">
+      <table>
+        <thead><tr><th>Složka / výběr</th><th>Typ</th><th>Přiřazeno</th><th>Naposledy</th><th></th></tr></thead>
+        <tbody id="pjBody"></tbody>
+      </table>
+      <p id="pjEmpty" class="help">Žádná rozdělaná práce není uložená.</p>
+      <p class="help">Práce se ukládá sama v tomto prohlížeči. Matrice, závady a nastavení se mazáním prací nemění.</p>
+    </div>
+    <div class="foot">
+      <label><input type="checkbox" id="pjAuto"> Automaticky mazat práce starší než 60 dní</label>
+      <span class="sp"></span>
+      <button id="pjDelAll">Smazat vše</button>
+      <button id="pjClose" class="primary">Zavřít</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- Export -->
 <dialog id="dlgExport">
   <div class="dlg">
@@ -336,6 +358,7 @@ progress{width:100%}
       <label><input type="radio" name="exMode" value="last"> do složky: <b id="exLastName">nevybráno</b></label>
       <button id="exPick">Změnit…</button>
       <span class="sp"></span>
+      <button id="exDelWork" hidden>Smazat rozdělanou práci</button>
       <button id="exClose">Zavřít</button>
       <button id="exGo" class="primary">Kopírovat</button>
     </div>
@@ -487,7 +510,7 @@ async function openFolder(){
   $('status').textContent = 'Načítám…';
   const handles = [];
   for await (const [name, h] of dir.entries()) if (h.kind === 'file' && /\.(jpe?g)$/i.test(name)) handles.push(h);
-  await loadPhotos(handles, dir, dir.name);
+  await loadPhotos(handles, dir, dir.name, dir.name + '#' + nameHash(handles.map(h => h.name)));
 }
 async function openFiles(){
   if (!window.showOpenFilePicker){ alert('Tento prohlížeč neumí otevírat soubory. Použijte prosím Google Chrome nebo Microsoft Edge.'); return; }
@@ -496,10 +519,11 @@ async function openFiles(){
   $('status').textContent = 'Načítám…';
   hs = hs.filter(h => /\.(jpe?g)$/i.test(h.name));
   const names = hs.map(h => h.name).sort();
-  let hash = 0; for (const c of names.join('|')) hash = (hash * 31 + c.charCodeAt(0)) | 0;
-  await loadPhotos(hs, null, `výběr ${hs.length} fotek (${names[0] || ''}…)`, 'vyber:' + (hash >>> 0).toString(36));
+  await loadPhotos(hs, null, `výběr ${hs.length} fotek (${names[0] || ''}…)`, 'vyber:' + nameHash(names));
 }
-async function loadPhotos(handles, dir, label, key){
+function nameHash(names){ let h = 0; for (const c of [...names].sort().join('|')) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); }
+async function loadPhotos(handles, dir, label, key, auto){
+  clearTimeout(saveT); saveWork();
   const photos = [];
   for (const h of handles){
     const file = await h.getFile();
@@ -512,7 +536,9 @@ async function loadPhotos(handles, dir, label, key){
   photos.sort((a,b) => (a.date - b.date) || a.name.localeCompare(b.name, 'cs', {numeric:true}));
   thumbQueue.length = 0;
   state.photos = photos; state.srcDir = dir; state.srcLabel = label; state.srcKey = key || label; state.startIn = dir || handles[0] || null; state.idx = photos.length ? 0 : -1; state.numBuf = '';
-  restoreWork();
+  state.srcHandles = dir || handles;
+  restoreWork(auto);
+  idbSet('h:' + state.srcKey, state.srcHandles);
   buildThumbs();
   setFilter("all");
   if (!photos.length) toast('Nejsou vybrané žádné fotky JPG.', true);
@@ -1034,15 +1060,34 @@ function saveWork(){
     items[p.name] = {partId:p.partId, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:p.shapes || []};
   });
   if (!Object.keys(items).length){ try { localStorage.removeItem(k); } catch(e){} return; }
-  lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, items}));
+  lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, label:state.srcLabel, total:state.photos.length,
+    assigned:state.photos.filter(p => p.partId).length, items}));
 }
-function restoreWork(){
-  const k = workKey(); let w = null;
-  try { w = JSON.parse(lsGet(k)); } catch(e){}
-  if (!w || !w.items) return;
-  const n = state.photos.filter(p => w.items[p.name]).length;
+function workEntries(){
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i); if (!k.startsWith(LS_WORK)) continue;
+      try { const w = JSON.parse(localStorage.getItem(k)); if (w && w.items) out.push({key:k, srcKey:k.slice(LS_WORK.length), w}); } catch(e){}
+    }
+  } catch(e){}
+  return out.sort((a, b) => b.w.t - a.w.t);
+}
+function deleteWork(srcKey){ try { localStorage.removeItem(LS_WORK + srcKey); } catch(e){} idbDel('h:' + srcKey); }
+function restoreWork(auto){
+  // přesná shoda klíče, jinak stejnojmenná složka s alespoň polovinou stejných fotek
+  const names = new Set(state.photos.map(p => p.name));
+  const overlap = w => Object.keys(w.items).filter(n => names.has(n)).length;
+  const base = state.srcDir ? state.srcDir.name : null;
+  let cand = workEntries().filter(e => e.srcKey === state.srcKey ||
+    (base && (e.srcKey === base || e.srcKey.startsWith(base + '#')) && overlap(e.w) >= Object.keys(e.w.items).length / 2));
+  cand.sort((a, b) => (b.srcKey === state.srcKey) - (a.srcKey === state.srcKey) || overlap(b.w) - overlap(a.w));
+  const e = cand[0]; if (!e) return;
+  const w = e.w, k = e.key;
+  const n = overlap(w);
   if (!n) return;
-  if (!confirm(`Pro „${state.srcLabel}“ je uložená rozdělaná práce z ${fmtDate(new Date(w.t))} (${n} fotek).\n\nOK = pokračovat v ní, Zrušit = začít znovu.`)){ try { localStorage.removeItem(k); } catch(e){} return; }
+  if (!auto && !confirm(`Pro „${state.srcLabel}“ je uložená rozdělaná práce z ${fmtDate(new Date(w.t))} (${n} fotek).\n\nOK = pokračovat v ní, Zrušit = začít znovu.`)){ deleteWork(e.srcKey); return; }
+  if (e.srcKey !== state.srcKey){ deleteWork(e.srcKey); } // přejmenovat na nový klíč (uloží se znovu)
   if (w.typeKey && types.find(t => t.key === w.typeKey)){ state.typeKey = w.typeKey; lsSet(LS_TYPE, w.typeKey); $('typeSel').value = w.typeKey; }
   const parts = curType().parts;
   state.photos.forEach(p => {
@@ -1051,7 +1096,66 @@ function restoreWork(){
     p.partId = part ? part.id : null; p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || []; p.rot = it.rot || 0;
   });
   toast('Rozdělaná práce obnovena');
+  scheduleSave();
 }
+
+/* ================== Správce projektů ================== */
+const LS_AUTOCLEAN = 'fotoprohlidky.autoMazani.v1';
+const typeName = k => (types.find(t => t.key === k) || {name:k || '?'}).name;
+function renderProjects(){
+  const list = workEntries(), body = $('pjBody'); body.innerHTML = '';
+  $('pjEmpty').hidden = !!list.length;
+  list.forEach(e => {
+    const w = e.w, tr = document.createElement('tr');
+    const label = w.label || e.srcKey.replace(/#.*$/, '');
+    const cur = e.srcKey === state.srcKey;
+    tr.innerHTML = '<td></td><td></td><td></td><td></td><td style="white-space:nowrap"></td>';
+    tr.children[0].textContent = label + (cur ? ' (otevřeno)' : '');
+    tr.children[1].textContent = typeName(w.typeKey);
+    tr.children[2].textContent = w.total ? `${w.assigned ?? '?'} z ${w.total}` : `${Object.keys(w.items).length} fotek`;
+    tr.children[3].textContent = fmtDate(new Date(w.t));
+    const bo = document.createElement('button'); bo.textContent = 'Otevřít'; bo.disabled = cur;
+    bo.addEventListener('click', () => openProject(e.srcKey));
+    const bd = document.createElement('button'); bd.textContent = 'Smazat'; bd.style.marginLeft = '6px';
+    bd.addEventListener('click', () => { if (confirm(`Smazat rozdělanou práci „${label}“?`)){ deleteWork(e.srcKey); if (cur) clearCurrent(); renderProjects(); } });
+    tr.children[4].append(bo, bd);
+    body.appendChild(tr);
+  });
+  $('pjAuto').checked = lsGet(LS_AUTOCLEAN) !== '0';
+}
+function clearCurrent(){ state.photos.forEach(p => { p.partId = null; p.note = ''; p.defect = false; p.rot = 0; p.shapes = []; p.compUrl = null; }); state.photos.forEach(drawThumb); undoStack.length = 0; renderAll(); }
+async function openProject(srcKey){
+  const h = await idbGet('h:' + srcKey);
+  if (!h){ alert('U této práce není uložené, kde fotky leží (je ze starší verze aplikace). Otevřete složku ručně, práce se nabídne k obnovení.'); return; }
+  try {
+    if (Array.isArray(h)){
+      for (const x of h) if (await x.queryPermission({mode:'read'}) !== 'granted' && await x.requestPermission({mode:'read'}) !== 'granted') throw new Error('bez povolení');
+      $('dlgProjects').close();
+      const names = h.map(x => x.name).sort();
+      await loadPhotos(h, null, `výběr ${h.length} fotek (${names[0] || ''}…)`, srcKey, true);
+    } else {
+      if (await h.queryPermission({mode:'read'}) !== 'granted' && await h.requestPermission({mode:'read'}) !== 'granted') throw new Error('bez povolení');
+      $('dlgProjects').close();
+      const hs = [];
+      for await (const [name, x] of h.entries()) if (x.kind === 'file' && /\.(jpe?g)$/i.test(name)) hs.push(x);
+      await loadPhotos(hs, h, h.name, srcKey, true);
+    }
+  } catch(err){ alert('Fotky se nepodařilo otevřít (' + err.message + '). Složka mohla být přesunuta nebo smazána.'); }
+}
+$('btnProjects').addEventListener('click', e => { e.target.blur(); renderProjects(); $('dlgProjects').showModal(); });
+$('pjClose').addEventListener('click', () => $('dlgProjects').close());
+$('pjDelAll').addEventListener('click', () => {
+  const list = workEntries(); if (!list.length) return;
+  if (!confirm(`Smazat všech ${list.length} rozdělaných prací? Matrice a nastavení zůstanou.`)) return;
+  list.forEach(e => deleteWork(e.srcKey)); clearCurrent(); renderProjects();
+});
+$('pjAuto').addEventListener('change', e => lsSet(LS_AUTOCLEAN, e.target.checked ? '1' : '0'));
+function autoClean(){
+  if (lsGet(LS_AUTOCLEAN) === '0') return;
+  const lim = Date.now() - 60*24*3600*1000;
+  workEntries().forEach(e => { if (e.w.t < lim) deleteWork(e.srcKey); });
+}
+autoClean();
 
 /* ================== Editor matrice ================== */
 let mx = null, mxKey = null; // pracovní kopie
@@ -1249,15 +1353,20 @@ $('btnExport').addEventListener('click', e => {
     tr.children[0].textContent = x.newName; tr.children[1].textContent = x.photo.name; tr.children[2].textContent = fmtDate(x.photo.date);
     body.appendChild(tr);
   });
-  $('exProg').hidden = true; $('exGo').disabled = false; renderExTarget();
+  $('exProg').hidden = true; $('exGo').disabled = false; $('exDelWork').hidden = true; renderExTarget();
   $('dlgExport').showModal();
 });
 $('exClose').addEventListener('click', () => $('dlgExport').close());
+$('exDelWork').addEventListener('click', () => {
+  if (!confirm('Smazat uloženou rozdělanou práci pro tyto fotky? Přiřazení v aplikaci se vynulují.')) return;
+  deleteWork(state.srcKey); clearCurrent(); $('dlgExport').close(); toast('Rozdělaná práce smazána');
+});
 
 /* ---- cílová složka exportu ---- */
 const LS_EXMODE = 'fotoprohlidky.exportMode.v1', LS_EXSUB = 'fotoprohlidky.exportSub.v1';
 function idb(){ return new Promise((res, rej) => { const r = indexedDB.open('badview', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 async function idbGet(k){ try { const db = await idb(); return await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch(e){ return null; } }
+async function idbDel(k){ try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').delete(k); } catch(e){} }
 async function idbSet(k, v){ try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch(e){} }
 let lastOut = null;
 idbGet('lastOut').then(h => { lastOut = h || null; });
@@ -1312,6 +1421,7 @@ $('exGo').addEventListener('click', async () => {
   m.className = errs.length ? 'err' : 'okc';
   m.textContent = `Hotovo: zkopírováno ${ok} z ${plan.length} fotek do složky „${dir.name}“.` + (errs.length ? ' Chyby: ' + errs.join('; ') : '');
   $('exMsg').appendChild(m);
+  if (!errs.length){ $('exDelWork').hidden = false; const q = document.createElement('div'); q.className = 'help'; q.textContent = 'Práci můžete nechat uloženou, nebo ji tlačítkem „Smazat rozdělanou práci“ smazat.'; $('exMsg').appendChild(q); }
 });
 
 /* ================== Časté závady ================== */
