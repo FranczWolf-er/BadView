@@ -44,6 +44,11 @@ header .sp{flex:1}
 .th .dr{position:absolute;right:2px;bottom:2px;background:var(--accent);color:#06121f;font-size:11px;font-weight:700;padding:0 4px;border-radius:3px}
 #schema{background:var(--panel);border-top:1px solid var(--line);padding:4px 8px 2px}
 #schema[hidden]{display:none}
+#schema .dot{cursor:pointer;fill:#fff;stroke:#000;stroke-width:1.5}
+#schema .dot.def{fill:var(--bad)}
+#schema .dot.cur{fill:#ffd21f;stroke:#000;stroke-width:2.5}
+#schTip{position:absolute;bottom:100%;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px;font-size:12px;pointer-events:none;z-index:5;max-width:220px}
+#schTip canvas{display:block;width:200px;height:auto;margin-bottom:3px}
 #schema svg{width:100%;height:190px;display:block;user-select:none}
 #schema .el{cursor:pointer;fill:#4a525d;stroke:#8a939f;stroke-width:1.5}
 #schema .el:hover{fill:#5d7da3}
@@ -188,7 +193,7 @@ progress{width:100%}
     </div>
     <div id="schema" hidden>
       <div class="help"><span style="float:right;margin-left:12px">zelená = má fotky · žlutý okraj = aktuální fotka</span>Schéma mostu: klik na prvek přiřadí fotku. Pod podpěrou zapněte, co na ní je: <b>L</b> ložiska, <b>Př</b> příčník, <b>Z</b> závěr. Matrice se podle toho upraví.</div>
-      <svg id="schemaSvg" viewBox="0 0 1000 190" preserveAspectRatio="xMidYMid meet"></svg>
+      <div style="position:relative"><svg id="schemaSvg" viewBox="0 0 1000 190" preserveAspectRatio="xMidYMid meet"></svg><div id="schTip" hidden></div></div>
     </div>
     <div id="info">
       <span class="k">Fotka</span><span class="v" id="iPos"></span>
@@ -197,6 +202,7 @@ progress{width:100%}
       <span class="k">Poznámka</span><span class="v"><span id="iDef"></span><span id="iNote"></span></span>
       <span class="k">Pořízeno</span><span class="v" id="iDate"></span>
       <span class="k">Nový název</span><span class="v" id="iNew"></span>
+      <span class="k">Poloha</span><span class="v" id="iLoc"></span>
     </div>
   </div>
   <div id="sideResize" title="Táhnutím změníte šířku panelu"></div>
@@ -206,6 +212,8 @@ progress{width:100%}
       <div style="display:flex;gap:6px"><input id="note" type="text" placeholder="bez poznámky" list="defectList" autocomplete="off" disabled style="flex:1"><button id="btnDefects" title="Upravit seznam častých závad">Závady…</button></div>
       <datalist id="defectList"></datalist>
       <label style="display:block;margin-top:6px"><input type="checkbox" id="defChk" disabled> Fotka se závadou (Z)</label>
+      <div class="help" style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap">Strana <span class="seg" id="sideSeg"><button data-v="vlevo">vlevo</button><button data-v="osa">osa</button><button data-v="vpravo">vpravo</button></span></div>
+      <div class="help" style="display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap">Pohled <span class="seg" id="viewSeg"><button data-v="shora">shora</button><button data-v="zespodu">zespodu</button><button data-v="čelo">čelo</button></span></div>
     </div>
     <div class="box help" style="display:flex;align-items:center;gap:8px;padding:6px 12px;white-space:nowrap;flex-wrap:wrap"><span id="fieldsBox" style="display:inline-flex;align-items:center;gap:4px" title="Počet polí mostu: vygeneruje OP1, P2… a koncovou opěru">Polí <input type="number" id="fields" min="1" max="30" value="1" style="width:52px;padding:2px 4px"></span> Části matrice <button id="btnMatrix" title="Upravit matrici" style="padding:0 6px;font-size:15px;line-height:1.4">⚙</button> <span class="sp" style="flex:1"></span> Sloupce
       <span class="seg"><button id="col1">1</button><button id="col2">2</button></span></div>
@@ -646,13 +654,13 @@ function drawThumb(p){
   drawRotated(cv.getContext('2d'), p.tb, rot);
 }
 const undoStack = [];
-const snapOf = p => ({p, partId:p.partId, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || []))});
+const snapOf = p => ({p, partId:p.partId, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || [])), loc:p.loc || null, side:p.side || '', view:p.view || ''});
 function pushUndo(p, snap){ undoStack.push(snap || snapOf(p)); if (undoStack.length > 200) undoStack.shift(); }
 function undo(){
   const u = undoStack.pop(); if (!u){ toast('Není co vrátit'); return; }
   const p = u.p, i = state.photos.indexOf(p); if (i < 0) return;
   const imgChanged = (p.rot || 0) !== u.rot || JSON.stringify(p.shapes || []) !== JSON.stringify(u.shapes);
-  p.partId = u.partId; p.note = u.note; p.defect = u.defect; p.rot = u.rot; p.shapes = u.shapes;
+  p.partId = u.partId; p.note = u.note; p.defect = u.defect; p.rot = u.rot; p.shapes = u.shapes; p.loc = u.loc; p.side = u.side; p.view = u.view;
   if (imgChanged){ if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; } drawThumb(p); }
   if (!passFilter(p)) setFilter('all');
   go(i); toast('Vráceno');
@@ -740,6 +748,7 @@ function step(dir){ const i = nextIdx(dir, false); if (i >= 0) go(i); }
 function assign(partId){
   const p = state.photos[state.idx]; if (!p) return;
   pushUndo(p);
+  if (p.loc && p.loc.part !== partId) p.loc = null;
   p.partId = partId;
   const part = partById(partId);
   toast(`${pad2(part.num)} ${part.name}`);
@@ -752,7 +761,7 @@ function assign(partId){
 }
 function unassign(){
   const p = state.photos[state.idx]; if (!p || !p.partId) return;
-  pushUndo(p);
+  pushUndo(p); p.loc = null;
   p.partId = null; toast('Přiřazení zrušeno');
   if (!passFilter(p)){ const w = nextIdx(1, true); if (w >= 0) { go(w); return; } }
   renderAll();
@@ -782,7 +791,7 @@ function renderViewer(){
 }
 function renderInfo(){
   const p = state.photos[state.idx];
-  const ids = ['iPos','iName','iDate','iPart','iNote','iNew','iDef'];
+  const ids = ['iPos','iName','iDate','iPart','iNote','iNew','iDef','iLoc'];
   if (!p){ ids.forEach(id => $(id).textContent = ''); return; }
   $('iPos').textContent = `${state.idx+1} / ${state.photos.length}`;
   $('iName').textContent = p.name;
@@ -793,12 +802,14 @@ function renderInfo(){
   $('iDef').textContent = p.defect ? 'ZÁVADA ' : '';
   const x = part && buildPlan().find(x => x.photo === p);
   $('iNew').textContent = x ? x.newName : '–';
+  $('iLoc').textContent = locText(p) || '–';
 }
 function renderSide(){
   const p = state.photos[state.idx];
   $('numbuf').textContent = state.numBuf || '–';
   const note = $('note');
   note.disabled = !p;
+  [['sideSeg','side'],['viewSeg','view']].forEach(([id, k]) => $(id).querySelectorAll('button').forEach(b => { b.disabled = !p; b.classList.toggle('on', !!p && p[k] === b.dataset.v); }));
   $('defChk').disabled = !p; $('defChk').checked = !!(p && p.defect);
   if (document.activeElement !== note) note.value = p ? p.note : '';
   const counts = {};
@@ -1066,6 +1077,23 @@ $('fields').addEventListener('change', e => {
 });
 $('fields').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); e.stopPropagation(); });
 
+/* ================== Lokalizace ================== */
+function locText(p){
+  const a = [];
+  if (p.loc){
+    const part = partById(p.loc.part);
+    if (part){ const m = part.name.match(/pole (\d+)$/); a.push(m ? `pole ${m[1]}, ${Math.round(p.loc.fx * 100)} % délky` : part.name); }
+  }
+  if (p.side) a.push(p.side);
+  if (p.view) a.push(p.view);
+  return a.join(' · ');
+}
+[['sideSeg','side'],['viewSeg','view']].forEach(([id, k]) => $(id).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; b.blur();
+  const p = state.photos[state.idx]; if (!p) return;
+  pushUndo(p); p[k] = p[k] === b.dataset.v ? '' : b.dataset.v; renderAll();
+}));
+
 /* ================== Schéma mostu ================== */
 function toggleSchema(){
   if (!isTemplated(curType())){ toast('Schéma je jen u typu s počtem polí (Most).', true); return; }
@@ -1101,7 +1129,27 @@ function renderSchema(){
     });
   });
   $('schemaSvg').innerHTML = g;
+  // tečky s polohou fotek
+  const svg = $('schemaSvg'); let dots = '';
+  state.photos.forEach((p, i) => {
+    if (!p.loc) return;
+    const part = partById(p.loc.part); if (!part) return;
+    const el = [...svg.querySelectorAll('[data-part]')].find(x => x.dataset.part === part.name); if (!el) return;
+    const bb = el.getBBox(), cx = bb.x + p.loc.fx * bb.width, cy = bb.y + p.loc.fy * bb.height;
+    dots += `<circle class="dot${p.defect ? ' def' : ''}${i === state.idx ? ' cur' : ''}" data-photo="${i}" cx="${cx}" cy="${cy}" r="${i === state.idx ? 7 : 5}"/>`;
+  });
+  svg.insertAdjacentHTML('beforeend', dots);
 }
+$('schemaSvg').addEventListener('mouseover', e => {
+  const d = e.target.closest('[data-photo]'), tip = $('schTip');
+  if (!d){ tip.hidden = true; return; }
+  const p = state.photos[+d.dataset.photo]; tip.innerHTML = '';
+  if (p.tb){ const c = document.createElement('canvas'); c.width = p.tb.width; c.height = p.tb.height; c.getContext('2d').drawImage(p.tb, 0, 0); tip.appendChild(c); }
+  const t = document.createElement('div'); const part = partById(p.partId); t.textContent = `${p.name}${part ? ' · ' + part.name : ''}${p.note ? ' · ' + p.note : ''}`; tip.appendChild(t);
+  const r = d.getBoundingClientRect(), w = $('schemaSvg').parentElement.getBoundingClientRect();
+  tip.style.left = Math.max(0, Math.min(w.width - 220, r.left - w.left - 100)) + 'px'; tip.hidden = false;
+});
+$('schemaSvg').addEventListener('mouseleave', () => { $('schTip').hidden = true; });
 $('schemaSvg').addEventListener('click', e => {
   const tg = e.target.closest('[data-tog]');
   if (tg){
@@ -1114,11 +1162,19 @@ $('schemaSvg').addEventListener('click', e => {
     lost.forEach(p => p.partId = null);
     state.bridge = nb; partsVer++; renderAll(); return;
   }
+  const dot = e.target.closest('[data-photo]');
+  if (dot){ $('schTip').hidden = true; const i = +dot.dataset.photo; if (!passFilter(state.photos[i])) setFilter('all'); go(i); return; }
   const el = e.target.closest('[data-part]'); if (!el) return;
   if (state.idx < 0){ toast('Nejdřív otevřete fotky.', true); return; }
   const part = curParts().find(p => p.name === el.dataset.part);
   if (!part){ toast(`Část „${el.dataset.part}“ v matrici není.`, true); return; }
+  // uložit přesné místo kliknutí v prvku
+  const svg = $('schemaSvg'), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const q = pt.matrixTransform(svg.getScreenCTM().inverse()), bb = el.getBBox();
+  const ph = state.photos[state.idx];
+  const loc = {part:part.id, fx:Math.max(0, Math.min(1, (q.x - bb.x) / (bb.width || 1))), fy:Math.max(0, Math.min(1, (q.y - bb.y) / (bb.height || 1)))};
   state.numBuf = ''; assign(part.id);
+  ph.loc = loc; scheduleSave(); renderAll();
 });
 
 /* ================== Klávesnice ================== */
@@ -1183,9 +1239,9 @@ function saveWork(){
   const k = workKey(); if (!k) return;
   const items = {};
   state.photos.forEach(p => {
-    if (!p.partId && !p.note && !p.defect && !p.rot && !(p.shapes && p.shapes.length)) return;
+    if (!p.partId && !p.note && !p.defect && !p.rot && !p.side && !p.view && !(p.shapes && p.shapes.length)) return;
     const part = p.partId && partById(p.partId);
-    items[p.name] = {partId:p.partId, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:p.shapes || []};
+    items[p.name] = {partId:p.partId, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:p.shapes || [], loc:p.loc || null, side:p.side || '', view:p.view || ''};
   });
   if (!Object.keys(items).length){ try { localStorage.removeItem(k); } catch(e){} return; }
   lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, fields:state.fields, bridge:state.bridge, label:state.srcLabel, total:state.photos.length,
@@ -1223,7 +1279,7 @@ function restoreWork(auto){
   state.photos.forEach(p => {
     const it = w.items[p.name]; if (!it) return;
     const part = parts.find(x => x.id === it.partId) || parts.find(x => x.num === it.num && x.name === it.partName);
-    p.partId = part ? part.id : null; p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || []; p.rot = it.rot || 0;
+    p.partId = part ? part.id : null; p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || []; p.rot = it.rot || 0; p.loc = it.loc || null; p.side = it.side || ''; p.view = it.view || '';
   });
   toast('Rozdělaná práce obnovena');
   scheduleSave();
@@ -1252,7 +1308,7 @@ function renderProjects(){
     body.appendChild(tr);
   });
 }
-function clearCurrent(){ state.photos.forEach(p => { p.partId = null; p.note = ''; p.defect = false; p.rot = 0; p.shapes = []; p.compUrl = null; }); state.photos.forEach(drawThumb); undoStack.length = 0; renderAll(); }
+function clearCurrent(){ state.photos.forEach(p => { p.partId = null; p.note = ''; p.defect = false; p.rot = 0; p.shapes = []; p.compUrl = null; p.loc = null; p.side = ''; p.view = ''; }); state.photos.forEach(drawThumb); undoStack.length = 0; renderAll(); }
 async function openProject(srcKey){
   const h = await idbGet('h:' + srcKey);
   if (!h){ alert('U této práce není uložené, kde fotky leží (je ze starší verze aplikace). Otevřete složku ručně, práce se nabídne k obnovení.'); return; }
