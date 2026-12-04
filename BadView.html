@@ -72,7 +72,7 @@ header .sp{flex:1}
 #numbuf{font-size:20px;font-weight:700;min-width:64px;padding:0 8px;border:1px dashed var(--line);border-radius:6px;text-align:center;color:var(--accent)}
 #numhint{font-size:12px;color:var(--muted)}
 #note{width:100%}
-#notelabel{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+#notelabel{font-size:13px;color:var(--muted)}
 #parts{flex:1;overflow:auto;padding:4px 0}
 #parts.cols2{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;align-content:start}
 #parts.cols2 .part{padding:4px 8px;min-width:0}
@@ -190,22 +190,23 @@ progress{width:100%}
       <svg id="schemaSvg" viewBox="0 0 1000 190" preserveAspectRatio="xMidYMid meet"></svg>
     </div>
     <div id="info">
+      <div style="grid-column:1/-1;display:flex;gap:8px;align-items:center;margin-bottom:4px">
+        <label id="notelabel" for="note" style="white-space:nowrap">Poznámka (N)</label>
+        <input id="note" type="text" placeholder="bez poznámky, např. závada" list="defectList" autocomplete="off" disabled style="flex:1;min-width:120px">
+        <datalist id="defectList"></datalist>
+        <button id="btnDefects" title="Upravit seznam častých závad">Závady…</button>
+        <label style="white-space:nowrap"><input type="checkbox" id="defChk" disabled> Závada (Z)</label>
+      </div>
       <span class="k">Fotka</span><span class="v" id="iPos"></span>
       <span class="k">Část</span><span class="v" id="iPart"></span>
       <span class="k">Soubor</span><span class="v" id="iName"></span>
-      <span class="k">Poznámka</span><span class="v"><span id="iDef"></span><span id="iNote"></span></span>
+      <span hidden><span id="iDef"></span><span id="iNote"></span></span>
       <span class="k">Pořízeno</span><span class="v" id="iDate"></span>
       <span class="k">Nový název</span><span class="v" id="iNew"></span>
     </div>
   </div>
   <div id="sideResize" title="Táhnutím změníte šířku panelu"></div>
   <aside id="side">
-    <div class="box">
-      <label id="notelabel" for="note">Poznámka k fotce (N) – např. závada</label>
-      <div style="display:flex;gap:6px"><input id="note" type="text" placeholder="bez poznámky" list="defectList" autocomplete="off" disabled style="flex:1"><button id="btnDefects" title="Upravit seznam častých závad">Závady…</button></div>
-      <datalist id="defectList"></datalist>
-      <label style="display:block;margin-top:6px"><input type="checkbox" id="defChk" disabled> Fotka se závadou (Z)</label>
-    </div>
     <div class="box help" style="display:flex;align-items:center;gap:8px;padding:6px 12px;white-space:nowrap;flex-wrap:wrap"><span id="fieldsBox" style="display:inline-flex;align-items:center;gap:4px" title="Počet polí mostu: vygeneruje OP1, P2… a koncovou opěru">Polí <input type="number" id="fields" min="1" max="30" value="1" style="width:52px;padding:2px 4px"></span> Části matrice <button id="btnMatrix" title="Upravit matrici" style="padding:0 6px;font-size:15px;line-height:1.4">⚙</button> <span class="sp" style="flex:1"></span> Sloupce
       <span class="seg"><button id="col1">1</button><button id="col2">2</button></span></div>
     <div id="parts"></div>
