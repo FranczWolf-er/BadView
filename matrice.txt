@@ -1,0 +1,94 @@
+﻿# Matrice BadView – lze upravit v Poznámkovém bloku a načíst zpět (⚙ → Načíst ze souboru).
+# [Název typu] začíná nový typ objektu. Pod ním jedna část na řádek: číslo mezera název.
+# Řádky začínající # se ignorují. Řádek bez čísla dostane další volné číslo.
+
+[Most]
+01 Pohled po smeru staniceni
+02 Pohled proti smeru staniceni
+03 Pohled zprava
+04 Pohled zleva
+05 OP1
+06 OP1 kridlo
+07 OP1 rubova drenaz
+08 P2
+09 P3
+10 P4
+11 P5
+12 OP2
+13 OP2 kridlo
+14 OP2 rubova drenaz
+15 Loziska
+16 Loziska pevna
+17 Loziska podelne posuvna
+18 Loziska pricne posuvna
+19 Loziska vsesmerna
+20 Loziska poruchy
+21 NK pricnik OP1
+22 NK pricnik OP2
+23 NK
+24 NK pole 1
+25 NK pole 2
+26 Pohled do prostoru pod mostem
+27 MDZ OP1
+28 MDZ OP2
+29 Rimsy
+30 Rimsy SDP
+31 Zalivky
+32 Vozovka
+33 Svodidla
+34 Zabradli
+35 Odvodneni
+36 Odvodneni NK
+37 Dlazby
+38 PHS
+39 Ochrana proti dotyku
+40 Vybaveni
+41 Okoli mostu
+42 Okoli mostu zprava
+43 Okoli mostu zleva
+44 Cizi zarizeni
+
+[Propustek]
+01 Pohled po smeru staniceni
+02 Pohled proti smeru staniceni
+03 Pohled zprava
+04 Detailni pohled na prave celo
+05 Pohled do propustku zprava
+06 Prava rimsa
+07 Pohled zleva
+08 Detailni pohled na leve celo
+09 Pohled do propustku zleva
+10 Leva rimsa
+11 Vozovka
+12 Zabradli vpravo
+13 Svodidlo vpravo
+14 Zabradelni svodidlo vpravo
+15 Ulicni vpust vpravo
+16 Mriz vpravo
+17 Zabradli vlevo
+18 Svodidlo vlevo
+19 Zabradelni svodidlo vlevo
+20 Ulicni vpust vlevo
+21 Mriz vlevo
+22 Okoli propustku vpravo
+23 Okoli propustku vlevo
+24 Cizi zarizeni
+
+[Opěrná zeď]
+01 Pohled po smeru staniceni
+02 Pohled proti smeru staniceni
+03 Celkovy pohled na zed
+04 Zacatek zdi
+05 Konec zdi
+06 Lic zdi
+07 Koruna zdi
+08 Rimsa
+09 Dilatacni spary
+10 Zaklad a pata zdi
+11 Odvodnovaci otvory
+12 Rubova drenaz
+13 Zabradli
+14 Svodidlo
+15 Vozovka
+16 Okoli zdi
+17 Cizi zarizeni

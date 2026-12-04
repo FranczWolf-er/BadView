@@ -218,10 +218,10 @@ progress{width:100%}
       <p class="help">Číslo určuje jen pořadí části. Novou část vložíte mezi jiné tak, že jí dáte číslo, kam patří (např. 12), a pak kliknete na „Přečíslovat popořadě“. Fotky se ve výsledku číslují průběžně 01, 02, 03… Diakritiku můžete psát, při exportu se odstraní.</p>
     </div>
     <div class="foot">
-      <button id="mxExport">Export JSON</button>
-      <button id="mxImport">Import JSON</button>
+      <button id="mxExport" title="Uloží matrice do textového souboru, který jde upravit v Poznámkovém bloku">Uložit do souboru (.txt)</button>
+      <button id="mxImport" title="Načte matrice z .txt (nebo staršího .json) souboru">Načíst ze souboru</button>
       <button id="mxReset">Obnovit výchozí matrice</button>
-      <input type="file" id="mxFile" accept=".json,application/json" hidden>
+      <input type="file" id="mxFile" accept=".txt,.json,text/plain,application/json" hidden>
       <span class="sp"></span>
       <button id="mxCancel">Zrušit</button>
       <button id="mxSave" class="primary">Uložit</button>
@@ -1248,16 +1248,48 @@ $('mxSave').addEventListener('click', () => {
 });
 $('mxExport').addEventListener('click', () => {
   const err = checkMx(); if (err){ $('mxErr').textContent = err; return; }
-  const data = mx.map(t => ({key:t.key, name:t.name, parts:t.parts.map(p => ({num:p.num, name:p.name.trim()}))}));
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'matrice.json'; a.click();
+  const blob = new Blob(['\ufeff' + matrixToText(mx)], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'matrice.txt'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 $('mxImport').addEventListener('click', () => $('mxFile').click());
+function matrixToText(list){
+  const L = ['# Matrice BadView – lze upravit v Poznámkovém bloku a načíst zpět (⚙ → Načíst ze souboru).',
+             '# [Název typu] začíná nový typ objektu. Pod ním jedna část na řádek: číslo mezera název.',
+             '# Řádky začínající # se ignorují. Řádek bez čísla dostane další volné číslo.', ''];
+  list.forEach(t => { L.push(`[${t.name}]`); t.parts.forEach(p => L.push(`${pad2(p.num)} ${p.name.trim()}`)); L.push(''); });
+  return L.join('\r\n');
+}
+function textToMatrix(txt){
+  const out = []; let cur = null;
+  txt.split(/\r?\n/).forEach((raw, i) => {
+    const ln = raw.trim(); if (!ln || ln.startsWith('#')) return;
+    const h = ln.match(/^\[(.+)\]$/);
+    if (h){ cur = {name:h[1].trim(), parts:[]}; out.push(cur); return; }
+    if (!cur) throw new Error(`řádek ${i+1}: chybí název typu v hranatých závorkách, např. [Most]`);
+    const m = ln.match(/^(\d{1,3})\s*[.;:\t-]?\s*(.+)$/);
+    const num = m ? parseInt(m[1], 10) : cur.parts.reduce((a, p) => Math.max(a, p.num), 0) + 1;
+    cur.parts.push({num, name:(m ? m[2] : ln).trim()});
+  });
+  if (!out.length) throw new Error('soubor neobsahuje žádný typ objektu');
+  return out;
+}
 $('mxFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
-    const x = JSON.parse(await f.text());
+    const txt = (await f.text()).replace(/^\ufeff/, '');
+    let x;
+    if (/^\s*(\{|\[\s*[{\]])/.test(txt)) x = JSON.parse(txt);
+    else {
+      // textový soubor: sloučit s existujícími typy podle názvu
+      const parsed = textToMatrix(txt);
+      x = mx.map(t => ({key:t.key, name:t.name, parts:t.parts}));
+      parsed.forEach(pt => {
+        const i = x.findIndex(t => t.name.toLowerCase() === pt.name.toLowerCase());
+        if (i >= 0) x[i] = {key:x[i].key, name:x[i].name, parts:pt.parts};
+        else x.push({key:'t' + uid(), name:pt.name, parts:pt.parts});
+      });
+    }
     if (!validTypes(x)) throw new Error('Neplatný formát');
     // zachovat id existujících částí podle typu+čísla, aby nezmizela přiřazení
     mx = x.map(t => {

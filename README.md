@@ -69,4 +69,15 @@ Text v hranatých závorkách se vynechá, když je značka uvnitř prázdná. N
 
 Matrice (seznam částí konstrukce) jde upravit přímo v aplikaci přes ozubené kolečko ⚙ vedle nadpisu „Části matrice“: přidat, přejmenovat, přečíslovat nebo smazat část a přidat vlastní typ objektu. Čísla určují jen pořadí. Úpravy si pamatuje prohlížeč.
 
-`matrice.json` obsahuje výchozí matrice Most, Propustek a Opěrná zeď. Jde načíst přes **Import JSON** v editoru matrice a stejně tak můžete svou upravenou matrici exportovat a zálohovat.
+Matrice jde uložit do textového souboru (⚙ → **Uložit do souboru (.txt)**), upravit v Poznámkovém bloku a načíst zpět (⚙ → **Načíst ze souboru**). Takhle si je můžete předat s kolegou. Formát souboru:
+
+```
+[Most]
+01 Pohled po smeru staniceni
+02 Pohled proti smeru staniceni
+...
+[Propustek]
+01 Pohled po smeru staniceni
+```
+
+Typy ze souboru nahradí stejnojmenné typy, ostatní zůstanou. Řádky s `#` se ignorují. `matrice.txt` obsahuje výchozí matrice, starší `matrice.json` jde načíst taky.
