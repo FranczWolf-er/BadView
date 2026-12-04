@@ -1,12 +1,15 @@
 ﻿# Matrice BadView – lze upravit v Poznámkovém bloku a načíst zpět (⚙ → Načíst ze souboru).
 # [Název typu] začíná nový typ objektu. Pod ním jedna část na řádek: číslo mezera název.
 # Řádky začínající # se ignorují. Řádek bez čísla dostane další volné číslo.
+# Řádek == Název skupiny #barva začíná barevnou skupinu (platí pro části pod ním až do další skupiny).
 
 [Most]
+== Pohledy #8a94a3
 01 Pohled po smeru staniceni
 02 Pohled proti smeru staniceni
 03 Pohled zprava
 04 Pohled zleva
+== Spodní stavba #c98a3a
 05 OP1
 06 OP1 kridlo
 07 OP1 rubova drenaz
@@ -14,17 +17,21 @@
 09 {OPk}
 10 {OPk} kridlo
 11 {OPk} rubova drenaz
+== Ložiska #a95fd0
 12 Loziska {loz}
 13 Loziska pevna
 14 Loziska podelne posuvna
 15 Loziska pricne posuvna
 16 Loziska vsesmerna
 17 Loziska poruchy
+== Nosná konstrukce #3c8dde
 18 NK pricnik {pric}
 19 NK
 20 NK pole {pole}
 21 Pohled do prostoru pod mostem
+== Mostní závěry #e05252
 22 MDZ {zav}
+== Svršek a vybavení #3fae6a
 23 Rimsy
 24 Rimsy SDP
 25 Zalivky
@@ -37,43 +44,53 @@
 32 PHS
 33 Ochrana proti dotyku
 34 Vybaveni
+== Okolí #c9b23a
 35 Okoli mostu
 36 Okoli mostu zprava
 37 Okoli mostu zleva
 38 Cizi zarizeni
 
 [Propustek]
+== Pohledy #8a94a3
 01 Pohled po smeru staniceni
 02 Pohled proti smeru staniceni
+== Vpravo – čelo a římsa #c98a3a
 03 Pohled zprava
 04 Detailni pohled na prave celo
 05 Pohled do propustku zprava
 06 Prava rimsa
+== Vlevo – čelo a římsa #3c8dde
 07 Pohled zleva
 08 Detailni pohled na leve celo
 09 Pohled do propustku zleva
 10 Leva rimsa
+== Vozovka #a95fd0
 11 Vozovka
+== Vybavení vpravo #3fae6a
 12 Zabradli vpravo
 13 Svodidlo vpravo
 14 Zabradelni svodidlo vpravo
 15 Ulicni vpust vpravo
 16 Mriz vpravo
+== Vybavení vlevo #2bb0a8
 17 Zabradli vlevo
 18 Svodidlo vlevo
 19 Zabradelni svodidlo vlevo
 20 Ulicni vpust vlevo
 21 Mriz vlevo
+== Okolí #c9b23a
 22 Okoli propustku vpravo
 23 Okoli propustku vlevo
 24 Cizi zarizeni
 
 [Opěrná zeď]
+== Pohledy #8a94a3
 01 Pohled po smeru staniceni
 02 Pohled proti smeru staniceni
 03 Celkovy pohled na zed
 04 Zacatek zdi
 05 Konec zdi
+== Konstrukce zdi #c98a3a
 06 Lic zdi
 07 Koruna zdi
 08 Rimsa
@@ -81,8 +98,10 @@
 10 Zaklad a pata zdi
 11 Odvodnovaci otvory
 12 Rubova drenaz
+== Vybavení #3fae6a
 13 Zabradli
 14 Svodidlo
 15 Vozovka
+== Okolí #c9b23a
 16 Okoli zdi
 17 Cizi zarizeni

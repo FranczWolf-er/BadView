@@ -155,6 +155,43 @@
         "num": 38,
         "name": "Cizi zarizeni"
       }
+    ],
+    "groups": [
+      {
+        "startNum": 1,
+        "name": "Pohledy",
+        "color": "#8a94a3"
+      },
+      {
+        "startNum": 5,
+        "name": "Spodní stavba",
+        "color": "#c98a3a"
+      },
+      {
+        "startNum": 12,
+        "name": "Ložiska",
+        "color": "#a95fd0"
+      },
+      {
+        "startNum": 18,
+        "name": "Nosná konstrukce",
+        "color": "#3c8dde"
+      },
+      {
+        "startNum": 22,
+        "name": "Mostní závěry",
+        "color": "#e05252"
+      },
+      {
+        "startNum": 23,
+        "name": "Svršek a vybavení",
+        "color": "#3fae6a"
+      },
+      {
+        "startNum": 35,
+        "name": "Okolí",
+        "color": "#c9b23a"
+      }
     ]
   },
   {
@@ -257,6 +294,43 @@
         "num": 24,
         "name": "Cizi zarizeni"
       }
+    ],
+    "groups": [
+      {
+        "startNum": 1,
+        "name": "Pohledy",
+        "color": "#8a94a3"
+      },
+      {
+        "startNum": 3,
+        "name": "Vpravo – čelo a římsa",
+        "color": "#c98a3a"
+      },
+      {
+        "startNum": 7,
+        "name": "Vlevo – čelo a římsa",
+        "color": "#3c8dde"
+      },
+      {
+        "startNum": 11,
+        "name": "Vozovka",
+        "color": "#a95fd0"
+      },
+      {
+        "startNum": 12,
+        "name": "Vybavení vpravo",
+        "color": "#3fae6a"
+      },
+      {
+        "startNum": 17,
+        "name": "Vybavení vlevo",
+        "color": "#2bb0a8"
+      },
+      {
+        "startNum": 22,
+        "name": "Okolí",
+        "color": "#c9b23a"
+      }
     ]
   },
   {
@@ -330,6 +404,28 @@
       {
         "num": 17,
         "name": "Cizi zarizeni"
+      }
+    ],
+    "groups": [
+      {
+        "startNum": 1,
+        "name": "Pohledy",
+        "color": "#8a94a3"
+      },
+      {
+        "startNum": 6,
+        "name": "Konstrukce zdi",
+        "color": "#c98a3a"
+      },
+      {
+        "startNum": 13,
+        "name": "Vybavení",
+        "color": "#3fae6a"
+      },
+      {
+        "startNum": 16,
+        "name": "Okolí",
+        "color": "#c9b23a"
       }
     ]
   }

@@ -80,6 +80,10 @@ Matrice jde uložit do textového souboru (⚙ → **Uložit do souboru (.txt)**
 01 Pohled po smeru staniceni
 ```
 
+### Barevné skupiny
+
+Části matrice jsou rozdělené do barevných skupin (pohledy, spodní stavba, ložiska, nosná konstrukce, závěry, svršek a vybavení, okolí). V pravém panelu má každá skupina nadpis a barevný pruh. V editoru matrice (⚙) jde u každé skupiny změnit barvu, název a část, od které začíná. Tím se posouvá hranice. Skupiny jde přidat, smazat a barvy úplně vypnout. V textovém souboru začíná skupinu řádek `== Název #barva`.
+
 ### Proměnný počet polí
 
 V názvu části matrice můžete použít značky:
