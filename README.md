@@ -25,7 +25,7 @@ Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Ed
 | `Z` | označit fotku se závadou (červený rámeček) |
 | `U` | skok na další nepřiřazenou fotku |
 | `P` | jen přiřazené fotky (znovu P = vše) |
-| `E` | export |
+| `E` | export (v okně exportu E spustí kopírování) |
 | `Ctrl+Z` | vrátit poslední akci (přiřazení, odebrání, poznámka, závada, otočení, kresba) |
 | `?` | nápověda se všemi klávesovými zkratkami |
 | `R` | otočit fotku o 90° (projeví se v exportované kopii) |

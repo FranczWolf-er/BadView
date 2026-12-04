@@ -133,7 +133,7 @@ progress{width:100%}
   <button id="btnFiles" class="primary" title="Otevře okno se soubory, kde jsou vidět náhledy. Vyberte fotky myší s Ctrl nebo Shift.">Otevřít vybrané fotky…</button>
   <button id="btnFormat">Formát názvu</button>
   <button id="btnDraw" disabled>Kreslit (D)</button>
-  <button id="btnExport" disabled title="Klávesa E">Export</button>
+  <button id="btnExport" disabled>Export (E)</button>
   <button id="btnHelp" title="Klávesové zkratky (?)">?</button>
   <span class="sp"></span>
   <span id="status" hidden></span>
@@ -315,7 +315,7 @@ progress{width:100%}
         <tr><td><kbd>Z</kbd></td><td>označit / zrušit závadu</td></tr>
         <tr><td><kbd>U</kbd></td><td>další nepřiřazená fotka</td></tr>
         <tr><td><kbd>P</kbd></td><td>jen přiřazené fotky (znovu P = vše)</td></tr>
-        <tr><td><kbd>E</kbd></td><td>export</td></tr>
+        <tr><td><kbd>E</kbd></td><td>export (v okně exportu E spustí kopírování)</td></tr>
         <tr><td><kbd>F</kbd></td><td>jen fotky části aktuální fotky (znovu F = vše)</td></tr>
         <tr><td><kbd>C</kbd></td><td>porovnat se stejnou částí (← → jiná fotka, 1 / 2 odebrat levou / pravou z části, Esc konec)</td></tr>
         <tr><td><kbd>R</kbd></td><td>otočit fotku o 90°</td></tr>
@@ -369,7 +369,7 @@ progress{width:100%}
       <span class="sp"></span>
       <button id="exDelWork" hidden>Smazat rozdělanou práci</button>
       <button id="exClose">Zavřít</button>
-      <button id="exGo" class="primary">Kopírovat</button>
+      <button id="exGo" class="primary">Export (E)</button>
     </div>
   </div>
 </dialog>
@@ -1365,6 +1365,10 @@ $('btnExport').addEventListener('click', e => {
   $('dlgExport').showModal();
 });
 $('exClose').addEventListener('click', () => $('dlgExport').close());
+$('dlgExport').addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.target.type === 'text') return;
+  if ((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.altKey){ e.preventDefault(); if (!$('exGo').disabled) $('exGo').click(); }
+});
 $('exDelWork').addEventListener('click', () => {
   if (!confirm('Smazat uloženou rozdělanou práci pro tyto fotky? Přiřazení v aplikaci se vynulují.')) return;
   deleteWork(state.srcKey); clearCurrent(); $('dlgExport').close(); toast('Rozdělaná práce smazána');
