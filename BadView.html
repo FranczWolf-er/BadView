@@ -149,8 +149,7 @@ progress{width:100%}
     <label><input type="radio" name="flt" value="as"> přiřazené</label>
     <label><input type="radio" name="flt" value="def"> se závadou</label>
     <select id="fltPart" style="width:100%;padding:3px 4px;font-size:12px"><option value="">jen jedna část…</option></select>
-    <div style="width:100%"><div id="counts"></div><progress id="progBar" value="0" max="1" style="width:100%;height:8px"></progress>
-    <button id="btnNextUn" style="width:100%;padding:3px;font-size:12px;margin-top:2px" title="Klávesa U">Další nepřiřazená (U)</button></div>
+    <div style="width:100%"><div id="counts"></div><progress id="progBar" value="0" max="1" style="width:100%;height:8px"></progress></div>
   </div>
   <div id="thumbs"></div>
 </div>
@@ -780,7 +779,6 @@ function renderAll(){
   const tot = state.photos.length, dn = state.photos.filter(p => p.defect).length;
   $('counts').textContent = tot ? `Přiřazeno ${a} z ${tot} · zbývá ${tot - a}` + (dn ? ` · závad ${dn}` : '') : '';
   $('progBar').max = tot || 1; $('progBar').value = a;
-  $('btnNextUn').disabled = a === tot;
   $('status').textContent = state.srcLabel ? (state.srcDir ? `Složka: ${state.srcLabel} (${state.photos.length} fotek)` : `Fotky: ${state.srcLabel}`) : 'Žádná složka';
   $('btnExport').disabled = !a;
   $('btnDraw').disabled = state.idx < 0;
@@ -814,7 +812,6 @@ function nextUnassigned(){
   }
   toast('Všechny fotky jsou přiřazené');
 }
-$('btnNextUn').addEventListener('click', e => { e.target.blur(); nextUnassigned(); });
 function toggleDefect(){
   const p = state.photos[state.idx]; if (!p) return;
   pushUndo(p); p.defect = !p.defect; toast(p.defect ? 'Označeno jako závada' : 'Závada zrušena');
