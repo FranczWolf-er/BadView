@@ -9,7 +9,7 @@ Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Ed
 ## Postup
 
 1. Vyberte typ objektu (Most, Propustek nebo vlastní typ).
-2. Klikněte na **Otevřít vybrané fotky…**. V okně se soubory vidíte náhledy a vyberete fotky myší s Ctrl nebo Shift (všechny Ctrl+A). Fotky (JPG) se seřadí podle data pořízení.
+2. Klikněte na **Otevřít (O)** (nebo stiskněte O). V okně se soubory vidíte náhledy a vyberete fotky myší s Ctrl nebo Shift (všechny Ctrl+A). Fotky (JPG) se seřadí podle data pořízení.
 3. Ke každé vybrané fotce přiřaďte část konstrukce.
 4. **Export** ukáže seznam nových názvů a fotky zkopíruje do cílové složky. Tu vyberete jednou přes **Změnit…** a aplikace si ji pamatuje. Originály zůstávají beze změny.
 
@@ -23,6 +23,7 @@ Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Ed
 | `N` | poznámka k fotce (např. závada), `Enter` uloží |
 | `Delete` | zrušit přiřazení |
 | `Z` | označit fotku se závadou (červený rámeček) |
+| `O` | otevřít fotky |
 | `U` | skok na další nepřiřazenou fotku |
 | `P` | jen přiřazené fotky (znovu P = vše) |
 | `E` | export (v okně exportu E spustí kopírování) |

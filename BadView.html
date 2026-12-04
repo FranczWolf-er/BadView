@@ -130,7 +130,7 @@ progress{width:100%}
   <h1>BadView</h1>
   <label>Typ objektu: <select id="typeSel"></select></label>
   <button id="btnProjects" title="Rozdělané práce">Projekty</button>
-  <button id="btnFiles" class="primary" title="Otevře okno se soubory, kde jsou vidět náhledy. Vyberte fotky myší s Ctrl nebo Shift.">Otevřít vybrané fotky…</button>
+  <button id="btnFiles" class="primary" title="Otevře okno se soubory, kde jsou vidět náhledy. Vyberte fotky myší s Ctrl nebo Shift.">Otevřít (O)</button>
   <button id="btnFormat">Formát názvu</button>
   <button id="btnDraw" disabled>Kreslit (D)</button>
   <button id="btnExport" disabled>Export (E)</button>
@@ -158,7 +158,7 @@ progress{width:100%}
   <div id="viewer">
     <div id="imgwrap">
       <div id="empty">
-        <p><b>Začněte tlačítkem „Otevřít vybrané fotky…“</b>: v okně se soubory uvidíte náhledy (Zobrazení → Velké ikony) a vyberete fotky myší s Ctrl nebo Shift, všechny pak Ctrl+A.</p>
+        <p><b>Začněte tlačítkem „Otevřít (O)“</b>: v okně se soubory uvidíte náhledy (Zobrazení → Velké ikony) a vyberete fotky myší s Ctrl nebo Shift, všechny pak Ctrl+A.</p>
         <p>Rozdělaná práce se průběžně ukládá v prohlížeči. Po opětovném otevření stejné složky ji aplikace nabídne obnovit.</p>
         <p>Originály se nikdy nemění. Při exportu se vybrané fotky zkopírují do zvolené složky a pojmenují podle matrice.</p>
         <p class="help">
@@ -315,6 +315,7 @@ progress{width:100%}
         <tr><td><kbd>Z</kbd></td><td>označit / zrušit závadu</td></tr>
         <tr><td><kbd>U</kbd></td><td>další nepřiřazená fotka</td></tr>
         <tr><td><kbd>P</kbd></td><td>jen přiřazené fotky (znovu P = vše)</td></tr>
+        <tr><td><kbd>O</kbd></td><td>otevřít fotky</td></tr>
         <tr><td><kbd>E</kbd></td><td>export (v okně exportu E spustí kopírování)</td></tr>
         <tr><td><kbd>F</kbd></td><td>jen fotky části aktuální fotky (znovu F = vše)</td></tr>
         <tr><td><kbd>C</kbd></td><td>porovnat se stejnou částí (← → jiná fotka, 1 / 2 odebrat levou / pravou z části, Esc konec)</td></tr>
@@ -1036,6 +1037,7 @@ document.addEventListener('keydown', e => {
     } break;
     case 'e': case 'E': e.preventDefault(); if (!$('btnExport').disabled) $('btnExport').click(); else toast('Žádná fotka není přiřazená.', true); break;
     case 'p': case 'P': e.preventDefault(); setFilter(state.filter === 'as' ? 'all' : 'as'); toast(state.filter === 'as' ? 'Jen přiřazené fotky' : 'Všechny fotky'); break;
+    case 'o': case 'O': e.preventDefault(); openFiles(); break;
     case '?': e.preventDefault(); $('dlgHelp').showModal(); break;
     case 'r': case 'R': e.preventDefault(); rotatePhoto(); break;
     case 'd': case 'D': e.preventDefault(); openDraw(); break;
