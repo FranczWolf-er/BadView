@@ -374,6 +374,7 @@ progress{width:100%}
         <tr><td><kbd>R</kbd></td><td>otočit fotku o 90°</td></tr>
         <tr><td><kbd>D</kbd></td><td>kreslení do fotky (R rámeček, E elipsa, L čára, A šipka, T text, Ctrl+Z zpět)</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>vrátit poslední akci</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>znovu provést vrácenou akci (také Ctrl+Shift+Z)</td></tr>
         <tr><td><kbd>?</kbd></td><td>tato nápověda</td></tr>
         <tr><td>klik do fotky</td><td>přiblížit / oddálit</td></tr>
       </table>
@@ -933,15 +934,20 @@ function drawThumb(p){
 }
 const undoStack = [];
 const snapOf = p => ({p, keep:p.keep || null, partId:p.partId, ref:p.ref || null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || []))});
-function pushUndo(p, snap){ undoStack.push(snap || snapOf(p)); if (undoStack.length > 200) undoStack.shift(); }
-function undo(){
-  const u = undoStack.pop(); if (!u){ toast('Není co vrátit'); return; }
+const redoStack = [];
+function pushUndo(p, snap){ undoStack.push(snap || snapOf(p)); if (undoStack.length > 200) undoStack.shift(); redoStack.length = 0; }
+function undo(){ stepHistory(undoStack, redoStack, 'Není co vrátit', 'Vráceno'); }
+function redo(){ stepHistory(redoStack, undoStack, 'Není co opakovat', 'Znovu provedeno'); }
+// vezme stav z jednoho zásobníku, současný stav uloží do druhého (zpět ↔ vpřed)
+function stepHistory(from, to, emptyMsg, okMsg){
+  const u = from.pop(); if (!u){ toast(emptyMsg); return; }
   const p = u.p, i = state.photos.indexOf(p); if (i < 0) return;
+  to.push(snapOf(p)); if (to.length > 200) to.shift();
   const imgChanged = (p.rot || 0) !== u.rot || JSON.stringify(p.shapes || []) !== JSON.stringify(u.shapes);
   p.partId = u.partId; p.ref = u.ref || null; p.keep = u.keep; p.note = u.note; p.defect = u.defect; p.rot = u.rot; p.shapes = u.shapes;
   if (imgChanged){ if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; } drawThumb(p); }
   if (!passFilter(p)) setFilter('all');
-  go(i); toast('Vráceno');
+  go(i); toast(okMsg);
 }
 async function rotatePhoto(){
   const p = state.photos[state.idx]; if (!p) return;
@@ -1466,6 +1472,7 @@ document.addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')) return;
   const t = e.target;
   if (t && (t.tagName === 'INPUT' && (t.type === 'text' || t.type === 'number')) ) return;
+  if (e.ctrlKey && !e.altKey && ((e.key === 'z' || e.key === 'Z') && e.shiftKey || e.key === 'y' || e.key === 'Y')){ e.preventDefault(); redo(); return; }
   if (e.ctrlKey && !e.altKey && (e.key === 'z' || e.key === 'Z')){ e.preventDefault(); undo(); return; }
   if (e.ctrlKey || e.altKey || e.metaKey) return;
   if (cmp.on){
@@ -1595,7 +1602,7 @@ function renderProjects(){
     body.appendChild(tr);
   });
 }
-function clearCurrent(){ state.photos.forEach(p => { p.partId = null; p.keep = null; p.note = ''; p.defect = false; p.rot = 0; p.shapes = []; p.compUrl = null; }); state.photos.forEach(drawThumb); undoStack.length = 0; renderAll(); }
+function clearCurrent(){ state.photos.forEach(p => { p.partId = null; p.keep = null; p.note = ''; p.defect = false; p.rot = 0; p.shapes = []; p.compUrl = null; }); state.photos.forEach(drawThumb); undoStack.length = 0; redoStack.length = 0; renderAll(); }
 async function openProject(srcKey){
   const h = await idbGet('h:' + srcKey);
   if (!h){ alert('U této práce není uložené, kde fotky leží (je ze starší verze aplikace). Otevřete složku ručně, práce se nabídne k obnovení.'); return; }

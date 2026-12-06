@@ -34,6 +34,7 @@ Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Ed
 | `P` | jen přiřazené fotky (znovu P = vše) |
 | `E` | export (v okně exportu E spustí kopírování) |
 | `Ctrl+Z` | vrátit poslední akci (přiřazení, odebrání, poznámka, závada, otočení, kresba) |
+| `Ctrl+Y` / `Ctrl+Shift+Z` | znovu provést vrácenou akci |
 | `?` | nápověda se všemi klávesovými zkratkami |
 | `R` | otočit fotku o 90° (projeví se v exportované kopii) |
 | `F` | zobrazit jen fotky části aktuální fotky (znovu F = vše) |
