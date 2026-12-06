@@ -2,6 +2,10 @@
 
 Jednosouborová HTML aplikace na výběr a pojmenování fotek z prohlídek mostů, propustků a dalších konstrukcí. Nic se neinstaluje a nepotřebuje server.
 
+## Verze
+
+Aktuální verze je **2.0** (matrice CEV a upřesnění). Číslo verze je v hlavičce nápovědy (`?`). Drobné úpravy se číslují 2.1, 2.2…
+
 ## Spuštění
 
 Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Edge** (jiné prohlížeče neumí pracovat se složkami).

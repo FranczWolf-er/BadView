@@ -353,7 +353,7 @@ progress{width:100%}
 <!-- Nápověda -->
 <dialog id="dlgHelp" style="width:600px">
   <div class="dlg">
-    <h2>Klávesové zkratky</h2>
+    <h2>Klávesové zkratky <span id="appVer" style="float:right;font-weight:400;font-size:13px;opacity:.7"></span></h2>
     <div class="body">
       <table>
         <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>předchozí / další fotka (také PageUp / PageDown)</td></tr>
@@ -431,6 +431,7 @@ progress{width:100%}
 
 <script>
 'use strict';
+const APP_VERSION = '2.0'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -712,6 +713,7 @@ const sortParts = parts => parts.sort((a,b) => a.num - b.num);
 types.forEach(t => sortParts(t.parts));
 
 /* ================== Pomocné ================== */
+{ const v = document.getElementById('appVer'); if (v) v.textContent = 'BadView verze ' + APP_VERSION; }
 const $ = id => document.getElementById(id);
 const stripDia = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 function cleanName(s){
