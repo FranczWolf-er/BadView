@@ -197,7 +197,7 @@ progress{width:100%}
     </div>
     <div id="schema" hidden>
       <div class="help"><span style="float:right;margin-left:12px">zelená = má fotky · žlutý okraj = aktuální fotka</span>Schéma mostu: pod podpěrou zapněte, co na ní je: <b>L</b> ložiska, <b>Př</b> příčník, <b>Z</b> závěr. Matrice se podle toho upraví.</div>
-      <svg id="schemaSvg" viewBox="0 0 1000 190" preserveAspectRatio="xMidYMid meet"></svg>
+      <div id="schemaScroll" style="overflow-x:auto;overflow-y:hidden"><svg id="schemaSvg" viewBox="0 0 1000 190" preserveAspectRatio="xMidYMid meet"></svg></div>
     </div>
     <div id="info">
       <div style="grid-column:1/-1;display:flex;gap:8px;align-items:center;margin-bottom:4px">
@@ -1134,6 +1134,7 @@ function toggleSchema(){
   $('schema').hidden = !$('schema').hidden; renderAll();
 }
 $('btnSchema').addEventListener('click', e => { e.target.blur(); toggleSchema(); });
+$('schemaScroll').addEventListener('wheel', e => { const el = e.currentTarget; if (el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)){ el.scrollLeft += e.deltaY; e.preventDefault(); } }, {passive:false});
 function renderSchema(){
   const n = state.fields, sups = supportsOf(n), parts = curParts();
   const counts = {}; state.photos.forEach(p => { if (p.partId) counts[p.partId] = (counts[p.partId] || 0) + 1; });
@@ -1141,7 +1142,9 @@ function renderSchema(){
   const byName = nm => parts.find(p => p.name === nm);
   const cls = nm => { const p = byName(nm); return 'el' + (p && counts[p.id] ? ' has' : '') + (p && p.id === curId ? ' cur' : ''); };
   const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-  const x0 = 80, x1 = 920, xs = sups.map((s, i) => x0 + (x1 - x0) * i / (sups.length - 1));
+  const W = Math.max(1000, 160 + n * 120), x0 = 80, x1 = W - 80;
+  $('schemaSvg').setAttribute('viewBox', `0 0 ${W} 190`); $('schemaSvg').style.width = W > 1000 ? W + 'px' : '100%';
+  const xs = sups.map((s, i) => x0 + (x1 - x0) * i / (sups.length - 1));
   let g = '';
   // pole (nosná konstrukce)
   for (let k = 1; k <= n; k++){
