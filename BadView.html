@@ -74,6 +74,12 @@ header .sp{flex:1}
 #note{width:100%}
 #notelabel{font-size:13px;color:var(--muted)}
 #parts{flex:1;overflow:auto;padding:4px 0}
+#refBox{padding:6px 8px;border-bottom:1px solid var(--line, #3334);display:flex;flex-wrap:wrap;gap:4px}
+#refBox .rh{width:100%;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+#refBox .rf{font-size:12px;padding:2px 7px;border:1px solid #8884;border-radius:10px;cursor:pointer;white-space:nowrap}
+#refBox .rf b{opacity:.7}
+#refBox .rf:hover{border-color:#3c8dde}
+#refBox .rf.on{background:#3c8dde;color:#fff;border-color:#3c8dde}
 #parts .part .c{font-size:max(10px, calc(var(--pfs,14px) - 2px))}
 #parts .grph{font-size:max(10px, calc(var(--pfs,14px) - 3px))}
 #parts.cols2{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;align-content:start}
@@ -227,6 +233,7 @@ progress{width:100%}
         <div class="vrow"><span>Mezery</span><span class="seg"><button id="gap0">těsně</button><button id="gap1">střed</button><button id="gap2">volně</button></span></div>
       </div>
     </div>
+    <div id="refBox" hidden></div>
     <div id="parts"></div>
     <div class="box help">
       <label><input type="checkbox" id="autoNext" checked> Po přiřazení přejít na další fotku</label>
@@ -245,17 +252,19 @@ progress{width:100%}
         <button id="mxRenType">Přejmenovat typ</button>
         <button id="mxDelType">Smazat typ</button>
       </div>
+      <p style="margin:4px 0 8px"><label>Společná sada upřesnění typu:<br><input type="text" id="mxRefine" style="width:100%" placeholder="např. 1 vpravo | 2 vlevo | 3 celkovy pohled"></label></p>
       <table>
-        <thead><tr><th style="width:90px">Číslo</th><th>Název části</th><th style="width:40px"></th></tr></thead>
+        <thead><tr><th style="width:90px">Číslo</th><th>Název části</th><th style="width:38%">Vlastní upřesnění (jinak ze skupiny / společné)</th><th style="width:40px"></th></tr></thead>
         <tbody id="mxBody"></tbody>
       </table>
       <p><button id="mxAdd">+ Přidat část</button> <button id="mxRenum">Přečíslovat popořadě 1, 2, 3…</button></p>
       <h3 style="font-size:14px;margin:14px 0 6px">Barevné skupiny <label class="help" style="font-weight:400;margin-left:10px"><input type="checkbox" id="mxColors"> zobrazovat barvy</label></h3>
       <p class="help" style="margin-top:0">Skupina začíná u zvolené části a platí až do začátku další skupiny. Změnou části „Začíná od“ posouváte hranici.</p>
-      <table><thead><tr><th style="width:60px">Barva</th><th>Název skupiny</th><th>Začíná od části</th><th style="width:40px"></th></tr></thead><tbody id="mxGroups"></tbody></table>
+      <table><thead><tr><th style="width:60px">Barva</th><th>Název skupiny</th><th>Začíná od části</th><th>Upřesnění skupiny</th><th style="width:40px"></th></tr></thead><tbody id="mxGroups"></tbody></table>
       <p><button id="mxAddGroup">+ Přidat skupinu</button></p>
       <p id="mxErr" class="err"></p>
       <p class="help"><b>Proměnný počet polí:</b> v názvu části můžete použít <b>{P}</b> (řádek se zopakuje pro každý pilíř P2, P3…), <b>{pole}</b> (zopakuje se pro každé pole 1, 2…), <b>{OPk}</b> (koncová opěra, např. OP4 u 3 polí) a <b>{loz}</b>, <b>{pric}</b>, <b>{zav}</b> (zopakuje se pro každou podpěru, která má ve schématu mostu ložiska, příčník nebo závěr). Počet polí se pak zadává v pravém panelu a části se očíslují průběžně.</p>
+      <p class="help"><b>Upřesnění:</b> sada se píše jako <b>1 vpravo | 2 vlevo | 3 drik</b>. Platí vlastní sada části, jinak sada skupiny, jinak společná sada typu. Fotku pak přiřadíte třemi číslicemi (063 = část 06 + upřesnění 3) a do názvu se přidá „ - drik“.</p>
       <p class="help">Číslo určuje jen pořadí části. Novou část vložíte mezi jiné tak, že jí dáte číslo, kam patří (např. 12), a pak kliknete na „Přečíslovat popořadě“. Fotky se ve výsledku číslují průběžně 01, 02, 03… Diakritiku můžete psát, při exportu se odstraní.</p>
     </div>
     <div class="foot">
@@ -278,7 +287,7 @@ progress{width:100%}
       <p><label>Šablona názvu<br><input type="text" id="fmTpl" style="width:100%;font-family:Consolas,monospace"></label></p>
       <p class="help">
         Značky: <b>{poradi}</b> průběžné číslo fotky · <b>{cast}</b> název části · <b>{pozn}</b> poznámka ·
-        <b>{cislo}</b> číslo části v matrici · <b>{datum}</b> datum pořízení (2026-12-03) · <b>{cas}</b> čas pořízení (14-35) · <b>{original}</b> původní název souboru.<br>
+        <b>{cislo}</b> číslo části v matrici · <b>{datum}</b> datum pořízení (2026-12-03) · <b>{cas}</b> čas pořízení (14-35) · <b>{original}</b> původní název souboru · <b>{upr}</b> upřesnění části (bez této značky se upřesnění připojí k názvu části: „OP1 - drik“).<br>
         Text v hranatých závorkách se vynechá, když je značka uvnitř prázdná. Např. <b>[ - {pozn}]</b> přidá „ - poznámka“ jen u fotek s poznámkou.
       </p>
       <div class="toolbar">
@@ -350,6 +359,7 @@ progress{width:100%}
         <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>předchozí / další fotka (také PageUp / PageDown)</td></tr>
         <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>první / poslední fotka</td></tr>
         <tr><td>číslo + <kbd>Enter</kbd></td><td>přiřadit fotku k části matrice (Backspace opraví číslo, Esc ho smaže)</td></tr>
+        <tr><td>3 číslice + <kbd>Enter</kbd></td><td>část + upřesnění: první dvě číslice část, třetí upřesnění (063 = část 06, upřesnění 3 → „OP1 - drik“). Nabídka upřesnění se ukáže nad seznamem částí, jde i kliknout. Lze psát i s tečkou nebo čárkou (6.3), nutné u matrice nad 99 částí.</td></tr>
         <tr><td><kbd>Delete</kbd></td><td>zrušit přiřazení</td></tr>
         <tr><td><kbd>N</kbd></td><td>poznámka k fotce (Enter uloží, Esc zruší)</td></tr>
         <tr><td><kbd>Z</kbd></td><td>označit / zrušit závadu</td></tr>
@@ -457,6 +467,216 @@ const DEFAULT_GROUPS = {
         ['NK - dno','Nosná konstrukce','#e05252'],['Vozovka','Vozovka','#a95fd0'],['Zabradli vpravo','Vybavení vpravo','#3fae6a'],['Zabradli vlevo','Vybavení vlevo','#2bb0a8'],['Okoli propustku vpravo','Okolí','#c9b23a']],
   zed:[['Pohled po smeru staniceni','Pohledy','#8a94a3'],['Lic zdi','Konstrukce zdi','#c98a3a'],['Zabradli','Vybavení','#3fae6a'],['Okoli zdi','Okolí','#c9b23a']]
 };
+// Matrice podle kategorií CEV s upřesněním (řádky + = sada upřesnění: pod [typem] společná, pod == skupinou pro skupinu, pod částí jen pro ni)
+const CEV_TEXT = `[Most (CEV)]
++ 1 vpravo | 2 vlevo | 3 po smeru staniceni | 4 proti smeru staniceni | 5 celkovy pohled | 6 detail
+== Pohledy #8a94a3
+01 Pohled po smeru staniceni
+02 Pohled proti smeru staniceni
+03 Pohled zprava
+04 Pohled zleva
+05 Pohled do prostoru pod mostem
+== 1 Spodní stavba #c98a3a
++ 1 kridlo vpravo | 2 kridlo vlevo | 3 drik | 4 ulozny prah | 5 zaverna zidka | 6 zaklad | 7 rubova drenaz | 8 prechodova oblast | 9 svahovy kuzel
+06 OP1
+07 {P}
+08 {OPk}
+09 Vodotec
++ 1 dno pod mostem | 2 zahoz | 3 zpevneni svahu | 4 koryto nad mostem | 5 koryto pod mostem
+== 2.1 Nosná konstrukce #3c8dde
++ 1 konzola vpravo | 2 konzola vlevo | 3 mostovka | 4 hlavni nosniky | 5 ztuzeni | 6 pricnik | 7 podhled
+10 NK
+11 NK pole {pole}
+12 NK pricnik {pric}
+== 2.2 Ložiska, klouby #a95fd0
++ 1 vpravo | 2 vlevo | 3 pevne | 4 podelne posuvne | 5 pricne posuvne | 6 vsesmerne | 7 ulozny blok
+13 Loziska {loz}
+== 2.3 Mostní závěry #e05252
++ 1 vpravo | 2 vlevo | 3 celkovy pohled | 4 zespodu | 5 odvodneni zaveru
+14 MDZ {zav}
+== 3 Svršek #3fae6a
+15 Vozovka
+16 Rimsy
++ 1 vpravo | 2 vlevo | 3 obrubnik vpravo | 4 obrubnik vlevo | 5 zalivka vpravo | 6 zalivka vlevo | 7 chodnik vpravo | 8 chodnik vlevo | 9 SDP
+17 Kolejovy svrsek
+18 Izolace
+== 4 Vybavení #2bb0a8
+19 Svodidla
++ 1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni
+20 Zabradli
+21 Dopravni znaceni
+22 Ochrana proti dotyku
+23 PHS
+== 4.6 Okolí, území pod mostem #c9b23a
+24 Okoli mostu
+== 4 Vybavení #2bb0a8
+25 Cizi zarizeni
+26 Odvodneni
++ 1 vpravo | 2 vlevo | 3 odvodnovace NK | 4 svody | 5 vpusti | 6 vyust a rigoly
+== 5 Další části #777777
+27 Ostatni
+[Most klenbový (CEV)]
++ 1 vpravo | 2 vlevo | 3 po smeru staniceni | 4 proti smeru staniceni | 5 celkovy pohled | 6 detail
+== Pohledy #8a94a3
+01 Pohled po smeru staniceni
+02 Pohled proti smeru staniceni
+03 Pohled zprava
+04 Pohled zleva
+05 Pohled pod klenbu
+== 1 Spodní stavba #c98a3a
++ 1 kridlo vpravo | 2 kridlo vlevo | 3 drik | 4 pata klenby | 6 zaklad | 9 svahovy kuzel
+06 OP1
+07 {P}
+08 {OPk}
+09 Vodotec
++ 1 dno pod mostem | 2 zahoz | 3 zpevneni svahu | 4 koryto nad mostem | 5 koryto pod mostem
+== 2.1 Nosná konstrukce #3c8dde
++ 1 celo vpravo | 2 celo vlevo | 3 podhled | 4 vrchol | 5 paty | 6 zdivo a spary
+10 Klenba pole {pole}
+== 2.4 Čelní zdi a přesypávka #5c6bc0
+11 Celni zdi
+12 Presypavka
+== 3 Svršek #3fae6a
+13 Vozovka
+14 Rimsy
++ 1 vpravo | 2 vlevo | 3 obrubnik vpravo | 4 obrubnik vlevo | 5 zalivka vpravo | 6 zalivka vlevo | 7 chodnik vpravo | 8 chodnik vlevo | 9 SDP
+15 Izolace
+== 4 Vybavení #2bb0a8
+16 Svodidla
++ 1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni
+17 Zabradli
+18 Dopravni znaceni
+== 4.6 Okolí, území pod mostem #c9b23a
+19 Okoli mostu
+== 4 Vybavení #2bb0a8
+20 Cizi zarizeni
+21 Odvodneni
++ 1 vpravo | 2 vlevo | 3 odvodnovace NK | 4 svody | 5 vpusti | 6 vyust a rigoly
+== 5 Další části #777777
+22 Ostatni
+[Most ekodukt (CEV)]
++ 1 vpravo | 2 vlevo | 3 po smeru staniceni | 4 proti smeru staniceni | 5 celkovy pohled | 6 detail
+== Pohledy #8a94a3
+01 Pohled po smeru staniceni
+02 Pohled proti smeru staniceni
+03 Pohled zprava
+04 Pohled zleva
+05 Pohled na povrch mostu
+06 Pohled do prostoru pod mostem
+== 1 Spodní stavba #c98a3a
++ 1 kridlo vpravo | 2 kridlo vlevo | 3 drik | 4 ulozny prah | 5 zaverna zidka | 6 zaklad | 7 rubova drenaz | 8 prechodova oblast | 9 svahovy kuzel
+07 OP1
+08 {P}
+09 {OPk}
+10 Navazne rampy a nasypy
+== 2.1 Nosná konstrukce #3c8dde
++ 1 konzola vpravo | 2 konzola vlevo | 3 mostovka | 4 hlavni nosniky | 5 ztuzeni | 6 pricnik | 7 podhled
+11 NK
+12 NK pole {pole}
+== 2.2 Ložiska, klouby #a95fd0
++ 1 vpravo | 2 vlevo | 3 pevne | 4 podelne posuvne | 5 pricne posuvne | 6 vsesmerne | 7 ulozny blok
+13 Loziska {loz}
+== 2.3 Mostní závěry #e05252
++ 1 vpravo | 2 vlevo | 3 celkovy pohled | 4 zespodu | 5 odvodneni zaveru
+14 MDZ {zav}
+== 2.4 Čelní zdi a přesypávka #5c6bc0
+15 Celni zdi
+16 Presypavka
+== 3 Svršek #3fae6a
+17 Rimsy
++ 1 vpravo | 2 vlevo | 3 obrubnik vpravo | 4 obrubnik vlevo | 5 zalivka vpravo | 6 zalivka vlevo | 7 chodnik vpravo | 8 chodnik vlevo | 9 SDP
+18 Izolace
+== 4 Vybavení #2bb0a8
+19 Svodidla
++ 1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni
+20 Clony a oploceni
++ 1 vpravo | 2 vlevo | 3 clona | 4 navadeci oploceni | 5 zabrana
+== 4.6 Okolí, území pod mostem #c9b23a
+21 Prostor pod mostem
+22 Okoli mostu
+== 4 Vybavení #2bb0a8
+23 Cizi zarizeni
+24 Odvodneni
++ 1 vpravo | 2 vlevo | 3 odvodnovace NK | 4 svody | 5 vpusti | 6 vyust a rigoly
+== 5 Další části #777777
+25 Vegetace
+26 Ostatni
+[Propustek (CEV)]
++ 1 vpravo | 2 vlevo | 3 po smeru staniceni | 4 proti smeru staniceni | 5 celkovy pohled | 6 detail
+== Pohledy #8a94a3
+01 Pohled po smeru staniceni
+02 Pohled proti smeru staniceni
+03 Pohled zprava
+04 Pohled zleva
+05 Pohled do propustku zprava
+06 Pohled do propustku zleva
+== 1 Spodní stavba #c98a3a
+07 Celo vpravo
++ 1 kridlo po smeru | 2 kridlo proti smeru | 3 celni zed | 5 celkovy pohled | 6 zaklad
+08 Celo vlevo
++ 1 kridlo po smeru | 2 kridlo proti smeru | 3 celni zed | 5 celkovy pohled | 6 zaklad
+09 Sachta
++ 1 poklop a mriz | 2 stupadla | 3 steny | 4 dno | 5 celkovy pohled
+10 Koryto
++ 1 vpravo | 2 vlevo | 3 odlazdeni vpravo | 4 odlazdeni vlevo | 5 zahoz
+== 2.1 Nosná konstrukce #3c8dde
++ 1 vpravo | 2 vlevo | 3 dno | 4 steny | 5 strop | 6 spary a styky | 7 prechod typu | 8 pohled skrz
+11 NK
+== 2.4 Čelní zdi a přesypávka #5c6bc0
+12 Presypavka
+== 3 Svršek #3fae6a
+13 Vozovka
+14 Rimsy
++ 1 vpravo | 2 vlevo | 3 obrubnik vpravo | 4 obrubnik vlevo | 5 zalivka vpravo | 6 zalivka vlevo | 7 chodnik vpravo | 8 chodnik vlevo | 9 SDP
+== 4 Vybavení #2bb0a8
+15 Svodidla
++ 1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni
+16 Zabradli
+17 Mrize
+== 4.6 Okolí, území pod mostem #c9b23a
+18 Okoli propustku
+== 4 Vybavení #2bb0a8
+19 Cizi zarizeni
+20 Odvodneni
++ 1 ulicni vpust vpravo | 2 ulicni vpust vlevo | 3 rigol vpravo | 4 rigol vlevo
+[PHS (CEV)]
++ 1 vpravo | 2 vlevo | 3 po smeru staniceni | 4 proti smeru staniceni | 5 celkovy pohled | 6 detail
+== Pohledy #8a94a3
+01 Pohled po smeru staniceni
+02 Pohled proti smeru staniceni
+03 Pohled od komunikace
+04 Pohled z chranene strany
+05 Zacatek steny
+06 Konec steny
+== 1 Spodní stavba #c98a3a
+07 Zaklady
+08 Soklove panely
+09 Zemni teleso
+== 2.1 Nosná konstrukce #3c8dde
+10 Sloupky
++ 1 kotveni a patka | 2 drik | 3 hlava | 5 celkovy pohled
+11 Panely
++ 1 lic | 2 rub | 3 pohltive | 4 pruhledne | 5 spary a tesneni | 6 protikorozni ochrana
+== 4 Vybavení #2bb0a8
+12 Svodidla
++ 1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni
+13 Unikove dvere
+14 Dopravni znaceni
+== 4.6 Okolí, území pod mostem #c9b23a
+15 Okoli steny
+== 4 Vybavení #2bb0a8
+16 Cizi zarizeni
+17 Odvodneni
++ 1 ulicni vpust vpravo | 2 ulicni vpust vlevo | 3 rigol vpravo | 4 rigol vlevo
+== 5 Další části #777777
+18 Ostatni`;
+const CEV_KEYS = {'Most (CEV)':'cev_most', 'Most klenbový (CEV)':'cev_klenba', 'Most ekodukt (CEV)':'cev_ekodukt', 'Propustek (CEV)':'cev_propustek', 'PHS (CEV)':'cev_phs'};
+function parsedToType(pt, key){
+  const parts = pt.parts.map(p => Object.assign({id:uid(), num:p.num, name:p.name}, p.refine ? {refine:p.refine} : {}));
+  const groups = pt.groups.map(g => { const sp = parts.find(p => p.num === g.startNum); return sp ? Object.assign({start:sp.id, name:g.name, color:g.color}, g.refine ? {refine:g.refine} : {}) : null; }).filter(Boolean);
+  const o = {key, name:pt.name, parts, groups}; if (pt.refine) o.refine = pt.refine; return o;
+}
+function cevDefaults(){ return textToMatrix(CEV_TEXT).map(pt => parsedToType(pt, CEV_KEYS[pt.name] || 't' + uid())); }
 function defaultGroups(t){
   return (DEFAULT_GROUPS[t.key] || []).map(([start, name, color]) => { const p = t.parts.find(x => x.name === start); return p ? {start:p.id, name, color} : null; }).filter(Boolean);
 }
@@ -473,7 +693,7 @@ const LS_TYPE = 'fotoprohlidky.typ.v1';
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 function buildDefaults(){
-  return DEFAULT_TYPES.map(t => { const o = {key:t.key, name:t.name, parts:t.parts.map(([num,name]) => ({id:uid(), num, name}))}; o.groups = defaultGroups(o); return o; });
+  return DEFAULT_TYPES.map(t => { const o = {key:t.key, name:t.name, parts:t.parts.map(([num,name]) => ({id:uid(), num, name}))}; o.groups = defaultGroups(o); return o; }).concat(cevDefaults());
 }
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
@@ -482,7 +702,7 @@ function validTypes(x){
     t.parts.every(p => p && Number.isFinite(p.num) && typeof p.name==='string'));
 }
 function loadTypes(){
-  try { const x = JSON.parse(lsGet(LS_MATRIX)); if (validTypes(x)) { if (!lsGet('fotoprohlidky.zed.v1')){ lsSet('fotoprohlidky.zed.v1', '1'); if (!x.find(t => t.key === 'zed')) x.push(buildDefaults().find(t => t.key === 'zed')); } if (!lsGet('fotoprohlidky.pole.v1')){ lsSet('fotoprohlidky.pole.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === OLD_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === OLD_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.schema.v1')){ lsSet('fotoprohlidky.schema.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === PREV_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.propNK.v1')){ lsSet('fotoprohlidky.propNK.v1', '1'); const i = x.findIndex(t => t.key === 'propustek'); if (i >= 0 && x[i].parts.length === PREV_PROP_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_PROP_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'propustek'); } x.forEach(t => { t.parts.forEach(p => { if (!p.id) p.id = uid(); }); if (!Array.isArray(t.groups)) t.groups = defaultGroups(t); const o = OLD_DEFAULT_NUMS[t.key]; if (o && o.length === t.parts.length && t.parts.every((p, i) => p.num === o[i])) t.parts.forEach((p, i) => p.num = i + 1); }); return x; } } catch(e){}
+  try { const x = JSON.parse(lsGet(LS_MATRIX)); if (validTypes(x)) { if (!lsGet('fotoprohlidky.zed.v1')){ lsSet('fotoprohlidky.zed.v1', '1'); if (!x.find(t => t.key === 'zed')) x.push(buildDefaults().find(t => t.key === 'zed')); } if (!lsGet('fotoprohlidky.cev.v1')){ lsSet('fotoprohlidky.cev.v1', '1'); cevDefaults().forEach(d => { if (!x.find(t => t.key === d.key)) x.push(d); }); } if (!lsGet('fotoprohlidky.pole.v1')){ lsSet('fotoprohlidky.pole.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === OLD_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === OLD_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.schema.v1')){ lsSet('fotoprohlidky.schema.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === PREV_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.propNK.v1')){ lsSet('fotoprohlidky.propNK.v1', '1'); const i = x.findIndex(t => t.key === 'propustek'); if (i >= 0 && x[i].parts.length === PREV_PROP_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_PROP_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'propustek'); } x.forEach(t => { t.parts.forEach(p => { if (!p.id) p.id = uid(); }); if (!Array.isArray(t.groups)) t.groups = defaultGroups(t); const o = OLD_DEFAULT_NUMS[t.key]; if (o && o.length === t.parts.length && t.parts.every((p, i) => p.num === o[i])) t.parts.forEach((p, i) => p.num = i + 1); }); return x; } } catch(e){}
   return buildDefaults();
 }
 let types = loadTypes();
@@ -584,6 +804,28 @@ function curParts(){
 }
 const partById = id => curParts().find(p => p.id === id);
 const isDone = p => !!(p.partId || p.keep);
+/* ---- Upřesnění: sada části > sada skupiny > společná sada typu ---- */
+function parseRefine(s){
+  const m = new Map();
+  String(s || '').split('|').forEach(x => { const r = x.trim().match(/^(\d)\s*[.:)-]?\s*(.+)$/); if (r && r[1] !== '0') m.set(+r[1], r[2].trim()); });
+  return m;
+}
+function refineOf(part){
+  if (!part) return new Map();
+  const t = curType(), tid = String(part.id).split(':')[0];
+  const tp = t.parts.find(p => p.id === tid); if (tp && tp.refine) return parseRefine(tp.refine);
+  const g = groupMap(t).get(tid); if (g && g.refine) return parseRefine(g.refine);
+  return parseRefine(t.refine);
+}
+const refLabel = p => { if (!p || !p.ref || !p.partId) return ''; return refineOf(partById(p.partId)).get(p.ref) || ''; };
+const partLabel = p => { const part = p && p.partId && partById(p.partId); if (!part) return ''; const r = refLabel(p); return part.name + (r ? ' - ' + r : ''); };
+// rozklad čísla z klávesnice: 1–2 číslice = část; 3 číslice = 2 část + 1 upřesnění (jen když má matrice nejvýš 99 částí); s tečkou 6.3 / 105.3
+function parseBuf(buf){
+  if (!buf) return null;
+  if (buf.includes('.')){ const [a, b] = buf.split('.'); return {n:parseInt(a, 10), r:b ? parseInt(b, 10) : null, exact:true}; }
+  if (buf.length === 3 && curParts().length <= 99) return {n:parseInt(buf.slice(0, 2), 10), r:parseInt(buf[2], 10), exact:true};
+  return {n:parseInt(buf, 10), r:null, exact:buf.length >= 2};
+}
 const hasAssignments = () => state.photos.some(isDone);
 
 /* ================== Typ objektu ================== */
@@ -687,13 +929,13 @@ function drawThumb(p){
   drawRotated(cv.getContext('2d'), p.tb, rot);
 }
 const undoStack = [];
-const snapOf = p => ({p, keep:p.keep || null, partId:p.partId, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || []))});
+const snapOf = p => ({p, keep:p.keep || null, partId:p.partId, ref:p.ref || null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || []))});
 function pushUndo(p, snap){ undoStack.push(snap || snapOf(p)); if (undoStack.length > 200) undoStack.shift(); }
 function undo(){
   const u = undoStack.pop(); if (!u){ toast('Není co vrátit'); return; }
   const p = u.p, i = state.photos.indexOf(p); if (i < 0) return;
   const imgChanged = (p.rot || 0) !== u.rot || JSON.stringify(p.shapes || []) !== JSON.stringify(u.shapes);
-  p.partId = u.partId; p.keep = u.keep; p.note = u.note; p.defect = u.defect; p.rot = u.rot; p.shapes = u.shapes;
+  p.partId = u.partId; p.ref = u.ref || null; p.keep = u.keep; p.note = u.note; p.defect = u.defect; p.rot = u.rot; p.shapes = u.shapes;
   if (imgChanged){ if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; } drawThumb(p); }
   if (!passFilter(p)) setFilter('all');
   go(i); toast('Vráceno');
@@ -714,7 +956,7 @@ function renderThumb(p, i){
   el.classList.toggle('cur', i === state.idx);
   el.classList.toggle('hidden', !passFilter(p));
   let b = el.querySelector('.b'), part = p.partId && partById(p.partId);
-  if (part || p.keep){ if (!b){ b = document.createElement('span'); b.className = 'b'; el.appendChild(b); } b.textContent = part ? pad2(part.num) : '= ' + (p.keep.match(/^\d+/) || ['T'])[0]; b.title = part ? part.name : 'převzato: ' + p.keep; }
+  if (part || p.keep){ if (!b){ b = document.createElement('span'); b.className = 'b'; el.appendChild(b); } b.textContent = part ? pad2(part.num) + (p.ref ? '.' + p.ref : '') : '= ' + (p.keep.match(/^\d+/) || ['T'])[0]; b.title = part ? partLabel(p) : 'převzato: ' + p.keep; }
   else if (b) b.remove();
   el.classList.toggle('def', !!p.defect);
   let z = el.querySelector('.zd');
@@ -778,12 +1020,12 @@ function go(i){
 function step(dir){ const i = nextIdx(dir, false); if (i >= 0) go(i); }
 
 /* ================== Přiřazení ================== */
-function assign(partId){
+function assign(partId, ref){
   const p = state.photos[state.idx]; if (!p) return;
   pushUndo(p); p.keep = null;
-  p.partId = partId;
+  p.partId = partId; p.ref = ref || null;
   const part = partById(partId);
-  toast(`${pad2(part.num)} ${part.name}`);
+  toast(`${pad2(part.num)} ${partLabel(p)}`);
   if ($('autoNext').checked){
     const i = nextIdx(1, false);
     if (i >= 0) { go(i); return; }
@@ -794,18 +1036,19 @@ function assign(partId){
 function unassign(){
   const p = state.photos[state.idx]; if (!p || !isDone(p)) return;
   pushUndo(p);
-  p.partId = null; p.keep = null; toast('Přiřazení zrušeno');
+  p.partId = null; p.ref = null; p.keep = null; toast('Přiřazení zrušeno');
   if (!passFilter(p)){ const w = nextIdx(1, true); if (w >= 0) { go(w); return; } }
   renderAll();
 }
 function commitNum(){
   if (!state.numBuf) return;
-  const n = parseInt(state.numBuf, 10);
+  const q = parseBuf(state.numBuf), n = q.n, r = q.r || null;
   const part = curParts().find(x => x.num === n);
   state.numBuf = '';
   if (!part){ toast(`Část s číslem ${n} v matrici není.`, true); renderSide(); return; }
+  if (r){ const set = refineOf(part); if (!set.has(r)){ toast(set.size ? `Část ${pad2(n)} nemá upřesnění ${r} (má ${[...set.keys()].join(', ')}).` : `Část ${pad2(n)} nemá upřesnění.`, true); renderSide(); return; } }
   if (state.idx < 0){ renderSide(); return; }
-  assign(part.id);
+  assign(part.id, r);
 }
 
 /* ================== Vykreslení ================== */
@@ -829,7 +1072,7 @@ function renderInfo(){
   $('iName').textContent = p.name;
   $('iDate').textContent = fmtDate(p.date) + (p.exif ? '' : ' (datum změny souboru)');
   const part = p.partId && partById(p.partId);
-  $('iPart').textContent = part ? `${pad2(part.num)} ${part.name}` : (p.keep ? 'převzatý název' : 'nepřiřazeno');
+  $('iPart').textContent = part ? `${pad2(part.num)}${p.ref ? '.' + p.ref : ''} ${partLabel(p)}` : (p.keep ? 'převzatý název' : 'nepřiřazeno');
   $('iNote').textContent = p.note || '–';
   $('iDef').textContent = p.defect ? 'ZÁVADA ' : '';
   const x = isDone(p) && buildPlan().find(x => x.photo === p);
@@ -845,7 +1088,8 @@ function renderSide(){
   const counts = {};
   state.photos.forEach(x => { if (x.partId) counts[x.partId] = (counts[x.partId] || 0) + 1; });
   const box = $('parts'); box.innerHTML = '';
-  const buf = state.numBuf;
+  const buf = state.numBuf, q = parseBuf(buf);
+  renderRefBox(p, q);
   const gm = colorsOn() ? groupMap(curType()) : new Map(); let lastG = null;
   curParts().forEach(part => {
     const g = gm.get(String(part.id).split(':')[0]);
@@ -853,7 +1097,7 @@ function renderSide(){
     lastG = g;
     const d = document.createElement('div');
     const s = String(part.num), s2 = pad2(part.num);
-    const match = buf && s2.startsWith(buf);
+    const match = buf && (q.exact && q.n ? part.num === q.n : s2.startsWith(buf));
     d.className = 'part' + (counts[part.id] ? ' has' : '') + (p && p.partId === part.id ? ' cur' : '') + (match ? ' match' : '') + (buf && !match ? ' dim' : '');
     d.innerHTML = `<span class="n">${s2}</span><span class="nm"></span><span class="c">${counts[part.id] || 0}</span>`;
     d.querySelector('.nm').textContent = part.name;
@@ -867,6 +1111,23 @@ function renderSide(){
   const ms = box.querySelectorAll('.part.match');
   if (ms.length){ ms[ms.length-1].scrollIntoView({block:'nearest'}); ms[0].scrollIntoView({block:'nearest'}); }
   else box.querySelector('.part.cur')?.scrollIntoView({block:'nearest'});
+}
+function renderRefBox(p, q){
+  const box = $('refBox'); if (!box) return;
+  let part = null, act = null;
+  if (q && q.exact) { part = curParts().find(x => x.num === q.n); act = q.r; }
+  else if (!q && p && p.partId){ part = partById(p.partId); act = p.ref; }
+  const set = refineOf(part);
+  if (!part || !set.size){ box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false; box.innerHTML = '';
+  const h = document.createElement('div'); h.className = 'rh'; h.textContent = `Upřesnění ${pad2(part.num)} ${part.name}`; box.appendChild(h);
+  set.forEach((lab, k) => {
+    const d = document.createElement('span'); d.className = 'rf' + (act === k ? ' on' : '');
+    d.innerHTML = '<b></b> '; d.querySelector('b').textContent = k; d.appendChild(document.createTextNode(lab));
+    d.title = `Přiřadit ${pad2(part.num)}${k} – ${part.name} - ${lab}`;
+    d.addEventListener('click', () => { state.numBuf = ''; if (state.idx >= 0) assign(part.id, k); });
+    box.appendChild(d);
+  });
 }
 function renderAll(){
   scheduleSave();
@@ -1211,8 +1472,10 @@ document.addEventListener('keydown', e => {
     else if (e.key === '1' || e.key === '2'){ e.preventDefault(); compareRemove(+e.key); }
     return;
   }
-  if (/^[0-9]$/.test(e.key)){ if (state.numBuf.length < 3) state.numBuf += e.key; renderSide(); e.preventDefault(); return; }
-  if (/^Numpad[0-9]$/.test(e.code)){ if (state.numBuf.length < 3) state.numBuf += e.code.slice(-1); renderSide(); e.preventDefault(); return; }
+  const bufMax = () => state.numBuf.includes('.') ? state.numBuf.indexOf('.') + 2 : 3;
+  if (/^Numpad[0-9]$/.test(e.code)){ if (state.numBuf.length < bufMax()) state.numBuf += e.code.slice(-1); renderSide(); e.preventDefault(); return; }
+  if (/^[0-9]$/.test(e.key)){ if (state.numBuf.length < bufMax()) state.numBuf += e.key; renderSide(); e.preventDefault(); return; }
+  if ((e.key === '.' || e.key === ',' || e.code === 'NumpadDecimal') && state.numBuf && !state.numBuf.includes('.')){ state.numBuf += '.'; renderSide(); e.preventDefault(); return; }
   switch (e.key){
     case 'Enter': e.preventDefault(); commitNum(); break;
     case 'Backspace': e.preventDefault(); if (state.numBuf){ state.numBuf = state.numBuf.slice(0,-1); renderSide(); } break;
@@ -1262,7 +1525,7 @@ function saveWork(){
   state.photos.forEach(p => {
     if (!p.partId && !p.keep && !p.note && !p.defect && !p.rot && !(p.shapes && p.shapes.length)) return;
     const part = p.partId && partById(p.partId);
-    items[p.name] = {keep:p.keep || null, partId:p.partId, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:p.shapes || []};
+    items[p.name] = {keep:p.keep || null, partId:p.partId, ref:p.ref || null, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:p.shapes || []};
   });
   if (!Object.keys(items).length){ try { localStorage.removeItem(k); } catch(e){} return; }
   lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, fields:state.fields, bridge:state.bridge, label:state.srcLabel, total:state.photos.length,
@@ -1300,7 +1563,7 @@ function restoreWork(auto){
   state.photos.forEach(p => {
     const it = w.items[p.name]; if (!it) return;
     const part = parts.find(x => x.id === it.partId) || parts.find(x => x.num === it.num && x.name === it.partName);
-    p.partId = part ? part.id : null; p.keep = part ? null : (it.keep || null); p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || []; p.rot = it.rot || 0;
+    p.partId = part ? part.id : null; p.ref = part ? (it.ref || null) : null; p.keep = part ? null : (it.keep || null); p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || []; p.rot = it.rot || 0;
   });
   toast('Rozdělaná práce obnovena');
   scheduleSave();
@@ -1378,9 +1641,10 @@ function renderMx(){
   const gm = groupMap(t);
   t.parts.forEach(p => {
     const tr = document.createElement('tr'); if (nums[p.num] > 1) tr.className = 'dup';
-    tr.innerHTML = `<td><input type="number" class="mx-num" min="0" max="999"></td><td><input type="text" class="mx-name"></td><td><button title="Smazat">✕</button></td>`;
-    const [ni, na] = tr.querySelectorAll('input');
-    ni.value = p.num; na.value = p.name;
+    tr.innerHTML = `<td><input type="number" class="mx-num" min="0" max="999"></td><td><input type="text" class="mx-name"></td><td><input type="text" class="mx-ref" style="width:100%" placeholder="1 … | 2 …"></td><td><button title="Smazat">✕</button></td>`;
+    const [ni, na, nr] = tr.querySelectorAll('input');
+    ni.value = p.num; na.value = p.name; nr.value = p.refine || '';
+    nr.addEventListener('input', () => { if (nr.value.trim()) p.refine = nr.value; else delete p.refine; });
     ni.addEventListener('change', () => { p.num = parseInt(ni.value, 10); sortParts(t.parts); renderMx(); });
     na.addEventListener('input', () => { p.name = na.value; });
     tr.querySelector('button').addEventListener('click', () => { t.parts.splice(t.parts.indexOf(p), 1); t.groups = (t.groups || []).filter(g => g.start !== p.id); renderMx(); });
@@ -1394,9 +1658,10 @@ function renderMx(){
   t.groups.sort((a, b) => order(a.start) - order(b.start));
   t.groups.forEach(g => {
     const tr = document.createElement('tr');
-    tr.innerHTML = '<td><input type="color" style="width:44px;height:28px;padding:0;border:0;background:none"></td><td><input type="text" class="mx-name"></td><td><select style="width:100%"></select></td><td><button title="Smazat skupinu">✕</button></td>';
-    const [ci, ni] = tr.querySelectorAll('input'), sel = tr.querySelector('select');
-    ci.value = g.color; ni.value = g.name;
+    tr.innerHTML = '<td><input type="color" style="width:44px;height:28px;padding:0;border:0;background:none"></td><td><input type="text" class="mx-name"></td><td><select style="width:100%"></select></td><td><input type="text" class="mx-ref" style="width:100%" placeholder="1 … | 2 …"></td><td><button title="Smazat skupinu">✕</button></td>';
+    const [ci, ni, gr] = tr.querySelectorAll('input'), sel = tr.querySelector('select');
+    ci.value = g.color; ni.value = g.name; gr.value = g.refine || '';
+    gr.addEventListener('input', () => { if (gr.value.trim()) g.refine = gr.value; else delete g.refine; });
     t.parts.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = `${pad2(p.num)} ${p.name}`; sel.appendChild(o); });
     sel.value = g.start;
     ci.addEventListener('input', () => { g.color = ci.value; });
@@ -1407,7 +1672,10 @@ function renderMx(){
     gb.appendChild(tr);
   });
   $('mxColors').checked = mxColors;
+  $('mxRefine').value = t.refine || '';
   checkMx();
+}
+{ const el = document.getElementById('mxRefine'); if (el) el.addEventListener('input', () => { const t = mxType(); if (!t) return; if (el.value.trim()) t.refine = el.value; else delete t.refine; });
 }
 function checkMx(){
   for (const t of mx){
@@ -1458,7 +1726,7 @@ $('mxDelType').addEventListener('click', () => {
   mx.splice(mx.indexOf(t), 1); mxKey = mx[0].key; renderMx();
 });
 $('mxReset').addEventListener('click', () => {
-  if (!confirm('Obnovit výchozí matrice Most, Propustek a Opěrná zeď? Vaše úpravy těchto typů se přepíšou (vlastní typy zůstanou).')) return;
+  if (!confirm('Obnovit výchozí matrice (Most, Propustek, Opěrná zeď a matrice CEV)? Vaše úpravy těchto typů se přepíšou (vlastní typy zůstanou).')) return;
   const def = buildDefaults();
   def.forEach(d => { const i = mx.findIndex(t => t.key === d.key); if (i >= 0) mx[i] = d; else mx.unshift(d); });
   if (!mx.find(t => t.key === mxKey)) mxKey = mx[0].key;
@@ -1490,23 +1758,27 @@ function matrixToText(list){
   const L = ['# Matrice BadView – lze upravit v Poznámkovém bloku a načíst zpět (⚙ → Načíst ze souboru).',
              '# [Název typu] začíná nový typ objektu. Pod ním jedna část na řádek: číslo mezera název.',
              '# Řádky začínající # se ignorují. Řádek bez čísla dostane další volné číslo.',
-             '# Řádek == Název skupiny #barva začíná barevnou skupinu (platí pro části pod ním až do další skupiny).', ''];
-  list.forEach(t => { L.push(`[${t.name}]`); t.parts.forEach(p => { const g = (t.groups || []).find(x => x.start === p.id); if (g) L.push(`== ${g.name} ${g.color}`); L.push(`${pad2(p.num)} ${p.name.trim()}`); }); L.push(''); });
+             '# Řádek == Název skupiny #barva začíná barevnou skupinu (platí pro části pod ním až do další skupiny).',
+             '# Řádek + 1 vpravo | 2 vlevo | … je sada upřesnění: pod [typem] společná, pod == skupinou pro celou skupinu, pod částí jen pro ni.', ''];
+  const rf = o => { if (o.refine && o.refine.trim()) L.push('+ ' + o.refine.trim()); };
+  list.forEach(t => { L.push(`[${t.name}]`); rf(t); t.parts.forEach(p => { const g = (t.groups || []).find(x => x.start === p.id); if (g){ L.push(`== ${g.name} ${g.color}`); rf(g); } L.push(`${pad2(p.num)} ${p.name.trim()}`); rf(p); }); L.push(''); });
   return L.join('\r\n');
 }
 function textToMatrix(txt){
-  const out = []; let cur = null, pendingG = null;
+  const out = []; let cur = null, pendingG = null, target = null;
   txt.split(/\r?\n/).forEach((raw, i) => {
     const ln = raw.trim(); if (!ln || ln.startsWith('#')) return;
     const h = ln.match(/^\[(.+)\]$/);
-    if (h){ cur = {name:h[1].trim(), parts:[], groups:[]}; out.push(cur); pendingG = null; return; }
+    if (h){ cur = {name:h[1].trim(), parts:[], groups:[]}; out.push(cur); pendingG = null; target = cur; return; }
+    const rl = ln.match(/^\+\s*(.*)$/);
+    if (rl){ if (!cur) throw new Error(`řádek ${i+1}: upřesnění před názvem typu`); if (target) target.refine = rl[1].trim(); return; }
     const gh = ln.match(/^==\s*(.*?)\s*(#[0-9a-fA-F]{6})?\s*$/);
-    if (gh && cur){ pendingG = {name:gh[1] || 'Skupina', color:(gh[2] || '#8a94a3').toLowerCase()}; return; }
+    if (gh && cur){ pendingG = {name:gh[1] || 'Skupina', color:(gh[2] || '#8a94a3').toLowerCase()}; target = pendingG; return; }
     if (!cur) throw new Error(`řádek ${i+1}: chybí název typu v hranatých závorkách, např. [Most]`);
     const m = ln.match(/^(\d{1,3})\s*[.;:\t-]?\s*(.+)$/);
     const num = m ? parseInt(m[1], 10) : cur.parts.reduce((a, p) => Math.max(a, p.num), 0) + 1;
-    cur.parts.push({num, name:(m ? m[2] : ln).trim()});
-    if (pendingG){ cur.groups.push({startNum:num, name:pendingG.name, color:pendingG.color}); pendingG = null; }
+    const np = {num, name:(m ? m[2] : ln).trim()}; cur.parts.push(np); target = np;
+    if (pendingG){ cur.groups.push(Object.assign({startNum:num, name:pendingG.name, color:pendingG.color}, pendingG.refine ? {refine:pendingG.refine} : {})); pendingG = null; }
   });
   if (!out.length) throw new Error('soubor neobsahuje žádný typ objektu');
   return out;
@@ -1520,11 +1792,11 @@ $('mxFile').addEventListener('change', async e => {
     else {
       // textový soubor: sloučit s existujícími typy podle názvu
       const parsed = textToMatrix(txt);
-      x = mx.map(t => ({key:t.key, name:t.name, parts:t.parts}));
+      x = mx.map(t => ({key:t.key, name:t.name, parts:t.parts, groups:t.groups, refine:t.refine}));
       parsed.forEach(pt => {
         const i = x.findIndex(t => t.name.toLowerCase() === pt.name.toLowerCase());
-        if (i >= 0) x[i] = {key:x[i].key, name:x[i].name, parts:pt.parts, groups:pt.groups};
-        else x.push({key:'t' + uid(), name:pt.name, parts:pt.parts, groups:pt.groups});
+        if (i >= 0) x[i] = {key:x[i].key, name:x[i].name, parts:pt.parts, groups:pt.groups, refine:pt.refine};
+        else x.push({key:'t' + uid(), name:pt.name, parts:pt.parts, groups:pt.groups, refine:pt.refine});
       });
     }
     if (!validTypes(x)) throw new Error('Neplatný formát');
@@ -1533,14 +1805,14 @@ $('mxFile').addEventListener('change', async e => {
       const old = mx.find(o => o.key === t.key);
       const parts = sortParts(t.parts.map(p => {
         const o = old && old.parts.find(q => q.num === p.num);
-        return {id: p.id && old && old.parts.find(q => q.id === p.id) ? p.id : (o ? o.id : uid()), num:p.num, name:String(p.name)};
+        return Object.assign({id: p.id && old && old.parts.find(q => q.id === p.id) ? p.id : (o ? o.id : uid()), num:p.num, name:String(p.name)}, p.refine ? {refine:p.refine} : {});
       }));
       const groups = Array.isArray(t.groups) && t.groups.length ? t.groups.map(g => {
         const sp = g.startNum != null ? parts.find(p => p.num === g.startNum) : parts.find(p => p.id === g.start);
-        return sp ? {start:sp.id, name:g.name, color:g.color} : null;
+        return sp ? Object.assign({start:sp.id, name:g.name, color:g.color}, g.refine ? {refine:g.refine} : {}) : null;
       }).filter(Boolean) : [];
       if (!groups.length && old) (old.groups || []).forEach(g => { if (parts.find(p => p.id === g.start)) groups.push(g); });
-      return {key:t.key, name:t.name, parts, groups};
+      const o = {key:t.key, name:t.name, parts, groups}; if (t.refine) o.refine = t.refine; return o;
     });
     mxKey = mx.find(t => t.key === mxKey) ? mxKey : mx[0].key;
     renderMx(); $('mxErr').textContent = ''; toast('Matrice načtena – nezapomeňte Uložit');
@@ -1552,7 +1824,7 @@ function buildPlan(){
   const parts = curParts();
   const order = new Map(parts.map((p, i) => [p.id, i]));
   const list = state.photos.filter(p => p.partId && order.has(p.partId))
-    .sort((a,b) => (order.get(a.partId) - order.get(b.partId)) || (a.date - b.date) || a.name.localeCompare(b.name, 'cs', {numeric:true}));
+    .sort((a,b) => (order.get(a.partId) - order.get(b.partId)) || ((a.ref || 0) - (b.ref || 0)) || (a.date - b.date) || a.name.localeCompare(b.name, 'cs', {numeric:true}));
   const used = new Set();
   // převzaté fotky drží svůj původní název; nové se číslují až za nejvyšším převzatým číslem
   const kept = state.photos.filter(p => p.keep && !p.partId).sort((a, b) => a.keep.localeCompare(b.keep, 'cs', {numeric:true}));
@@ -1569,7 +1841,7 @@ function buildPlan(){
   return keptOut.concat(list.map((p, i) => {
     const part = partById(p.partId);
     const ext = (p.name.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase();
-    let base = formatName(f2, {i, total:list.length, part, note:p.note || '', date:p.date, original:p.name.replace(/\.[^.]+$/, '')}) || 'foto';
+    let base = formatName(f2, {i, total:list.length, part, upr:refLabel(p), note:p.note || '', date:p.date, original:p.name.replace(/\.[^.]+$/, '')}) || 'foto';
     let name = base + ext, k = 2;
     while (used.has(name.toLowerCase())) name = `${base} (${k++})${ext}`;
     used.add(name.toLowerCase());
@@ -1588,7 +1860,7 @@ function formatName(f, x){
   const d = x.date;
   const vals = {
     poradi: String(n).padStart(w, '0'),
-    cast: x.part.name, pozn: x.note.trim(),
+    cast: x.part.name + (x.upr && !/\{upr\}/.test(f.tpl) ? ' - ' + x.upr : ''), upr: x.upr || '', pozn: x.note.trim(),
     cislo: pad2(x.part.num),
     datum: d ? `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}` : '',
     cas: d ? `${pad2(d.getHours())}-${pad2(d.getMinutes())}` : '',
