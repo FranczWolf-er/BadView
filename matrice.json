@@ -240,58 +240,82 @@
       },
       {
         "num": 11,
-        "name": "Vozovka"
+        "name": "NK - dno"
       },
       {
         "num": 12,
-        "name": "Zabradli vpravo"
+        "name": "NK - steny"
       },
       {
         "num": 13,
-        "name": "Svodidlo vpravo"
+        "name": "NK - pohled"
       },
       {
         "num": 14,
-        "name": "Zabradelni svodidlo vpravo"
+        "name": "NK - spara"
       },
       {
         "num": 15,
-        "name": "Ulicni vpust vpravo"
+        "name": "Vozovka"
       },
       {
         "num": 16,
-        "name": "Mriz vpravo"
+        "name": "Odlazdeni"
       },
       {
         "num": 17,
-        "name": "Zabradli vlevo"
+        "name": "Koryto"
       },
       {
         "num": 18,
-        "name": "Svodidlo vlevo"
+        "name": "Zabradli vpravo"
       },
       {
         "num": 19,
-        "name": "Zabradelni svodidlo vlevo"
+        "name": "Svodidlo vpravo"
       },
       {
         "num": 20,
-        "name": "Ulicni vpust vlevo"
+        "name": "Zabradelni svodidlo vpravo"
       },
       {
         "num": 21,
-        "name": "Mriz vlevo"
+        "name": "Ulicni vpust vpravo"
       },
       {
         "num": 22,
-        "name": "Okoli propustku vpravo"
+        "name": "Mriz vpravo"
       },
       {
         "num": 23,
-        "name": "Okoli propustku vlevo"
+        "name": "Zabradli vlevo"
       },
       {
         "num": 24,
+        "name": "Svodidlo vlevo"
+      },
+      {
+        "num": 25,
+        "name": "Zabradelni svodidlo vlevo"
+      },
+      {
+        "num": 26,
+        "name": "Ulicni vpust vlevo"
+      },
+      {
+        "num": 27,
+        "name": "Mriz vlevo"
+      },
+      {
+        "num": 28,
+        "name": "Okoli propustku vpravo"
+      },
+      {
+        "num": 29,
+        "name": "Okoli propustku vlevo"
+      },
+      {
+        "num": 30,
         "name": "Cizi zarizeni"
       }
     ],
@@ -313,21 +337,26 @@
       },
       {
         "startNum": 11,
+        "name": "Nosná konstrukce",
+        "color": "#e05252"
+      },
+      {
+        "startNum": 15,
         "name": "Vozovka",
         "color": "#a95fd0"
       },
       {
-        "startNum": 12,
+        "startNum": 18,
         "name": "Vybavení vpravo",
         "color": "#3fae6a"
       },
       {
-        "startNum": 17,
+        "startNum": 23,
         "name": "Vybavení vlevo",
         "color": "#2bb0a8"
       },
       {
-        "startNum": 22,
+        "startNum": 28,
         "name": "Okolí",
         "color": "#c9b23a"
       }

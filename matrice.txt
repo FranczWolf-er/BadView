@@ -64,24 +64,31 @@
 08 Detailni pohled na leve celo
 09 Pohled do propustku zleva
 10 Leva rimsa
+== Nosná konstrukce #e05252
+11 NK - dno
+12 NK - steny
+13 NK - pohled
+14 NK - spara
 == Vozovka #a95fd0
-11 Vozovka
+15 Vozovka
+16 Odlazdeni
+17 Koryto
 == Vybavení vpravo #3fae6a
-12 Zabradli vpravo
-13 Svodidlo vpravo
-14 Zabradelni svodidlo vpravo
-15 Ulicni vpust vpravo
-16 Mriz vpravo
+18 Zabradli vpravo
+19 Svodidlo vpravo
+20 Zabradelni svodidlo vpravo
+21 Ulicni vpust vpravo
+22 Mriz vpravo
 == Vybavení vlevo #2bb0a8
-17 Zabradli vlevo
-18 Svodidlo vlevo
-19 Zabradelni svodidlo vlevo
-20 Ulicni vpust vlevo
-21 Mriz vlevo
+23 Zabradli vlevo
+24 Svodidlo vlevo
+25 Zabradelni svodidlo vlevo
+26 Ulicni vpust vlevo
+27 Mriz vlevo
 == Okolí #c9b23a
-22 Okoli propustku vpravo
-23 Okoli propustku vlevo
-24 Cizi zarizeni
+28 Okoli propustku vpravo
+29 Okoli propustku vlevo
+30 Cizi zarizeni
 
 [Opěrná zeď]
 == Pohledy #8a94a3
