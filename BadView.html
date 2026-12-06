@@ -467,12 +467,6 @@ const DEFAULT_TYPES = [
     [13,'NK - pohled'],[14,'NK - spara'],[15,'Vozovka'],[16,'Odlazdeni'],[17,'Koryto'],[18,'Zabradli vpravo'],
     [19,'Svodidlo vpravo'],[20,'Zabradelni svodidlo vpravo'],[21,'Ulicni vpust vpravo'],[22,'Mriz vpravo'],[23,'Zabradli vlevo'],[24,'Svodidlo vlevo'],
     [25,'Zabradelni svodidlo vlevo'],[26,'Ulicni vpust vlevo'],[27,'Mriz vlevo'],[28,'Okoli propustku vpravo'],[29,'Okoli propustku vlevo'],[30,'Cizi zarizeni']
-  ]},
-  {key:'zed', name:'Opěrná zeď', parts:[
-    [1,'Pohled po smeru staniceni'],[2,'Pohled proti smeru staniceni'],[3,'Celkovy pohled na zed'],
-    [4,'Zacatek zdi'],[5,'Konec zdi'],[6,'Lic zdi'],[7,'Koruna zdi'],[8,'Rimsa'],
-    [9,'Dilatacni spary'],[10,'Zaklad a pata zdi'],[11,'Odvodnovaci otvory'],[12,'Rubova drenaz'],
-    [13,'Zabradli'],[14,'Svodidlo'],[15,'Vozovka'],[16,'Okoli zdi'],[17,'Cizi zarizeni']
   ]}
 ];
 const OLD_MOST_NAMES = ["Pohled po smeru staniceni", "Pohled proti smeru staniceni", "Pohled zprava", "Pohled zleva", "OP1", "OP1 kridlo", "OP1 rubova drenaz", "P2", "P3", "P4", "P5", "OP2", "OP2 kridlo", "OP2 rubova drenaz", "Loziska", "Loziska pevna", "Loziska podelne posuvna", "Loziska pricne posuvna", "Loziska vsesmerna", "Loziska poruchy", "NK pricnik OP1", "NK pricnik OP2", "NK", "NK pole 1", "NK pole 2", "Pohled do prostoru pod mostem", "MDZ OP1", "MDZ OP2", "Rimsy", "Rimsy SDP", "Zalivky", "Vozovka", "Svodidla", "Zabradli", "Odvodneni", "Odvodneni NK", "Dlazby", "PHS", "Ochrana proti dotyku", "Vybaveni", "Okoli mostu", "Okoli mostu zprava", "Okoli mostu zleva", "Cizi zarizeni"];
@@ -483,8 +477,7 @@ const DEFAULT_GROUPS = {
   most:[['Pohled po smeru staniceni','Pohledy','#8a94a3'],['OP1','Spodní stavba','#c98a3a'],['Loziska {loz}','Ložiska','#a95fd0'],
         ['NK pricnik {pric}','Nosná konstrukce','#3c8dde'],['MDZ {zav}','Mostní závěry','#e05252'],['Rimsy','Svršek a vybavení','#3fae6a'],['Okoli mostu','Okolí','#c9b23a']],
   propustek:[['Pohled po smeru staniceni','Pohledy','#8a94a3'],['Pohled zprava','Vpravo – čelo a římsa','#c98a3a'],['Pohled zleva','Vlevo – čelo a římsa','#3c8dde'],
-        ['NK - dno','Nosná konstrukce','#e05252'],['Vozovka','Vozovka','#a95fd0'],['Zabradli vpravo','Vybavení vpravo','#3fae6a'],['Zabradli vlevo','Vybavení vlevo','#2bb0a8'],['Okoli propustku vpravo','Okolí','#c9b23a']],
-  zed:[['Pohled po smeru staniceni','Pohledy','#8a94a3'],['Lic zdi','Konstrukce zdi','#c98a3a'],['Zabradli','Vybavení','#3fae6a'],['Okoli zdi','Okolí','#c9b23a']]
+        ['NK - dno','Nosná konstrukce','#e05252'],['Vozovka','Vozovka','#a95fd0'],['Zabradli vpravo','Vybavení vpravo','#3fae6a'],['Zabradli vlevo','Vybavení vlevo','#2bb0a8'],['Okoli propustku vpravo','Okolí','#c9b23a']]
 };
 // Matrice podle kategorií CEV s upřesněním (řádky + = sada upřesnění: pod [typem] společná, pod == skupinou pro skupinu, pod částí jen pro ni)
 const CEV_TEXT = `[Most (CEV)]
@@ -722,7 +715,7 @@ function validTypes(x){
     t.parts.every(p => p && Number.isFinite(p.num) && typeof p.name==='string'));
 }
 function loadTypes(){
-  try { const x = JSON.parse(lsGet(LS_MATRIX)); if (validTypes(x)) { if (!lsGet('fotoprohlidky.zed.v1')){ lsSet('fotoprohlidky.zed.v1', '1'); if (!x.find(t => t.key === 'zed')) x.push(buildDefaults().find(t => t.key === 'zed')); } if (!lsGet('fotoprohlidky.cev.v1')){ lsSet('fotoprohlidky.cev.v1', '1'); cevDefaults().forEach(d => { if (!x.find(t => t.key === d.key)) x.push(d); }); } if (!lsGet('fotoprohlidky.cev2.v1')){ lsSet('fotoprohlidky.cev2.v1', '1'); const t = x.find(t => t.key === 'cev_propustek'); if (t && !t.parts.some(p => p.name === 'Dopravni znaceni')){ const z = t.parts.find(p => p.name === 'Zabradli'); if (z){ t.parts.forEach(p => { if (p.num > z.num) p.num++; }); t.parts.push({id:uid(), num:z.num + 1, name:'Dopravni znaceni'}); t.parts.sort((a, b) => a.num - b.num); } } } if (!lsGet('fotoprohlidky.cev3.v1')){ lsSet('fotoprohlidky.cev3.v1', '1'); x.forEach(t => t.parts.forEach(p => { if (p.refine && p.refine.trim() === '1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni') p.refine = '1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni | 6 zabradelni'; })); } if (!lsGet('fotoprohlidky.pole.v1')){ lsSet('fotoprohlidky.pole.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === OLD_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === OLD_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.schema.v1')){ lsSet('fotoprohlidky.schema.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === PREV_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.propNK.v1')){ lsSet('fotoprohlidky.propNK.v1', '1'); const i = x.findIndex(t => t.key === 'propustek'); if (i >= 0 && x[i].parts.length === PREV_PROP_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_PROP_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'propustek'); } x.forEach(t => { t.parts.forEach(p => { if (!p.id) p.id = uid(); }); if (!Array.isArray(t.groups)) t.groups = defaultGroups(t); const o = OLD_DEFAULT_NUMS[t.key]; if (o && o.length === t.parts.length && t.parts.every((p, i) => p.num === o[i])) t.parts.forEach((p, i) => p.num = i + 1); }); return x; } } catch(e){}
+  try { const x = JSON.parse(lsGet(LS_MATRIX)); if (validTypes(x)) { if (!lsGet('fotoprohlidky.nozed.v1')){ lsSet('fotoprohlidky.nozed.v1', '1'); const i = x.findIndex(t => t.key === 'zed'); if (i >= 0 && x.length > 1){ x.splice(i, 1); lsSet(LS_MATRIX, JSON.stringify(x)); } if (lsGet(LS_TYPE) === 'zed') lsSet(LS_TYPE, 'most'); } if (!lsGet('fotoprohlidky.cev.v1')){ lsSet('fotoprohlidky.cev.v1', '1'); cevDefaults().forEach(d => { if (!x.find(t => t.key === d.key)) x.push(d); }); } if (!lsGet('fotoprohlidky.cev2.v1')){ lsSet('fotoprohlidky.cev2.v1', '1'); const t = x.find(t => t.key === 'cev_propustek'); if (t && !t.parts.some(p => p.name === 'Dopravni znaceni')){ const z = t.parts.find(p => p.name === 'Zabradli'); if (z){ t.parts.forEach(p => { if (p.num > z.num) p.num++; }); t.parts.push({id:uid(), num:z.num + 1, name:'Dopravni znaceni'}); t.parts.sort((a, b) => a.num - b.num); } } } if (!lsGet('fotoprohlidky.cev3.v1')){ lsSet('fotoprohlidky.cev3.v1', '1'); x.forEach(t => t.parts.forEach(p => { if (p.refine && p.refine.trim() === '1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni') p.refine = '1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni | 6 zabradelni'; })); } if (!lsGet('fotoprohlidky.pole.v1')){ lsSet('fotoprohlidky.pole.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === OLD_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === OLD_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.schema.v1')){ lsSet('fotoprohlidky.schema.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === PREV_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.propNK.v1')){ lsSet('fotoprohlidky.propNK.v1', '1'); const i = x.findIndex(t => t.key === 'propustek'); if (i >= 0 && x[i].parts.length === PREV_PROP_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_PROP_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'propustek'); } x.forEach(t => { t.parts.forEach(p => { if (!p.id) p.id = uid(); }); if (!Array.isArray(t.groups)) t.groups = defaultGroups(t); const o = OLD_DEFAULT_NUMS[t.key]; if (o && o.length === t.parts.length && t.parts.every((p, i) => p.num === o[i])) t.parts.forEach((p, i) => p.num = i + 1); }); return x; } } catch(e){}
   return buildDefaults();
 }
 let types = loadTypes();
@@ -796,7 +789,7 @@ function parseTiffDate(v, t){
 
 /* ================== Stav ================== */
 const state = {
-  typeKey: lsGet(LS_TYPE) || 'most',
+  typeKey: (k => types.some(t => t.key === k) ? k : types[0].key)(lsGet(LS_TYPE) || 'most'),
   fields: 1,
   bridge: {},
   photos: [],     // {file, name, date, exif, partId, note, el}
@@ -1751,7 +1744,7 @@ $('mxAdd').addEventListener('click', () => {
   const ins = $('mxBody').querySelectorAll('.mx-name'); ins[ins.length-1].focus();
 });
 $('mxNewType').addEventListener('click', () => {
-  const name = prompt('Název nového typu objektu (např. Opěrná zeď):'); if (!name || !name.trim()) return;
+  const name = prompt('Název nového typu objektu (např. Lávka):'); if (!name || !name.trim()) return;
   const copy = confirm('Zkopírovat části z aktuálně zobrazeného typu?\n(OK = zkopírovat, Zrušit = začít s prázdnou matricí)');
   const key = 't' + uid();
   const src = mxType(), idm = new Map();
@@ -1769,7 +1762,7 @@ $('mxDelType').addEventListener('click', () => {
   mx.splice(mx.indexOf(t), 1); mxKey = mx[0].key; renderMx();
 });
 $('mxReset').addEventListener('click', () => {
-  if (!confirm('Obnovit výchozí matrice (Most, Propustek, Opěrná zeď a matrice CEV)? Vaše úpravy těchto typů se přepíšou (vlastní typy zůstanou).')) return;
+  if (!confirm('Obnovit výchozí matrice (Most, Propustek a matrice CEV)? Vaše úpravy těchto typů se přepíšou (vlastní typy zůstanou).')) return;
   const def = buildDefaults();
   def.forEach(d => { const i = mx.findIndex(t => t.key === d.key); if (i >= 0) mx[i] = d; else mx.unshift(d); });
   if (!mx.find(t => t.key === mxKey)) mxKey = mx[0].key;

@@ -89,26 +89,3 @@
 28 Okoli propustku vpravo
 29 Okoli propustku vlevo
 30 Cizi zarizeni
-
-[Opěrná zeď]
-== Pohledy #8a94a3
-01 Pohled po smeru staniceni
-02 Pohled proti smeru staniceni
-03 Celkovy pohled na zed
-04 Zacatek zdi
-05 Konec zdi
-== Konstrukce zdi #c98a3a
-06 Lic zdi
-07 Koruna zdi
-08 Rimsa
-09 Dilatacni spary
-10 Zaklad a pata zdi
-11 Odvodnovaci otvory
-12 Rubova drenaz
-== Vybavení #3fae6a
-13 Zabradli
-14 Svodidlo
-15 Vozovka
-== Okolí #c9b23a
-16 Okoli zdi
-17 Cizi zarizeni
