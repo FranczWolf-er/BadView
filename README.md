@@ -24,6 +24,7 @@ Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Ed
 | `Delete` | zrušit přiřazení |
 | `Z` | označit fotku se závadou (červený rámeček) |
 | `O` | otevřít fotky |
+| `V` | převzít současný název fotky (znovu V = zrušit) |
 | `U` | skok na další nepřiřazenou fotku |
 | `P` | jen přiřazené fotky (znovu P = vše) |
 | `E` | export (v okně exportu E spustí kopírování) |
@@ -42,6 +43,10 @@ Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Ed
 - Pravý panel s částmi jde rozšířit tažením levé hrany (dvojklik vrátí původní šířku), přepnout na 2 sloupce a pod tlačítkem Aa (vedle ⚙) zmenšit písmo i mezery mezi řádky.
 - Tlačítko **Závady…** upraví seznam častých závad, které se nabízejí při psaní poznámky.
 - Rozdělaná práce se průběžně ukládá v prohlížeči. Po opětovném otevření stejné složky ji aplikace nabídne obnovit. Tlačítko **Projekty** ukáže všechny uložené práce: jde je otevřít, smazat jednotlivě nebo všechny najednou. Uchovává se nejvýš 10 posledních prací a každá nejdéle 10 dní, starší se mažou samy. Po exportu jde práci smazat tlačítkem „Smazat rozdělanou práci“.
+
+## Návrat k už přejmenovaným fotkám
+
+Otevřete už přejmenované fotky a klikněte na **Převzít**. Všechny nepřiřazené fotky si ponechají svůj současný název (bez .jpg), za něj se při exportu jen přidá poznámka, např. `03 Opera L - trhlina`. Jednotlivou fotku převezmete nebo převzetí zrušíte klávesou `V`. Když převzatou fotku přiřadíte k části matrice, převzatý název se zahodí a fotka se pojmenuje podle matrice. Nově přiřazené fotky se číslují až za nejvyšším převzatým číslem.
 
 ## Pojmenování výstupu
 

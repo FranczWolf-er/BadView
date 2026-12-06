@@ -152,6 +152,7 @@ progress{width:100%}
   <label>Typ objektu: <select id="typeSel"></select></label>
   <button id="btnProjects" title="Rozdělané práce">Projekty</button>
   <button id="btnFiles" class="primary" title="Otevře okno se soubory, kde jsou vidět náhledy. Vyberte fotky myší s Ctrl nebo Shift.">Otevřít (O)</button>
+  <button id="btnTake" title="Převezme současné názvy nepřiřazených fotek (už přejmenované fotky). Jednotlivě klávesou V.">Převzít</button>
   <button id="btnFormat">Formát názvu</button>
   <button id="btnSchema" title="Schéma mostu">Schéma (S)</button>
   <button id="btnDraw" disabled>Kreslit (D)</button>
@@ -355,6 +356,7 @@ progress{width:100%}
         <tr><td><kbd>U</kbd></td><td>další nepřiřazená fotka</td></tr>
         <tr><td><kbd>P</kbd></td><td>jen přiřazené fotky (znovu P = vše)</td></tr>
         <tr><td><kbd>O</kbd></td><td>otevřít fotky</td></tr>
+        <tr><td><kbd>V</kbd></td><td>převzít současný název aktuální fotky (znovu V = zrušit)</td></tr>
         <tr><td><kbd>E</kbd></td><td>export (v okně exportu E spustí kopírování)</td></tr>
         <tr><td><kbd>F</kbd></td><td>jen fotky části aktuální fotky (znovu F = vše)</td></tr>
         <tr><td><kbd>C</kbd></td><td>porovnat se stejnou částí (← → jiná fotka, 1 / 2 odebrat levou / pravou z části, Esc konec)</td></tr>
@@ -581,7 +583,8 @@ function curParts(){
   return partsCache.list;
 }
 const partById = id => curParts().find(p => p.id === id);
-const hasAssignments = () => state.photos.some(p => p.partId);
+const isDone = p => !!(p.partId || p.keep);
+const hasAssignments = () => state.photos.some(isDone);
 
 /* ================== Typ objektu ================== */
 function renderTypeSel(){
@@ -684,13 +687,13 @@ function drawThumb(p){
   drawRotated(cv.getContext('2d'), p.tb, rot);
 }
 const undoStack = [];
-const snapOf = p => ({p, partId:p.partId, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || []))});
+const snapOf = p => ({p, keep:p.keep || null, partId:p.partId, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || []))});
 function pushUndo(p, snap){ undoStack.push(snap || snapOf(p)); if (undoStack.length > 200) undoStack.shift(); }
 function undo(){
   const u = undoStack.pop(); if (!u){ toast('Není co vrátit'); return; }
   const p = u.p, i = state.photos.indexOf(p); if (i < 0) return;
   const imgChanged = (p.rot || 0) !== u.rot || JSON.stringify(p.shapes || []) !== JSON.stringify(u.shapes);
-  p.partId = u.partId; p.note = u.note; p.defect = u.defect; p.rot = u.rot; p.shapes = u.shapes;
+  p.partId = u.partId; p.keep = u.keep; p.note = u.note; p.defect = u.defect; p.rot = u.rot; p.shapes = u.shapes;
   if (imgChanged){ if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; } drawThumb(p); }
   if (!passFilter(p)) setFilter('all');
   go(i); toast('Vráceno');
@@ -711,7 +714,7 @@ function renderThumb(p, i){
   el.classList.toggle('cur', i === state.idx);
   el.classList.toggle('hidden', !passFilter(p));
   let b = el.querySelector('.b'), part = p.partId && partById(p.partId);
-  if (part){ if (!b){ b = document.createElement('span'); b.className = 'b'; el.appendChild(b); } b.textContent = pad2(part.num); b.title = part.name; }
+  if (part || p.keep){ if (!b){ b = document.createElement('span'); b.className = 'b'; el.appendChild(b); } b.textContent = part ? pad2(part.num) : '= ' + (p.keep.match(/^\d+/) || ['T'])[0]; b.title = part ? part.name : 'převzato: ' + p.keep; }
   else if (b) b.remove();
   el.classList.toggle('def', !!p.defect);
   let z = el.querySelector('.zd');
@@ -725,8 +728,8 @@ function renderThumb(p, i){
 function passFilter(p){
   const f = state.filter;
   if (f === 'all') return true;
-  if (f === 'un') return !p.partId;
-  if (f === 'as') return !!p.partId;
+  if (f === 'un') return !isDone(p);
+  if (f === 'as') return isDone(p);
   if (f === 'def') return !!p.defect;
   return p.partId === f.slice(2);
 }
@@ -777,7 +780,7 @@ function step(dir){ const i = nextIdx(dir, false); if (i >= 0) go(i); }
 /* ================== Přiřazení ================== */
 function assign(partId){
   const p = state.photos[state.idx]; if (!p) return;
-  pushUndo(p);
+  pushUndo(p); p.keep = null;
   p.partId = partId;
   const part = partById(partId);
   toast(`${pad2(part.num)} ${part.name}`);
@@ -789,9 +792,9 @@ function assign(partId){
   renderAll();
 }
 function unassign(){
-  const p = state.photos[state.idx]; if (!p || !p.partId) return;
+  const p = state.photos[state.idx]; if (!p || !isDone(p)) return;
   pushUndo(p);
-  p.partId = null; toast('Přiřazení zrušeno');
+  p.partId = null; p.keep = null; toast('Přiřazení zrušeno');
   if (!passFilter(p)){ const w = nextIdx(1, true); if (w >= 0) { go(w); return; } }
   renderAll();
 }
@@ -826,10 +829,10 @@ function renderInfo(){
   $('iName').textContent = p.name;
   $('iDate').textContent = fmtDate(p.date) + (p.exif ? '' : ' (datum změny souboru)');
   const part = p.partId && partById(p.partId);
-  $('iPart').textContent = part ? `${pad2(part.num)} ${part.name}` : 'nepřiřazeno';
+  $('iPart').textContent = part ? `${pad2(part.num)} ${part.name}` : (p.keep ? 'převzatý název' : 'nepřiřazeno');
   $('iNote').textContent = p.note || '–';
   $('iDef').textContent = p.defect ? 'ZÁVADA ' : '';
-  const x = part && buildPlan().find(x => x.photo === p);
+  const x = isDone(p) && buildPlan().find(x => x.photo === p);
   $('iNew').textContent = x ? x.newName : '–';
 }
 function renderSide(){
@@ -873,7 +876,7 @@ function renderAll(){
   $('fieldsBox').style.display = isTemplated(curType()) ? '' : 'none'; if (document.activeElement !== $('fields')) $('fields').value = state.fields;
   renderViewer(); renderSide(); renderFltPart();
   state.photos.forEach(renderThumb);
-  const a = state.photos.filter(p => p.partId).length;
+  const a = state.photos.filter(isDone).length;
   const tot = state.photos.length, dn = state.photos.filter(p => p.defect).length;
   $('counts').textContent = tot ? `Přiřazeno ${a} z ${tot} · zbývá ${tot - a}` + (dn ? ` · závad ${dn}` : '') : '';
   $('progBar').max = tot || 1; $('progBar').value = a;
@@ -903,7 +906,7 @@ function nextUnassigned(){
   const n = state.photos.length;
   for (let k = 1; k <= n; k++){
     const i = (state.idx + k) % n;
-    if (!state.photos[i].partId){
+    if (!isDone(state.photos[i])){
       if (!passFilter(state.photos[i])) setFilter('all');
       go(i); return;
     }
@@ -1175,6 +1178,22 @@ $('schemaSvg').addEventListener('click', e => {
   }
 });
 
+/* ================== Převzetí názvu ================== */
+function takeOver(p){ p.keep = p.name.replace(/\.[^.]+$/, ''); p.partId = null; }
+function takeCurrent(){
+  const p = state.photos[state.idx]; if (!p) return;
+  if (p.keep){ pushUndo(p); p.keep = null; toast('Převzetí zrušeno'); renderAll(); return; }
+  pushUndo(p); takeOver(p); toast('Převzat název: ' + p.keep); renderAll();
+}
+$('btnTake').addEventListener('click', e => {
+  e.currentTarget.blur();
+  const free = state.photos.filter(p => !isDone(p));
+  if (!free.length){ toast('Není co převzít – všechny fotky jsou přiřazené nebo převzaté.'); return; }
+  if (!confirm(`Převzít současné názvy u ${free.length} nepřiřazených fotek?\n\nFotky si při exportu ponechají svůj název (bez přípony), za něj se jen přidá poznámka. Nově přiřazené fotky se očíslují až za nejvyšším převzatým číslem. Klávesou V převezmete nebo zrušíte jen aktuální fotku.`)) return;
+  free.forEach(p => { pushUndo(p); takeOver(p); });
+  toast(`Převzato ${free.length} fotek`); renderAll();
+});
+
 /* ================== Klávesnice ================== */
 document.addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')) return;
@@ -1209,6 +1228,7 @@ document.addEventListener('keydown', e => {
     case 'e': case 'E': e.preventDefault(); if (!$('btnExport').disabled) $('btnExport').click(); else toast('Žádná fotka není přiřazená.', true); break;
     case 'p': case 'P': e.preventDefault(); setFilter(state.filter === 'as' ? 'all' : 'as'); toast(state.filter === 'as' ? 'Jen přiřazené fotky' : 'Všechny fotky'); break;
     case 'o': case 'O': e.preventDefault(); openFiles(); break;
+    case 'v': case 'V': e.preventDefault(); takeCurrent(); break;
     case '?': e.preventDefault(); $('dlgHelp').showModal(); break;
     case 's': case 'S': e.preventDefault(); toggleSchema(); break;
     case 'r': case 'R': e.preventDefault(); rotatePhoto(); break;
@@ -1237,13 +1257,13 @@ function saveWork(){
   const k = workKey(); if (!k) return;
   const items = {};
   state.photos.forEach(p => {
-    if (!p.partId && !p.note && !p.defect && !p.rot && !(p.shapes && p.shapes.length)) return;
+    if (!p.partId && !p.keep && !p.note && !p.defect && !p.rot && !(p.shapes && p.shapes.length)) return;
     const part = p.partId && partById(p.partId);
-    items[p.name] = {partId:p.partId, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:p.shapes || []};
+    items[p.name] = {keep:p.keep || null, partId:p.partId, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:p.shapes || []};
   });
   if (!Object.keys(items).length){ try { localStorage.removeItem(k); } catch(e){} return; }
   lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, fields:state.fields, bridge:state.bridge, label:state.srcLabel, total:state.photos.length,
-    assigned:state.photos.filter(p => p.partId).length, items}));
+    assigned:state.photos.filter(isDone).length, items}));
   autoClean();
 }
 function workEntries(){
@@ -1277,7 +1297,7 @@ function restoreWork(auto){
   state.photos.forEach(p => {
     const it = w.items[p.name]; if (!it) return;
     const part = parts.find(x => x.id === it.partId) || parts.find(x => x.num === it.num && x.name === it.partName);
-    p.partId = part ? part.id : null; p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || []; p.rot = it.rot || 0;
+    p.partId = part ? part.id : null; p.keep = part ? null : (it.keep || null); p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || []; p.rot = it.rot || 0;
   });
   toast('Rozdělaná práce obnovena');
   scheduleSave();
@@ -1306,7 +1326,7 @@ function renderProjects(){
     body.appendChild(tr);
   });
 }
-function clearCurrent(){ state.photos.forEach(p => { p.partId = null; p.note = ''; p.defect = false; p.rot = 0; p.shapes = []; p.compUrl = null; }); state.photos.forEach(drawThumb); undoStack.length = 0; renderAll(); }
+function clearCurrent(){ state.photos.forEach(p => { p.partId = null; p.keep = null; p.note = ''; p.defect = false; p.rot = 0; p.shapes = []; p.compUrl = null; }); state.photos.forEach(drawThumb); undoStack.length = 0; renderAll(); }
 async function openProject(srcKey){
   const h = await idbGet('h:' + srcKey);
   if (!h){ alert('U této práce není uložené, kde fotky leží (je ze starší verze aplikace). Otevřete složku ručně, práce se nabídne k obnovení.'); return; }
@@ -1531,15 +1551,27 @@ function buildPlan(){
   const list = state.photos.filter(p => p.partId && order.has(p.partId))
     .sort((a,b) => (order.get(a.partId) - order.get(b.partId)) || (a.date - b.date) || a.name.localeCompare(b.name, 'cs', {numeric:true}));
   const used = new Set();
-  return list.map((p, i) => {
+  // převzaté fotky drží svůj původní název; nové se číslují až za nejvyšším převzatým číslem
+  const kept = state.photos.filter(p => p.keep && !p.partId).sort((a, b) => a.keep.localeCompare(b.keep, 'cs', {numeric:true}));
+  const keptOut = kept.map(p => {
+    const ext = (p.name.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase();
+    const note = cleanName(p.note || '');
+    let base = p.keep + (note ? ' - ' + note : ''), name = base + ext, k = 2;
+    while (used.has(name.toLowerCase())) name = `${base} (${k++})${ext}`;
+    used.add(name.toLowerCase());
+    return {photo:p, newName:name};
+  });
+  const maxKept = kept.reduce((m, p) => Math.max(m, parseInt((p.keep.match(/^\d+/) || ['0'])[0], 10)), 0);
+  const f2 = maxKept ? {...fmt, start:Math.max(Number.isFinite(fmt.start) ? fmt.start : 1, maxKept + 1), pad:fmt.pad || Math.max(2, String(maxKept + list.length).length)} : fmt;
+  return keptOut.concat(list.map((p, i) => {
     const part = partById(p.partId);
     const ext = (p.name.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase();
-    let base = formatName(fmt, {i, total:list.length, part, note:p.note || '', date:p.date, original:p.name.replace(/\.[^.]+$/, '')}) || 'foto';
+    let base = formatName(f2, {i, total:list.length, part, note:p.note || '', date:p.date, original:p.name.replace(/\.[^.]+$/, '')}) || 'foto';
     let name = base + ext, k = 2;
     while (used.has(name.toLowerCase())) name = `${base} (${k++})${ext}`;
     used.add(name.toLowerCase());
     return {photo:p, newName: name};
-  });
+  }));
 }
 
 /* ================== Formát názvu ================== */
