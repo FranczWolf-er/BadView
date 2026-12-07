@@ -42,6 +42,9 @@ header .sp{flex:1}
 #cmp figcaption{padding:4px 8px;font-size:12px;background:var(--panel);text-align:center}
 #dlgDraw{width:98vw;max-width:98vw;height:96vh;max-height:96vh}
 #dlgDraw .dlg{height:96vh;max-height:96vh}
+.drAdj label{display:flex;align-items:center;gap:6px}
+.drAdj input[type=range]{width:150px}
+.drAdj span{min-width:36px;font-variant-numeric:tabular-nums;color:var(--muted)}
 #drWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#111;overflow:hidden}
 #drCanvas{cursor:crosshair;max-width:100%;max-height:100%}
 .tool.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
@@ -375,8 +378,15 @@ progress{width:100%}
       <button id="drCancel">Zrušit</button>
       <button id="drOk" class="primary">Hotovo</button>
     </div>
+    <div class="foot drAdj" style="border-top:0;border-bottom:1px solid var(--line);padding-top:6px;padding-bottom:6px">
+      <b>Úprava fotky</b>
+      <label>Jas <input type="range" id="adjB" min="40" max="160" step="1"> <span id="adjBv"></span></label>
+      <label>Kontrast <input type="range" id="adjC" min="40" max="160" step="1"> <span id="adjCv"></span></label>
+      <label>Sytost <input type="range" id="adjS" min="0" max="200" step="1"> <span id="adjSv"></span></label>
+      <button id="adjReset" title="Jas, kontrast i sytost zpět na 0">Výchozí</button>
+    </div>
     <div id="drWrap"><canvas id="drCanvas"></canvas></div>
-    <div class="foot help" style="padding:4px 16px">Kresba se vypálí jen do exportované kopie, originál zůstane beze změny. Datum pořízení (EXIF) se v kopii zachová.</div>
+    <div class="foot help" style="padding:4px 16px">Kresba i úprava jasu, kontrastu a sytosti se vypálí jen do exportované kopie, originál zůstane beze změny. Datum pořízení (EXIF) se v kopii zachová.</div>
   </div>
 </dialog>
 
@@ -402,7 +412,7 @@ progress{width:100%}
         <tr><td><kbd>C</kbd></td><td>porovnat se stejnou částí (← → jiná fotka, 1 / 2 odebrat levou / pravou z části, Esc konec)</td></tr>
         <tr><td><kbd>S</kbd></td><td>schéma mostu (nastavení podpěr pro matrici)</td></tr>
         <tr><td><kbd>R</kbd></td><td>otočit fotku o 90°</td></tr>
-        <tr><td><kbd>D</kbd></td><td>kreslení do fotky (R rámeček, E elipsa, L čára, A šipka, T text, Ctrl+Z zpět)</td></tr>
+        <tr><td><kbd>D</kbd></td><td>kreslení do fotky (R rámeček, E elipsa, L čára, A šipka, T text, Ctrl+Z zpět) a úprava jasu, kontrastu a sytosti</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>vrátit poslední akci</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>znovu provést vrácenou akci (také Ctrl+Shift+Z)</td></tr>
         <tr><td><kbd>?</kbd></td><td>tato nápověda</td></tr>
@@ -521,7 +531,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '2.2'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '2.3'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1029,9 +1039,15 @@ function drawThumb(p){
   const cv = p.el.querySelector('canvas'), rot = p.rot || 0, sw = rot === 90 || rot === 270;
   cv.width = sw ? p.tb.height : p.tb.width; cv.height = sw ? p.tb.width : p.tb.height;
   drawRotated(cv.getContext('2d'), p.tb, rot);
+  cv.style.filter = adjOn(p.adj) ? adjFilter(p.adj) : '';
 }
+// úprava jasu/kontrastu/sytosti v % (100 = beze změny)
+const ADJ0 = {b:100, c:100, s:100};
+const adjOn = a => !!a && (a.b !== 100 || a.c !== 100 || a.s !== 100);
+const adjFilter = a => adjOn(a) ? `brightness(${a.b}%) contrast(${a.c}%) saturate(${a.s}%)` : 'none';
+const imgEdited = p => !!((p.shapes && p.shapes.length) || p.rot || adjOn(p.adj));
 const undoStack = [];
-const snapOf = p => ({p, keep:p.keep || null, partId:p.partId, ref:p.ref || null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || []))});
+const snapOf = p => ({p, keep:p.keep || null, partId:p.partId, ref:p.ref || null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || [])), adj:p.adj ? {...p.adj} : null});
 const redoStack = [];
 function pushUndo(p, snap){ undoStack.push(snap || snapOf(p)); if (undoStack.length > 200) undoStack.shift(); redoStack.length = 0; }
 function undo(){ stepHistory(undoStack, redoStack, 'Není co vrátit', 'Vráceno'); }
@@ -1041,8 +1057,8 @@ function stepHistory(from, to, emptyMsg, okMsg){
   const u = from.pop(); if (!u){ toast(emptyMsg); return; }
   const p = u.p, i = state.photos.indexOf(p); if (i < 0) return;
   to.push(snapOf(p)); if (to.length > 200) to.shift();
-  const imgChanged = (p.rot || 0) !== u.rot || JSON.stringify(p.shapes || []) !== JSON.stringify(u.shapes);
-  p.partId = u.partId; p.ref = u.ref || null; p.keep = u.keep; p.note = u.note; p.defect = u.defect; p.rot = u.rot; p.shapes = u.shapes;
+  const imgChanged = (p.rot || 0) !== u.rot || JSON.stringify(p.shapes || []) !== JSON.stringify(u.shapes) || JSON.stringify(p.adj || null) !== JSON.stringify(u.adj || null);
+  p.partId = u.partId; p.ref = u.ref || null; p.keep = u.keep; p.note = u.note; p.defect = u.defect; p.rot = u.rot; p.shapes = u.shapes; p.adj = u.adj || null;
   if (imgChanged){ if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; } drawThumb(p); }
   if (!passFilter(p)) setFilter('all');
   go(i); toast(okMsg);
@@ -1069,7 +1085,7 @@ function renderThumb(p, i){
   let z = el.querySelector('.zd');
   if (p.defect){ if (!z){ z = document.createElement('span'); z.className = 'zd'; z.textContent = 'ZÁVADA'; el.appendChild(z); } } else if (z) z.remove();
   let dr = el.querySelector('.dr');
-  if (p.shapes && p.shapes.length){ if (!dr){ dr = document.createElement('span'); dr.className = 'dr'; dr.textContent = '✎'; el.appendChild(dr); } } else if (dr) dr.remove();
+  if ((p.shapes && p.shapes.length) || adjOn(p.adj)){ if (!dr){ dr = document.createElement('span'); dr.className = 'dr'; dr.textContent = '✎'; el.appendChild(dr); } } else if (dr) dr.remove();
   let n = el.querySelector('.nt');
   if (p.note){ if (!n){ n = document.createElement('span'); n.className = 'nt'; n.textContent = 'P'; el.appendChild(n); } n.title = p.note; }
   else if (n) n.remove();
@@ -1164,7 +1180,7 @@ function renderViewer(){
   if (state.curUrl){ URL.revokeObjectURL(state.curUrl); state.curUrl = null; }
   if (!p){ img.hidden = true; $('empty').hidden = false; renderInfo(); return; }
   $('empty').hidden = true; img.hidden = false;
-  if ((p.shapes && p.shapes.length) || p.rot){
+  if (imgEdited(p)){
     if (p.compUrl) img.src = p.compUrl;
     else { state.curUrl = URL.createObjectURL(p.file); img.src = state.curUrl;
       composite(p).then(b => { p.compUrl = URL.createObjectURL(b); if (state.photos[state.idx] === p && !cmp.on) img.src = p.compUrl; }); }
@@ -1324,7 +1340,7 @@ function renderCompare(){
   cmp.urls.forEach(u => URL.revokeObjectURL(u)); cmp.urls = [];
   const a = state.photos[state.idx], b = state.photos[cmp.other], part = partById(a.partId);
   const cap = (p, i) => `${i+1}. ${p.name} · ${fmtDate(p.date)}${p.note ? ' · ' + p.note : ''}${p.defect ? ' · ZÁVADA' : ''}`;
-  [[a,'cmpA','cmpCapA',state.idx],[b,'cmpB','cmpCapB',cmp.other]].forEach(([p, im, c, i]) => { let u = p.compUrl; if (!u){ u = URL.createObjectURL(p.file); cmp.urls.push(u); if (p.rot || (p.shapes && p.shapes.length)) composite(p).then(b => { p.compUrl = URL.createObjectURL(b); if (cmp.on) $(im).src = p.compUrl; }); } $(im).src = u; $(c).textContent = cap(p, i); });
+  [[a,'cmpA','cmpCapA',state.idx],[b,'cmpB','cmpCapB',cmp.other]].forEach(([p, im, c, i]) => { let u = p.compUrl; if (!u){ u = URL.createObjectURL(p.file); cmp.urls.push(u); if (imgEdited(p)) composite(p).then(b => { p.compUrl = URL.createObjectURL(b); if (cmp.on) $(im).src = p.compUrl; }); } $(im).src = u; $(c).textContent = cap(p, i); });
   $('cmpCapB').textContent += '   (← → jiná fotka, 1/2 odebrat z části, C nebo Esc konec)';
   $('cmp').hidden = false; $('img').hidden = true;
   toast(`Porovnání: ${pad2(part.num)} ${part.name} (${samePart().length + 1} fotek)`);
@@ -1358,8 +1374,9 @@ const baseOf = (w, h) => Math.max(w, h) / 1000;
 // otočená fotka s vypálenou kresbou (v plném rozlišení)
 async function compositeCanvas(p){
   const bmp = await createImageBitmap(p.file);
-  const c = rotCanvas(bmp, p.rot || 0), ctx = c.getContext('2d');
-  const base = baseOf(c.width, c.height); bmp.close();
+  let c = rotCanvas(bmp, p.rot || 0); bmp.close();
+  if (adjOn(p.adj)){ const a = document.createElement('canvas'); a.width = c.width; a.height = c.height; const x = a.getContext('2d'); x.filter = adjFilter(p.adj); x.drawImage(c, 0, 0); c = a; }
+  const ctx = c.getContext('2d'), base = baseOf(c.width, c.height);
   (p.shapes || []).forEach(sh => drawShape(ctx, sh, base));
   return c;
 }
@@ -1445,7 +1462,7 @@ function scaledCanvas(src, k){
 // vrátí {data: Blob|File, w, h, q, copied}; originál se nikdy nemění
 async function processPhoto(p, newName, e){
   e = e || ed;
-  const drawn = (p.shapes && p.shapes.length) || p.rot;
+  const drawn = imgEdited(p);
   const text = e.txOn ? edText(e, p, newName) : '';
   const limit = e.cpOn && e.mode === 'kb' ? Math.max(50, e.kb) * 1024 : 0;
   const cap = limit ? Math.min(limit, Math.max(p.file.size, 50*1024)) : 0; // kopie nemá být větší než originál
@@ -1482,14 +1499,14 @@ async function processPhoto(p, newName, e){
 }
 async function openDraw(){
   const p = state.photos[state.idx]; if (!p) return;
-  dr.photo = p; dr.shapes = (p.shapes || []).map(x => ({...x})); dr.cur = null;
+  dr.photo = p; dr.shapes = (p.shapes || []).map(x => ({...x})); dr.cur = null; dr.adj = {...ADJ0, ...(p.adj || {})}; fillAdj();
   const b0 = await createImageBitmap(p.file); dr.bmp = rotCanvas(b0, p.rot || 0); b0.close();
   const c = $('drCanvas'); c.width = dr.bmp.width; c.height = dr.bmp.height;
   setTool(dr.tool); renderColors(); $('dlgDraw').showModal(); redraw();
 }
 function redraw(){
   const c = $('drCanvas'), ctx = c.getContext('2d'), base = baseOf(c.width, c.height);
-  ctx.drawImage(dr.bmp, 0, 0);
+  ctx.filter = adjFilter(dr.adj); ctx.drawImage(dr.bmp, 0, 0); ctx.filter = 'none';
   dr.shapes.forEach(sh => drawShape(ctx, sh, base));
   if (dr.cur) drawShape(ctx, dr.cur, base);
 }
@@ -1516,11 +1533,14 @@ $('drCanvas').addEventListener('pointerup', () => {
   if (Math.hypot(dr.cur.x2 - dr.cur.x1, dr.cur.y2 - dr.cur.y1) > 3) dr.shapes.push(dr.cur);
   dr.cur = null; redraw();
 });
+function fillAdj(){ [['b','adjB'],['c','adjC'],['s','adjS']].forEach(([k, id]) => { $(id).value = dr.adj[k]; $(id + 'v').textContent = (dr.adj[k] > 100 ? '+' : '') + (dr.adj[k] - 100); }); }
+['adjB','adjC','adjS'].forEach(id => $(id).addEventListener('input', () => { dr.adj[id.slice(-1).toLowerCase()] = +$(id).value; fillAdj(); redraw(); }));
+$('adjReset').addEventListener('click', () => { dr.adj = {...ADJ0}; fillAdj(); redraw(); });
 $('drUndo').addEventListener('click', () => { dr.shapes.pop(); redraw(); });
 $('drClear').addEventListener('click', () => { if (dr.shapes.length && confirm('Smazat celou kresbu?')){ dr.shapes = []; redraw(); } });
 function closeDraw(save){
   if (save){
-    const p = dr.photo; pushUndo(p); p.shapes = dr.shapes;
+    const p = dr.photo; pushUndo(p); p.shapes = dr.shapes; p.adj = adjOn(dr.adj) ? {...dr.adj} : null; drawThumb(p);
     if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; }
   }
   dr.bmp = null;
@@ -1531,6 +1551,7 @@ $('drOk').addEventListener('click', () => closeDraw(true));
 $('dlgDraw').addEventListener('cancel', e => { e.preventDefault(); closeDraw(false); });
 $('dlgDraw').addEventListener('keydown', e => {
   if (e.target.tagName === 'SELECT') return;
+  if (e.target.type === 'range' && e.key.startsWith('Arrow')) return;
   const k = e.key.toLowerCase();
   if (e.ctrlKey && k === 'z'){ e.preventDefault(); dr.shapes.pop(); redraw(); return; }
   const m = {r:'rect', e:'ellipse', l:'line', a:'arrow', t:'text'}[k];
@@ -1727,9 +1748,9 @@ function saveWork(){
   const k = workKey(); if (!k) return;
   const items = {};
   state.photos.forEach(p => {
-    if (!p.partId && !p.keep && !p.note && !p.defect && !p.rot && !(p.shapes && p.shapes.length)) return;
+    if (!p.partId && !p.keep && !p.note && !p.defect && !p.rot && !(p.shapes && p.shapes.length) && !adjOn(p.adj)) return;
     const part = p.partId && partById(p.partId);
-    items[p.name] = {keep:p.keep || null, partId:p.partId, ref:p.ref || null, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:p.shapes || []};
+    items[p.name] = {keep:p.keep || null, partId:p.partId, ref:p.ref || null, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:p.shapes || [], adj:adjOn(p.adj) ? p.adj : null};
   });
   if (!Object.keys(items).length){ try { localStorage.removeItem(k); } catch(e){} return; }
   lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, fields:state.fields, bridge:state.bridge, label:state.srcLabel, total:state.photos.length,
@@ -1767,7 +1788,7 @@ function restoreWork(auto){
   state.photos.forEach(p => {
     const it = w.items[p.name]; if (!it) return;
     const part = parts.find(x => x.id === it.partId) || parts.find(x => x.num === it.num && x.name === it.partName);
-    p.partId = part ? part.id : null; p.ref = part ? (it.ref || null) : null; p.keep = part ? null : (it.keep || null); p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || []; p.rot = it.rot || 0;
+    p.partId = part ? part.id : null; p.ref = part ? (it.ref || null) : null; p.keep = part ? null : (it.keep || null); p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || []; p.adj = it.adj || null; p.rot = it.rot || 0;
   });
   toast('Rozdělaná práce obnovena');
   scheduleSave();
@@ -1796,7 +1817,7 @@ function renderProjects(){
     body.appendChild(tr);
   });
 }
-function clearCurrent(){ state.photos.forEach(p => { p.partId = null; p.keep = null; p.note = ''; p.defect = false; p.rot = 0; p.shapes = []; p.compUrl = null; }); state.photos.forEach(drawThumb); undoStack.length = 0; redoStack.length = 0; renderAll(); }
+function clearCurrent(){ state.photos.forEach(p => { p.partId = null; p.keep = null; p.note = ''; p.defect = false; p.rot = 0; p.shapes = []; p.adj = null; p.compUrl = null; }); state.photos.forEach(drawThumb); undoStack.length = 0; redoStack.length = 0; renderAll(); }
 async function openProject(srcKey){
   const h = await idbGet('h:' + srcKey);
   if (!h){ alert('U této práce není uložené, kde fotky leží (je ze starší verze aplikace). Otevřete složku ručně, práce se nabídne k obnovení.'); return; }
