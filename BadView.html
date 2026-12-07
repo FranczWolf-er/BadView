@@ -430,6 +430,7 @@ progress{width:100%}
       </table>
       <h3 style="font-size:14px;margin:14px 0 4px">Úpravy kopií při exportu</h3>
       <p class="help" style="margin:0">V okně exportu tlačítko „Nastavit úpravy…“: hromadně vepsat vlastní text (např. datum prohlídky, nebo značky {datum}, {cas}, {cast}, {nazev}), zmenšit rozlišení (delší strana v px) a komprimovat na nejvýše zadaný počet kB (výchozí 850 kB; tlačítko „Jako IrfanView“ nastaví 75 % a 850 kB) nebo na pevnou kvalitu a zvolit výstupní formát (JPG, PNG, WebP). Načíst jde JPG, PNG, WebP, BMP, GIF a AVIF (HEIC a RAW ne). Upravují se jen kopie, originály zůstanou beze změny a EXIF (datum pořízení) se do kopie přenese. Náhled jde proklikat přes všechny exportované fotky (◀ ▶ nebo šipky). U textu lze zvolit písmo a tloušťku. Nastavení se pamatuje.</p>
+      <p class="help" style="margin:6px 0 0"><b>Původní datum a čas souborů:</b> prohlížeč ho kopiím nastavit neumí. Při exportu se proto do cílové složky přidá „Obnovit datum fotek.bat“; po spuštění dvojklikem nastaví všem kopiím datum a čas originálů a sám se smaže. Lze vypnout zaškrtávátkem v okně exportu.</p>
     </div>
     <div class="foot"><span class="sp"></span><button id="helpClose" class="primary">Zavřít</button></div>
   </div>
@@ -550,6 +551,7 @@ progress{width:100%}
     <h2>Export kopií</h2>
     <div class="body">
       <p id="exSummary"></p>
+      <p><label title="Prohlížeč neumí datum souboru nastavit sám. Do cílové složky proto přidá malý soubor, který po spuštění dvojklikem nastaví kopiím datum a čas originálů a sám se smaže."><input type="checkbox" id="exKeepDate"> Zachovat původní datum a čas souborů (přidá „Obnovit datum fotek.bat“, spustit dvojklikem)</label></p>
       <p class="exEdRow">Úpravy kopií: <span id="exEdSum"></span> <button id="exEdit">Nastavit úpravy…</button></p>
       <table>
         <thead><tr><th>Nový název</th><th>Originál</th><th>Pořízeno</th></tr></thead>
@@ -573,7 +575,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '2.7'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '2.8'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -2421,6 +2423,23 @@ $('exDelWork').addEventListener('click', () => {
   deleteWork(state.srcKey); clearCurrent(); $('dlgExport').close(); toast('Rozdělaná práce smazána');
 });
 
+/* ---- původní datum a čas souborů: prohlížeč je nastavit neumí, proto skript pro Windows ---- */
+const DATE_BAT = 'Obnovit datum fotek.bat', LS_KEEPDATE = 'fotoprohlidky.keepDate.v1';
+function dateBat(list){
+  const L = [
+    '@echo off',
+    'rem BadView: nastavi exportovanym fotkam puvodni datum a cas souboru podle originalu. Spustte dvojklikem, pak se soubor sam smaze.',
+    'set "BVF=%~f0"',
+    `powershell -NoProfile -ExecutionPolicy Bypass -Command "$f=$env:BVF; $d=Split-Path -LiteralPath $f; $n=0; foreach($l in (Get-Content -LiteralPath $f -Encoding UTF8)){ if($l.StartsWith('::T|')){ $p=$l.Split('|',3); $x=Join-Path $d $p[2]; if(Test-Path -LiteralPath $x){ $t=[DateTime]::FromFileTimeUtc([long]$p[1]); $i=Get-Item -LiteralPath $x; $i.CreationTimeUtc=$t; $i.LastWriteTimeUtc=$t; $n++ } } }; Write-Host ('Puvodni datum a cas nastaveno u ' + $n + ' fotek.')"`,
+    'timeout /t 3 >nul',
+    '(goto) 2>nul & del "%~f0"',
+  ];
+  for (const [name, ms] of list) L.push(`::T|${(BigInt(Math.round(ms)) * 10000n + 116444736000000000n).toString()}|${name}`);
+  return new Blob([L.join('\r\n') + '\r\n'], {type:'application/octet-stream'});
+}
+$('exKeepDate').checked = lsGet(LS_KEEPDATE) !== '0';
+$('exKeepDate').addEventListener('change', () => lsSet(LS_KEEPDATE, $('exKeepDate').checked ? '1' : '0'));
+
 /* ---- cílová složka exportu ---- */
 const LS_EXMODE = 'fotoprohlidky.exportMode.v1', LS_EXSUB = 'fotoprohlidky.exportSub.v1';
 function idb(){ return new Promise((res, rej) => { const r = indexedDB.open('badview', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
@@ -2468,22 +2487,29 @@ $('exGo').addEventListener('click', async () => {
   { const C = [['#2a6bff','rgba(40,110,255,.65)'],['#ff2a2a','rgba(255,0,0,.6)'],['#ffd21f','rgba(255,210,0,.6)'],['#b23cff','rgba(170,40,255,.65)'],['#2bff4a','rgba(30,255,70,.6)']];
     const i = (parseInt(lsGet('fotoprohlidky.mec.v1'), 10) || 0) % C.length; lsSet('fotoprohlidky.mec.v1', String(i + 1));
     $('exBlade').style.setProperty('--sc', C[i][0]); $('exBlade').style.setProperty('--sg', C[i][1]); }
-  let ok = 0, total = 0; const errs = [], edOn = edActive(ed);
+  let ok = 0, total = 0; const errs = [], done = [], edOn = edActive(ed);
   for (const x of plan){
     $('exMsg').textContent = `${edOn ? 'Upravuji a ukládám' : 'Kopíruji'} ${x.newName}…`;
     try {
       const fh = await dir.getFileHandle(x.newName, {create:true});
       const ws = await fh.createWritable();
       const r = await processPhoto(x.photo, x.newName, ed);
-      await ws.write(r.data); await ws.close(); ok++; total += r.data.size;
+      await ws.write(r.data); await ws.close(); ok++; total += r.data.size; done.push([x.newName, x.photo.file.lastModified]);
     } catch(e){ errs.push(`${x.newName}: ${e.message}`); }
     bar.value++; $('exBlade').style.width = (100 * bar.value / bar.max) + '%';
+  }
+  let batOk = false;
+  if (done.length && $('exKeepDate').checked){
+    try { const fh = await dir.getFileHandle(DATE_BAT, {create:true}), ws = await fh.createWritable(); await ws.write(dateBat(done)); await ws.close(); batOk = true; }
+    catch(e){ errs.push(`${DATE_BAT}: ${e.message}`); }
   }
   $('exMsg').innerHTML = '';
   const m = document.createElement('span');
   m.className = errs.length ? 'err' : 'okc';
   m.textContent = `Hotovo: zkopírováno ${ok} z ${plan.length} fotek do složky „${dir.name}“` + (ok ? ` (celkem ${fmtKB(total)}).` : '.') + (errs.length ? ' Chyby: ' + errs.join('; ') : '');
   $('exMsg').appendChild(m);
+  if (batOk) $('exMsg').appendChild((() => { const q = document.createElement('div'); q.className = 'okc'; q.style.fontWeight = '600'; q.style.marginTop = '6px';
+    q.textContent = `Původní datum a čas: v cílové složce spusťte dvojklikem „${DATE_BAT}“ (pokud se Windows zeptá, zvolte Spustit). Soubor se pak sám smaže.`; return q; })());
   if (!errs.length){ $('exDelWork').hidden = false; const q = document.createElement('div'); q.className = 'help'; q.textContent = 'Práci můžete nechat uloženou, nebo ji tlačítkem „Smazat rozdělanou práci“ smazat.'; $('exMsg').appendChild(q); }
 });
 
