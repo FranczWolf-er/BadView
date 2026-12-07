@@ -238,6 +238,7 @@ progress{width:100%}
     <path d="M40 26 H124" stroke="url(#bvSab)" stroke-width="1.6" stroke-linecap="round"/>
   </svg><span id="logoMsg" role="status"></span></h1>
   <label>Typ objektu: <select id="typeSel"></select></label>
+  <label title="U běžné prohlídky se stav a použitelnost nehodnotí – skryje hodnocení závad">Prohlídka: <select id="inspSel"><option value="hlavni">hlavní</option><option value="bezna">běžná</option></select></label>
   <button id="btnProjects" title="Rozdělané práce">Projekty</button>
   <button id="btnFiles" class="primary" title="Otevře okno se soubory, kde jsou vidět náhledy. Vyberte fotky myší s Ctrl nebo Shift.">Otevřít (O)</button>
   <button id="btnTake" title="Převezme současné názvy nepřiřazených fotek (už přejmenované fotky). Jednotlivě klávesou V.">Převzít</button>
@@ -245,7 +246,6 @@ progress{width:100%}
   <button id="btnSchema" title="Schéma mostu">Schéma (S)</button>
   <button id="btnDraw" disabled>Kreslit (D)</button>
   <button id="btnExport" disabled>Export (E)</button>
-  <label title="U běžné prohlídky se stav a použitelnost nehodnotí – skryje hodnocení závad">Prohlídka: <select id="inspSel"><option value="hlavni">hlavní</option><option value="bezna">běžná</option></select></label>
   <button id="btnHod" title="Doporučený stavební stav a použitelnost z hodnocení fotek (K)">Hodnocení (K)</button>
   <button id="btnGuide" title="Příručka k ČSN 73 6221 – stavy, prohlídky, termíny (H)">Příručka (H)</button>
   <button id="btnHelp" title="Klávesové zkratky (?)">?</button>
@@ -675,7 +675,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.3'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.4'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
