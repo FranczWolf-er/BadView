@@ -155,6 +155,8 @@ button.mini{padding:1px 7px;font-size:12px;font-family:Consolas,monospace}
 .edPrevBox{background:#000;border-radius:8px;min-height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .edPrevBox img{max-width:100%;max-height:52vh;display:block}
 .edPrevBox img[src=""]{display:none}
+.edNav{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.edNav span{flex:1;text-align:center;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .exEdRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #exEdSum{color:var(--muted)}
 #exEdSum.on{color:var(--warn);font-weight:600}
@@ -427,7 +429,7 @@ progress{width:100%}
         <tr><td>klik do fotky</td><td>přiblížit / oddálit</td></tr>
       </table>
       <h3 style="font-size:14px;margin:14px 0 4px">Úpravy kopií při exportu</h3>
-      <p class="help" style="margin:0">V okně exportu tlačítko „Nastavit úpravy…“: hromadně vepsat vlastní text (např. datum prohlídky, nebo značky {datum}, {cas}, {cast}, {nazev}), zmenšit rozlišení (delší strana v px) a komprimovat na nejvýše zadaný počet kB (výchozí 850 kB; tlačítko „Jako IrfanView“ nastaví 75 % a 850 kB) nebo na pevnou kvalitu a zvolit výstupní formát (JPG, PNG, WebP). Načíst jde JPG, PNG, WebP, BMP, GIF a AVIF (HEIC a RAW ne). Upravují se jen kopie, originály zůstanou beze změny a EXIF (datum pořízení) se do kopie přenese. Nastavení se pamatuje.</p>
+      <p class="help" style="margin:0">V okně exportu tlačítko „Nastavit úpravy…“: hromadně vepsat vlastní text (např. datum prohlídky, nebo značky {datum}, {cas}, {cast}, {nazev}), zmenšit rozlišení (delší strana v px) a komprimovat na nejvýše zadaný počet kB (výchozí 850 kB; tlačítko „Jako IrfanView“ nastaví 75 % a 850 kB) nebo na pevnou kvalitu a zvolit výstupní formát (JPG, PNG, WebP). Načíst jde JPG, PNG, WebP, BMP, GIF a AVIF (HEIC a RAW ne). Upravují se jen kopie, originály zůstanou beze změny a EXIF (datum pořízení) se do kopie přenese. Náhled jde proklikat přes všechny exportované fotky (◀ ▶ nebo šipky). U textu lze zvolit písmo a tloušťku. Nastavení se pamatuje.</p>
     </div>
     <div class="foot"><span class="sp"></span><button id="helpClose" class="primary">Zavřít</button></div>
   </div>
@@ -498,6 +500,10 @@ progress{width:100%}
               <option value="tr">vpravo nahoře</option><option value="tl">vlevo nahoře</option></select></label>
             <label>Velikost <select id="edSize">
               <option value="2">malá</option><option value="3">střední</option><option value="4.5">větší</option><option value="6">velká</option></select></label>
+            <label>Písmo <select id="edFont">
+              <option value="Segoe UI">Segoe UI</option><option value="Arial">Arial</option><option value="Calibri">Calibri</option><option value="Verdana">Verdana</option>
+              <option value="Tahoma">Tahoma</option><option value="Times New Roman">Times New Roman</option><option value="Consolas">Consolas</option><option value="Courier New">Courier New</option></select></label>
+            <label>Tloušťka <select id="edWeight"><option value="400">normální</option><option value="700">tučné</option><option value="900">velmi tučné</option></select></label>
             <label>Barva <select id="edColor">
               <option value="#ffffff">bílá</option><option value="#ffd400">žlutá</option><option value="#ff2020">červená</option><option value="#000000">černá</option></select></label>
             <label>Pozadí <select id="edBg">
@@ -523,6 +529,7 @@ progress{width:100%}
         </fieldset>
       </div>
       <div class="edPrev">
+        <div class="edNav"><button id="edPrevBtn" title="Předchozí fotka (←)">◀</button><span id="edNavLbl"></span><button id="edNextBtn" title="Další fotka (→)">▶</button></div>
         <div class="edPrevBox"><img id="edImg" alt=""><span id="edPrevEmpty" class="help">Náhled aktuální fotky</span></div>
         <p id="edInfo" class="help"></p>
       </div>
@@ -566,7 +573,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '2.6'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '2.7'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1500,7 +1507,7 @@ const toJpeg = (c, q) => new Promise(r => c.toBlob(r, 'image/jpeg', q));
 
 /* ---- úpravy exportovaných kopií: text, zmenšení, komprese ---- */
 const LS_ED = 'fotoprohlidky.upravy.v1';
-const DEFAULT_ED = {txOn:false, txt:'', pos:'br', size:3, color:'#ffffff', bg:'outline', rsOn:false, rsMode:'pct', pct:75, max:1920, cpOn:false, mode:'kb', kb:850, q:85, fmt:'orig'};
+const DEFAULT_ED = {txOn:false, txt:'', pos:'br', size:3, font:'Segoe UI', weight:700, color:'#ffffff', bg:'outline', rsOn:false, rsMode:'pct', pct:75, max:1920, cpOn:false, mode:'kb', kb:850, q:85, fmt:'orig'};
 let ed = (() => { try { return Object.assign({}, DEFAULT_ED, JSON.parse(lsGet(LS_ED)) || {}); } catch(e){ return {...DEFAULT_ED}; } })();
 const edActive = e => (e.txOn && e.txt.trim()) || e.rsOn || e.cpOn || (e.fmt && e.fmt !== 'orig');
 const fmtKB = b => b >= 1048576 ? (b/1048576).toFixed(1).replace('.', ',') + ' MB' : Math.round(b/1024) + ' kB';
@@ -1526,7 +1533,7 @@ function drawStamp(ctx, e, text){
   const W = ctx.canvas.width, H = ctx.canvas.height;
   const fs = Math.max(10, Math.round(Math.min(W, H) * e.size / 100)), pad = Math.round(fs * 0.6);
   ctx.save();
-  ctx.font = `bold ${fs}px Segoe UI, Arial, sans-serif`; ctx.textBaseline = 'alphabetic';
+  ctx.font = `${e.weight || 700} ${fs}px "${e.font || 'Segoe UI'}", Arial, sans-serif`; ctx.textBaseline = 'alphabetic';
   const tw = Math.min(ctx.measureText(text).width, W - 2*pad);
   const x = e.pos[1] === 'l' ? pad : e.pos[1] === 'r' ? W - pad - tw : (W - tw) / 2;
   const top = e.pos[0] === 't' ? pad : H - pad - fs;
@@ -2342,26 +2349,27 @@ $('exClose').addEventListener('click', () => $('dlgExport').close());
 function renderEdSum(){ const el = $('exEdSum'); el.textContent = edSummary(ed); el.classList.toggle('on', !!edActive(ed)); }
 function readEdForm(){
   const num = (id, d) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : d; };
-  return {txOn:$('edTxOn').checked, txt:$('edTxt').value, pos:$('edPos').value, size:+$('edSize').value, color:$('edColor').value, bg:$('edBg').value,
+  return {txOn:$('edTxOn').checked, txt:$('edTxt').value, pos:$('edPos').value, size:+$('edSize').value, font:$('edFont').value, weight:+$('edWeight').value, color:$('edColor').value, bg:$('edBg').value,
     rsOn:$('edRsOn').checked, rsMode:(document.querySelector('input[name=edRsMode]:checked') || {}).value || 'pct',
     pct:Math.round(Math.min(100, Math.max(5, num('edPct', 75)))), max:Math.round(Math.max(200, num('edMax', 1920))),
     cpOn:$('edCpOn').checked, mode:(document.querySelector('input[name=edCpMode]:checked') || {}).value || 'kb',
     kb:Math.round(Math.max(50, num('edKb', 850))), q:Math.round(Math.min(100, Math.max(10, num('edQ', 85)))), fmt:$('edFmt').value};
 }
 function fillEdForm(e){
-  $('edTxOn').checked = e.txOn; $('edTxt').value = e.txt; $('edPos').value = e.pos; $('edSize').value = String(e.size); $('edColor').value = e.color; $('edBg').value = e.bg;
+  $('edTxOn').checked = e.txOn; $('edTxt').value = e.txt; $('edPos').value = e.pos; $('edSize').value = String(e.size); $('edFont').value = e.font || 'Segoe UI'; $('edWeight').value = String(e.weight || 700); $('edColor').value = e.color; $('edBg').value = e.bg;
   $('edRsOn').checked = e.rsOn; $('edMax').value = e.max; $('edPct').value = e.pct;
   document.querySelectorAll('input[name=edRsMode]').forEach(r => r.checked = r.value === e.rsMode); $('edCpOn').checked = e.cpOn; $('edKb').value = e.kb; $('edQ').value = e.q; $('edFmt').value = e.fmt || 'orig';
   document.querySelectorAll('input[name=edCpMode]').forEach(r => r.checked = r.value === e.mode);
   edPreview();
 }
-let edT = null, edSeq = 0, edUrl = null;
+let edT = null, edSeq = 0, edUrl = null, edPlan = [], edI = 0;
 function edPreview(){ clearTimeout(edT); edT = setTimeout(edRender, 250); }
 async function edRender(){
   const seq = ++edSeq, info = $('edInfo');
-  const p = state.photos[state.idx];
+  const x = edPlan[edI], p = x ? x.photo : state.photos[state.idx];
+  $('edNavLbl').textContent = x ? `${edI + 1} / ${edPlan.length} · ${x.newName}` : '';
+  $('edPrevBtn').disabled = $('edNextBtn').disabled = edPlan.length < 2;
   if (!p){ $('edImg').src = ''; $('edPrevEmpty').hidden = false; info.textContent = 'Otevřete fotky, náhled se ukáže na aktuální fotce.'; return; }
-  const plan = buildPlan(), x = plan.find(y => y.photo === p);
   info.textContent = 'Počítám náhled…';
   try {
     const r = await processPhoto(p, x ? x.newName : p.name, readEdForm());
@@ -2373,10 +2381,21 @@ async function edRender(){
       : `Výsledek: ${r.fmt.toUpperCase()}, ${r.w} × ${r.h} px, ${fmtKB(r.data.size)}${r.q ? ', kvalita ' + Math.round(r.q*100) + ' %' : ''} · originál ${fmtKB(p.file.size)}`;
   } catch(err){ if (seq === edSeq) info.textContent = 'Náhled se nepodařilo vytvořit: ' + err.message; }
 }
-$('exEdit').addEventListener('click', e => { e.target.blur(); fillEdForm(ed); $('dlgEdit').showModal(); });
+$('exEdit').addEventListener('click', e => {
+  e.target.blur(); edPlan = buildPlan();
+  edI = 0;
+  fillEdForm(ed); $('dlgEdit').showModal();
+});
+function edStep(d){ if (edPlan.length < 2) return; edI = (edI + d + edPlan.length) % edPlan.length; edRender(); }
+$('edPrevBtn').addEventListener('click', () => edStep(-1));
+$('edNextBtn').addEventListener('click', () => edStep(1));
 $('dlgEdit').addEventListener('input', edPreview);
 $('dlgEdit').addEventListener('change', edPreview);
-$('dlgEdit').addEventListener('keydown', e => e.stopPropagation());
+$('dlgEdit').addEventListener('keydown', e => {
+  e.stopPropagation();
+  const t = e.target, typing = t.tagName === 'INPUT' && (t.type === 'text' || t.type === 'number') || t.tagName === 'SELECT';
+  if (!typing && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){ e.preventDefault(); edStep(e.key === 'ArrowLeft' ? -1 : 1); }
+});
 document.querySelectorAll('#dlgEdit button[data-ins]').forEach(b => b.addEventListener('click', () => {
   const t = $('edTxt'), d = new Date();
   const ins = b.dataset.ins === 'today' ? `${d.getDate()}. ${d.getMonth()+1}. ${d.getFullYear()}` : b.dataset.ins;
