@@ -427,7 +427,7 @@ progress{width:100%}
         <tr><td>klik do fotky</td><td>přiblížit / oddálit</td></tr>
       </table>
       <h3 style="font-size:14px;margin:14px 0 4px">Úpravy kopií při exportu</h3>
-      <p class="help" style="margin:0">V okně exportu tlačítko „Nastavit úpravy…“: hromadně vepsat vlastní text (např. datum prohlídky, nebo značky {datum}, {cas}, {cast}, {nazev}), zmenšit rozlišení (delší strana v px) a komprimovat na nejvýše zadaný počet kB (výchozí 800 kB) nebo na pevnou kvalitu a zvolit výstupní formát (JPG, PNG, WebP). Načíst jde JPG, PNG, WebP, BMP, GIF a AVIF (HEIC a RAW ne). Upravují se jen kopie, originály zůstanou beze změny a EXIF (datum pořízení) se do kopie přenese. Nastavení se pamatuje.</p>
+      <p class="help" style="margin:0">V okně exportu tlačítko „Nastavit úpravy…“: hromadně vepsat vlastní text (např. datum prohlídky, nebo značky {datum}, {cas}, {cast}, {nazev}), zmenšit rozlišení (delší strana v px) a komprimovat na nejvýše zadaný počet kB (výchozí 850 kB; tlačítko „Jako IrfanView“ nastaví 75 % a 850 kB) nebo na pevnou kvalitu a zvolit výstupní formát (JPG, PNG, WebP). Načíst jde JPG, PNG, WebP, BMP, GIF a AVIF (HEIC a RAW ne). Upravují se jen kopie, originály zůstanou beze změny a EXIF (datum pořízení) se do kopie přenese. Nastavení se pamatuje.</p>
     </div>
     <div class="foot"><span class="sp"></span><button id="helpClose" class="primary">Zavřít</button></div>
   </div>
@@ -506,7 +506,8 @@ progress{width:100%}
         </fieldset>
         <fieldset>
           <legend><label><input type="checkbox" id="edRsOn"> Zmenšit rozlišení</label></legend>
-          <label>Delší strana nejvýše <input type="number" id="edMax" min="200" max="20000" step="1" style="width:90px"> px</label>
+          <label><input type="radio" name="edRsMode" value="pct"> na <input type="number" id="edPct" min="5" max="100" step="1" style="width:70px"> % originálu</label><br>
+          <label><input type="radio" name="edRsMode" value="max"> delší strana nejvýše <input type="number" id="edMax" min="200" max="20000" step="1" style="width:90px"> px</label>
           <span class="help">(menší fotky se nezvětšují)</span>
         </fieldset>
         <fieldset>
@@ -528,6 +529,7 @@ progress{width:100%}
     </div>
     <div class="foot">
       <button id="edDefault">Výchozí (bez úprav)</button>
+      <button id="edIrfan" title="Zmenšit na 75 %, JPG do 850 kB, EXIF zachovat – podle nastavení z IrfanView">Jako IrfanView</button>
       <span class="sp"></span>
       <button id="edCancel">Zrušit</button>
       <button id="edSave" class="primary">Uložit</button>
@@ -564,7 +566,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '2.5'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '2.6'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1498,14 +1500,14 @@ const toJpeg = (c, q) => new Promise(r => c.toBlob(r, 'image/jpeg', q));
 
 /* ---- úpravy exportovaných kopií: text, zmenšení, komprese ---- */
 const LS_ED = 'fotoprohlidky.upravy.v1';
-const DEFAULT_ED = {txOn:false, txt:'', pos:'br', size:3, color:'#ffffff', bg:'outline', rsOn:false, max:1920, cpOn:false, mode:'kb', kb:800, q:85, fmt:'orig'};
+const DEFAULT_ED = {txOn:false, txt:'', pos:'br', size:3, color:'#ffffff', bg:'outline', rsOn:false, rsMode:'pct', pct:75, max:1920, cpOn:false, mode:'kb', kb:850, q:85, fmt:'orig'};
 let ed = (() => { try { return Object.assign({}, DEFAULT_ED, JSON.parse(lsGet(LS_ED)) || {}); } catch(e){ return {...DEFAULT_ED}; } })();
 const edActive = e => (e.txOn && e.txt.trim()) || e.rsOn || e.cpOn || (e.fmt && e.fmt !== 'orig');
 const fmtKB = b => b >= 1048576 ? (b/1048576).toFixed(1).replace('.', ',') + ' MB' : Math.round(b/1024) + ' kB';
 function edSummary(e){
   const a = [];
   if (e.txOn && e.txt.trim()) a.push(`text „${e.txt.trim()}“`);
-  if (e.rsOn) a.push(`delší strana max ${e.max} px`);
+  if (e.rsOn) a.push(e.rsMode === 'max' ? `delší strana max ${e.max} px` : `zmenšit na ${e.pct} %`);
   if (e.cpOn) a.push(e.mode === 'kb' ? `do ${e.kb} kB` : `kvalita ${e.q} %`);
   if (e.fmt && e.fmt !== 'orig') a.push('formát ' + e.fmt.toUpperCase());
   return a.length ? a.join(' · ') : 'žádné – kopie budou stejné jako originály';
@@ -1575,9 +1577,10 @@ async function processPhoto(p, newName, e){
   const noComp = !e.cpOn || !lossy || (limit && p.file.size <= limit);
   if ((sameFmt || !outFmt(p, e)) && !drawn && !text && !e.rsOn && noComp) return {data:p.file, copied:true, fmt};
   let c = await compositeCanvas(p);
-  const big = e.rsOn && Math.max(c.width, c.height) > e.max;
+  const rk = !e.rsOn ? 1 : e.rsMode === 'max' ? e.max / Math.max(c.width, c.height) : Math.min(100, Math.max(5, e.pct)) / 100;
+  const big = rk < 1;
   if ((sameFmt || !outFmt(p, e)) && !big && !drawn && !text && noComp) return {data:p.file, copied:true, w:c.width, h:c.height, fmt};
-  if (big) c = scaledCanvas(c, e.max / Math.max(c.width, c.height));
+  if (big) c = scaledCanvas(c, rk);
   if (fmt === 'jpg' && srcFmt(p) !== 'jpg'){ // průhlednost → bílé pozadí
     const w = document.createElement('canvas'); w.width = c.width; w.height = c.height;
     const x = w.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w.width, w.height); x.drawImage(c, 0, 0); c = w;
@@ -2340,13 +2343,15 @@ function renderEdSum(){ const el = $('exEdSum'); el.textContent = edSummary(ed);
 function readEdForm(){
   const num = (id, d) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : d; };
   return {txOn:$('edTxOn').checked, txt:$('edTxt').value, pos:$('edPos').value, size:+$('edSize').value, color:$('edColor').value, bg:$('edBg').value,
-    rsOn:$('edRsOn').checked, max:Math.round(Math.max(200, num('edMax', 1920))),
+    rsOn:$('edRsOn').checked, rsMode:(document.querySelector('input[name=edRsMode]:checked') || {}).value || 'pct',
+    pct:Math.round(Math.min(100, Math.max(5, num('edPct', 75)))), max:Math.round(Math.max(200, num('edMax', 1920))),
     cpOn:$('edCpOn').checked, mode:(document.querySelector('input[name=edCpMode]:checked') || {}).value || 'kb',
-    kb:Math.round(Math.max(50, num('edKb', 800))), q:Math.round(Math.min(100, Math.max(10, num('edQ', 85)))), fmt:$('edFmt').value};
+    kb:Math.round(Math.max(50, num('edKb', 850))), q:Math.round(Math.min(100, Math.max(10, num('edQ', 85)))), fmt:$('edFmt').value};
 }
 function fillEdForm(e){
   $('edTxOn').checked = e.txOn; $('edTxt').value = e.txt; $('edPos').value = e.pos; $('edSize').value = String(e.size); $('edColor').value = e.color; $('edBg').value = e.bg;
-  $('edRsOn').checked = e.rsOn; $('edMax').value = e.max; $('edCpOn').checked = e.cpOn; $('edKb').value = e.kb; $('edQ').value = e.q; $('edFmt').value = e.fmt || 'orig';
+  $('edRsOn').checked = e.rsOn; $('edMax').value = e.max; $('edPct').value = e.pct;
+  document.querySelectorAll('input[name=edRsMode]').forEach(r => r.checked = r.value === e.rsMode); $('edCpOn').checked = e.cpOn; $('edKb').value = e.kb; $('edQ').value = e.q; $('edFmt').value = e.fmt || 'orig';
   document.querySelectorAll('input[name=edCpMode]').forEach(r => r.checked = r.value === e.mode);
   edPreview();
 }
@@ -2380,6 +2385,7 @@ document.querySelectorAll('#dlgEdit button[data-ins]').forEach(b => b.addEventLi
   $('edTxOn').checked = true; edPreview();
 }));
 $('edTxt').addEventListener('input', () => { if ($('edTxt').value.trim()) $('edTxOn').checked = true; });
+$('edIrfan').addEventListener('click', () => fillEdForm({...readEdForm(), rsOn:true, rsMode:'pct', pct:75, cpOn:true, mode:'kb', kb:850, fmt:'jpg'}));
 $('edDefault').addEventListener('click', () => fillEdForm({...DEFAULT_ED, txt:$('edTxt').value}));
 $('edCancel').addEventListener('click', () => $('dlgEdit').close());
 $('edSave').addEventListener('click', () => {
