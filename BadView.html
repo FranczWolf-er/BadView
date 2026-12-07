@@ -11,6 +11,7 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
+body.bezna #btnHod,body.bezna #hodRow,body.bezna .th .hd{display:none!important}
 body{background:var(--bg);color:var(--text);font:14px/1.4 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
 button,select,input{font:inherit;color:inherit}
 button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
@@ -244,6 +245,7 @@ progress{width:100%}
   <button id="btnSchema" title="Schéma mostu">Schéma (S)</button>
   <button id="btnDraw" disabled>Kreslit (D)</button>
   <button id="btnExport" disabled>Export (E)</button>
+  <label title="U běžné prohlídky se stav a použitelnost nehodnotí – skryje hodnocení závad">Prohlídka: <select id="inspSel"><option value="hlavni">hlavní</option><option value="bezna">běžná</option></select></label>
   <button id="btnHod" title="Doporučený stavební stav a použitelnost z hodnocení fotek (K)">Hodnocení (K)</button>
   <button id="btnGuide" title="Příručka k ČSN 73 6221 – stavy, prohlídky, termíny (H)">Příručka (H)</button>
   <button id="btnHelp" title="Klávesové zkratky (?)">?</button>
@@ -296,7 +298,7 @@ progress{width:100%}
         <button id="btnDefects" title="Upravit seznam častých závad">Závady…</button>
         <label style="white-space:nowrap"><input type="checkbox" id="defChk" disabled> Závada (Z)</label>
       </div>
-      <div style="grid-column:1/-1;display:flex;gap:8px;align-items:center;margin-bottom:4px">
+      <div id="hodRow" style="grid-column:1/-1;display:flex;gap:8px;align-items:center;margin-bottom:4px">
         <label for="hodSel" style="white-space:nowrap" title="Pomocné: z hodnocení fotek aplikace doporučí stav a použitelnost. Nikam se nepropisuje.">Hodnocení</label>
         <select id="hodSel" disabled></select>
       </div>
@@ -477,7 +479,7 @@ progress{width:100%}
         <tr><td><kbd>D</kbd></td><td>kreslení do fotky (R rámeček, E elipsa, L čára, A šipka, T text, O ořez, Ctrl+Z zpět) a úprava fotky: Automaticky, jas, kontrast, stíny, sytost, „Použít na více fotek…“</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>vrátit poslední akci</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>znovu provést vrácenou akci (také Ctrl+Shift+Z)</td></tr>
-        <tr><td><kbd>K</kbd></td><td>hodnocení: doporučený stavební stav a použitelnost z položek „Hodnocení“ u fotek (jen pomocné, nikam se nepropisuje; hodnotu lze ručně přepsat)</td></tr>
+        <tr><td><kbd>K</kbd></td><td>(jen u hlavní prohlídky, přepínač „Prohlídka“ v horní liště; u běžné se hodnocení skryje a Z funguje jako dříve) hodnocení: doporučený stavební stav a použitelnost z položek „Hodnocení“ u fotek (jen pomocné, nikam se nepropisuje; hodnotu lze ručně přepsat)</td></tr>
         <tr><td><kbd>H</kbd></td><td>příručka k ČSN 73 6221: stavební stavy, použitelnost, druhy prohlídek, termíny (s výpočtem dalšího termínu), naléhavost, fotodokumentace</td></tr>
         <tr><td><kbd>?</kbd></td><td>tato nápověda</td></tr>
         <tr><td>klik do fotky</td><td>přiblížit / oddálit</td></tr>
@@ -673,7 +675,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.2'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.3'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -934,6 +936,9 @@ function buildDefaults(){
 }
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+// druh prohlídky: u běžné se hodnocení stavu/použitelnosti nepoužívá
+const LS_INSP = 'fotoprohlidky.prohlidka.v1';
+const hodOn = () => lsGet(LS_INSP) !== 'bezna';
 function validTypes(x){
   return Array.isArray(x) && x.length && x.every(t => t && typeof t.key==='string' && typeof t.name==='string' && Array.isArray(t.parts) &&
     t.parts.every(p => p && Number.isFinite(p.num) && typeof p.name==='string'));
@@ -1291,7 +1296,7 @@ function passFilter(p){
   if (f === 'all') return true;
   if (f === 'un') return !isDone(p);
   if (f === 'as') return isDone(p);
-  if (f === 'def') return !!(p.defect || p.hod);
+  if (f === 'def') return !!(p.defect || (p.hod && hodOn()));
   return p.partId === f.slice(2);
 }
 function setFilter(f){
@@ -1459,7 +1464,7 @@ function renderAll(){
   state.photos.forEach(renderThumb);
   const a = state.photos.filter(isDone).length;
   const tot = state.photos.length, dn = state.photos.filter(p => p.defect).length;
-  $('counts').textContent = tot ? `Přiřazeno ${a} z ${tot} · zbývá ${tot - a}` + (dn ? ` · závad ${dn}` : '') + (window.__hod ? hodSummary() : '') : '';
+  $('counts').textContent = tot ? `Přiřazeno ${a} z ${tot} · zbývá ${tot - a}` + (dn ? ` · závad ${dn}` : '') + (window.__hod && hodOn() ? hodSummary() : '') : '';
   $('progBar').max = tot || 1; $('progBar').value = a;
   $('status').textContent = state.srcLabel ? (state.srcDir ? `Složka: ${state.srcLabel} (${state.photos.length} fotek)` : `Fotky: ${state.srcLabel}`) : 'Žádná složka';
   $('btnExport').disabled = !a;
@@ -1497,11 +1502,13 @@ function nextUnassigned(){
 // Shift+Z: vždy okno hodnocení, předvyplněné navrženou hodnotou (ze seznamu nebo dosavadní)
 function defectDialog(){
   const p = state.photos[state.idx]; if (!p) return;
+  if (!hodOn()){ toggleDefect(); return; }
   const d = defectFor(p.note);
   openHodQuick(p, p.hod ? {k:p.hod.k, g:p.hod.g} : (d && d.h ? d.h : null));
 }
 function toggleDefect(){
   const p = state.photos[state.idx]; if (!p) return;
+  if (!hodOn()){ pushUndo(p); p.defect = !p.defect; toast(p.defect ? 'Označeno jako závada' : 'Závada zrušena'); if (!passFilter(p)){ const w = nextIdx(1, true); if (w >= 0) { go(w); return; } } renderAll(); return; }
   if (p.defect){ setDefect(p, false); return; }
   if (p.hod){ setDefect(p, true); return; }
   const d = defectFor(p.note);
@@ -2252,7 +2259,7 @@ document.addEventListener('keydown', e => {
     case 'v': case 'V': e.preventDefault(); takeCurrent(); break;
     case '?': e.preventDefault(); $('dlgHelp').showModal(); break;
     case 'h': case 'H': e.preventDefault(); openGuide(); break;
-    case 'k': case 'K': e.preventDefault(); openHod(); break;
+    case 'k': case 'K': e.preventDefault(); if (hodOn()) openHod(); else toast('U běžné prohlídky se hodnocení nepoužívá (přepněte Prohlídka: hlavní).'); break;
     case 's': case 'S': e.preventDefault(); toggleSchema(); break;
     case 'r': case 'R': e.preventDefault(); rotatePhoto(); break;
     case 'd': case 'D': e.preventDefault(); openDraw(); break;
@@ -3144,6 +3151,9 @@ $('hodSave').addEventListener('click', () => {
 });
 $('hodText').addEventListener('keydown', e => e.stopPropagation());
 renderHodSel(); window.__hod = true;
+function applyInsp(){ const b = !hodOn(); document.body.classList.toggle('bezna', b); $('inspSel').value = b ? 'bezna' : 'hlavni'; }
+$('inspSel').addEventListener('change', e => { lsSet(LS_INSP, e.target.value); e.target.blur(); applyInsp(); renderAll(); toast(e.target.value === 'bezna' ? 'Běžná prohlídka – hodnocení závad skryto' : 'Hlavní prohlídka – hodnocení závad zapnuto'); });
+applyInsp();
 
 /* ================== Start ================== */
 renderTypeSel(); renderAll();
