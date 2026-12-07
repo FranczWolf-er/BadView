@@ -129,6 +129,26 @@ header .sp{flex:1}
 .th .b{position:absolute;left:2px;top:2px;background:var(--ok);color:#062;font-size:11px;font-weight:700;padding:0 4px;border-radius:3px}
 .th .nt{position:absolute;right:2px;top:2px;background:var(--warn);color:#331;font-size:11px;font-weight:700;padding:0 4px;border-radius:3px}
 .th.hidden{display:none}
+.th .hd{position:absolute;left:2px;bottom:2px;background:#d9822b;color:#fff;font-size:11px;font-weight:700;padding:0 4px;border-radius:3px}
+.th.def .hd{left:60px}
+#hodSel{flex:1;min-width:160px;max-width:520px;padding:4px 6px}
+#hodTable{width:100%;border-collapse:collapse;margin-bottom:8px}
+#hodTable td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+#hodTable td.k{white-space:nowrap;color:var(--muted)}
+#hodTable td.val{white-space:nowrap}
+#hodTable td.val b{font-size:16px;margin-right:4px}
+#hodTable td.val .rec{font-size:11px;color:var(--muted)}
+#hodTable td.why{font-size:12px;color:var(--muted)}
+#hodTable tr.main td.k{color:var(--text);font-weight:700}
+#hodTable tr.main td.val b{color:var(--warn)}
+#hodTable select{padding:3px 4px;font-size:12px}
+#hodWarn div{color:var(--warn);font-size:12px;margin:2px 0}
+#hodPhotos{max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:6px;margin-top:6px}
+#hodPhotos .hp{display:flex;gap:8px;padding:4px 8px;cursor:pointer;font-size:12px;border-bottom:1px solid var(--line)}
+#hodPhotos .hp:hover{background:var(--sel)}
+#hodPhotos .hp b{min-width:28px;color:var(--warn)}
+#hodPhotos .hp .t{flex:1}
+#hodPhotos .hp .w{color:var(--muted);white-space:nowrap}
 
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:0;max-width:min(900px,95vw);width:900px;max-height:90vh}
 #dlgGuide .gtabs{display:flex;gap:4px;flex-wrap:wrap;padding:8px 16px 0;border-bottom:1px solid var(--line)}
@@ -214,6 +234,7 @@ progress{width:100%}
   <button id="btnSchema" title="Schéma mostu">Schéma (S)</button>
   <button id="btnDraw" disabled>Kreslit (D)</button>
   <button id="btnExport" disabled>Export (E)</button>
+  <button id="btnHod" title="Doporučený stavební stav a použitelnost z hodnocení fotek (K)">Hodnocení (K)</button>
   <button id="btnGuide" title="Příručka k ČSN 73 6221 – stavy, prohlídky, termíny (H)">Příručka (H)</button>
   <button id="btnHelp" title="Klávesové zkratky (?)">?</button>
   <span class="sp"></span>
@@ -264,6 +285,10 @@ progress{width:100%}
         <datalist id="defectList"></datalist>
         <button id="btnDefects" title="Upravit seznam častých závad">Závady…</button>
         <label style="white-space:nowrap"><input type="checkbox" id="defChk" disabled> Závada (Z)</label>
+      </div>
+      <div style="grid-column:1/-1;display:flex;gap:8px;align-items:center;margin-bottom:4px">
+        <label for="hodSel" style="white-space:nowrap" title="Pomocné: z hodnocení fotek aplikace doporučí stav a použitelnost. Nikam se nepropisuje.">Hodnocení</label>
+        <select id="hodSel" disabled></select>
       </div>
       <span class="k">Fotka</span><span class="v" id="iPos"></span>
       <span class="k">Část</span><span class="v" id="iPart"></span>
@@ -441,6 +466,7 @@ progress{width:100%}
         <tr><td><kbd>D</kbd></td><td>kreslení do fotky (R rámeček, E elipsa, L čára, A šipka, T text, O ořez, Ctrl+Z zpět) a úprava fotky: Automaticky, jas, kontrast, stíny, sytost, „Použít na více fotek…“</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>vrátit poslední akci</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>znovu provést vrácenou akci (také Ctrl+Shift+Z)</td></tr>
+        <tr><td><kbd>K</kbd></td><td>hodnocení: doporučený stavební stav a použitelnost z položek „Hodnocení“ u fotek (jen pomocné, nikam se nepropisuje; hodnotu lze ručně přepsat)</td></tr>
         <tr><td><kbd>H</kbd></td><td>příručka k ČSN 73 6221: stavební stavy, použitelnost, druhy prohlídek, termíny (s výpočtem dalšího termínu), naléhavost, fotodokumentace</td></tr>
         <tr><td><kbd>?</kbd></td><td>tato nápověda</td></tr>
         <tr><td>klik do fotky</td><td>přiblížit / oddálit</td></tr>
@@ -450,6 +476,25 @@ progress{width:100%}
       <p class="help" style="margin:6px 0 0"><b>Původní datum a čas souborů:</b> prohlížeč ho kopiím nastavit neumí. Při exportu se proto do cílové složky přidá „Obnovit datum fotek.bat“; po spuštění dvojklikem nastaví všem kopiím datum a čas originálů a sám se smaže. Lze vypnout zaškrtávátkem v okně exportu.</p>
     </div>
     <div class="foot"><span class="sp"></span><button id="helpClose" class="primary">Zavřít</button></div>
+  </div>
+</dialog>
+
+<!-- Hodnocení stavu -->
+<dialog id="dlgHod" style="width:900px">
+  <div class="dlg">
+    <h2>Hodnocení – doporučený stav a použitelnost <span style="float:right;font-weight:400;font-size:13px;opacity:.7">pomocné, nikam se nepropisuje</span></h2>
+    <div class="body">
+      <table id="hodTable"></table>
+      <div id="hodWarn"></div>
+      <p class="help" style="margin:8px 0 0">Stav části = nejhorší hodnocení na fotkách této části. Stav mostu = horší ze spodní stavby a nosné konstrukce (ČSN 73 6221, 7.2.1.2); hodnocení u pohledů a nepřiřazených fotek se počítá přímo do stavu mostu. Použitelnost = nejhorší ze všech fotek (7.3.1.3). Ložiska se počítají do NK, svršek, závěry a vybavení jen do použitelnosti. Hodnotu lze vpravo ručně přepsat. Závadu, kterou nemáte vyfocenou, přidejte k libovolné fotce téže části.</p>
+      <div id="hodPhotos"></div>
+      <div id="hodEdit" hidden style="margin-top:10px">
+        <p class="help" style="margin:0 0 4px">Řádek <b>stupeň | text</b>: I–VII = stavební stav, 1–5 = použitelnost. Za stupeň lze dát <b>@ss</b> nebo <b>@nk</b> (počítá se vždy do spodní stavby / NK). <b>== Název</b> začne skupinu, <b>#</b> komentář.</p>
+        <textarea id="hodText" rows="14" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.4 Consolas,monospace"></textarea>
+        <div style="display:flex;gap:8px;margin-top:6px"><button id="hodDefault">Výchozí seznam</button><span class="sp" style="flex:1"></span><button id="hodSave" class="primary">Uložit seznam</button></div>
+      </div>
+    </div>
+    <div class="foot"><button id="hodEditBtn">Upravit seznam…</button><span class="help" style="margin:0;color:var(--muted);font-size:12px">Jen doporučení podle příloh E a F, rozhoduje prohlídkář.</span><span class="sp"></span><button id="hodClose" class="primary">Zavřít</button></div>
   </div>
 </dialog>
 
@@ -602,7 +647,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '2.9'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.0'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1061,7 +1106,7 @@ async function loadPhotos(handles, dir, label, key, auto){
   }));
   photos.sort((a,b) => (a.date - b.date) || a.name.localeCompare(b.name, 'cs', {numeric:true}));
   thumbQueue.length = 0;
-  state.fields = 1; state.bridge = {}; partsVer++; state.photos = photos; state.srcDir = dir; state.srcLabel = label; state.srcKey = key || label; state.startIn = dir || handles[0] || null; state.idx = photos.length ? 0 : -1; state.numBuf = '';
+  state.fields = 1; state.bridge = {}; state.hodMan = {}; partsVer++; state.photos = photos; state.srcDir = dir; state.srcLabel = label; state.srcKey = key || label; state.startIn = dir || handles[0] || null; state.idx = photos.length ? 0 : -1; state.numBuf = '';
   state.srcHandles = dir || handles;
   restoreWork(auto);
   idbSet('h:' + state.srcKey, state.srcHandles);
@@ -1162,7 +1207,7 @@ function autoAdjFrom(src){
   return {...ADJ0, lo, hi, g:Math.round(100 + 100 * Math.log2(gam))};
 }
 const undoStack = [];
-const snapOf = p => ({p, keep:p.keep || null, partId:p.partId, ref:p.ref || null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || [])), adj:p.adj ? {...p.adj} : null, crop:p.crop ? {...p.crop} : null});
+const snapOf = p => ({p, keep:p.keep || null, partId:p.partId, ref:p.ref || null, note:p.note, defect:p.defect, hod:p.hod || null, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || [])), adj:p.adj ? {...p.adj} : null, crop:p.crop ? {...p.crop} : null});
 const redoStack = [];
 function pushUndo(p, snap){ undoStack.push(snap || snapOf(p)); if (undoStack.length > 200) undoStack.shift(); redoStack.length = 0; }
 function undo(){ stepHistory(undoStack, redoStack, 'Není co vrátit', 'Vráceno'); }
@@ -1176,7 +1221,7 @@ function stepHistory(from, to, emptyMsg, okMsg){
     const p = u.p, i = state.photos.indexOf(p); if (i < 0) continue;
     back.push(snapOf(p)); last = i;
     const imgChanged = (p.rot || 0) !== u.rot || JSON.stringify(p.shapes || []) !== JSON.stringify(u.shapes) || JSON.stringify(p.adj || null) !== JSON.stringify(u.adj || null) || JSON.stringify(p.crop || null) !== JSON.stringify(u.crop || null);
-    p.partId = u.partId; p.ref = u.ref || null; p.keep = u.keep; p.note = u.note; p.defect = u.defect; p.rot = u.rot; p.shapes = u.shapes; p.adj = u.adj || null; p.crop = u.crop || null;
+    p.partId = u.partId; p.ref = u.ref || null; p.keep = u.keep; p.note = u.note; p.defect = u.defect; p.hod = u.hod || null; p.rot = u.rot; p.shapes = u.shapes; p.adj = u.adj || null; p.crop = u.crop || null;
     if (imgChanged){ if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; } drawThumb(p); }
   }
   to.push(u0.group ? {group:back} : back[0]); if (to.length > 200) to.shift();
@@ -1207,6 +1252,8 @@ function renderThumb(p, i){
   el.classList.toggle('def', !!p.defect);
   let z = el.querySelector('.zd');
   if (p.defect){ if (!z){ z = document.createElement('span'); z.className = 'zd'; z.textContent = 'ZÁVADA'; el.appendChild(z); } } else if (z) z.remove();
+  let hd = el.querySelector('.hd');
+  if (p.hod){ if (!hd){ hd = document.createElement('span'); hd.className = 'hd'; el.appendChild(hd); } hd.textContent = p.hod.k === 's' ? ['I','II','III','IV','V','VI','VII'][p.hod.g - 1] : 'použ. ' + p.hod.g; hd.title = 'Hodnocení: ' + p.hod.t; } else if (hd) hd.remove();
   let dr = el.querySelector('.dr');
   if ((p.shapes && p.shapes.length) || adjOn(p.adj) || p.crop){ if (!dr){ dr = document.createElement('span'); dr.className = 'dr'; dr.textContent = '✎'; el.appendChild(dr); } } else if (dr) dr.remove();
   let n = el.querySelector('.nt');
@@ -1218,7 +1265,7 @@ function passFilter(p){
   if (f === 'all') return true;
   if (f === 'un') return !isDone(p);
   if (f === 'as') return isDone(p);
-  if (f === 'def') return !!p.defect;
+  if (f === 'def') return !!(p.defect || p.hod);
   return p.partId === f.slice(2);
 }
 function setFilter(f){
@@ -1330,6 +1377,7 @@ function renderSide(){
   const note = $('note');
   note.disabled = !p;
   $('defChk').disabled = !p; $('defChk').checked = !!(p && p.defect);
+  if (window.__hod) syncHodSel(p);
   if (document.activeElement !== note) note.value = p ? p.note : '';
   const counts = {};
   state.photos.forEach(x => { if (x.partId) counts[x.partId] = (counts[x.partId] || 0) + 1; });
@@ -1385,7 +1433,7 @@ function renderAll(){
   state.photos.forEach(renderThumb);
   const a = state.photos.filter(isDone).length;
   const tot = state.photos.length, dn = state.photos.filter(p => p.defect).length;
-  $('counts').textContent = tot ? `Přiřazeno ${a} z ${tot} · zbývá ${tot - a}` + (dn ? ` · závad ${dn}` : '') : '';
+  $('counts').textContent = tot ? `Přiřazeno ${a} z ${tot} · zbývá ${tot - a}` + (dn ? ` · závad ${dn}` : '') + (window.__hod ? hodSummary() : '') : '';
   $('progBar').max = tot || 1; $('progBar').value = a;
   $('status').textContent = state.srcLabel ? (state.srcDir ? `Složka: ${state.srcLabel} (${state.photos.length} fotek)` : `Fotky: ${state.srcLabel}`) : 'Žádná složka';
   $('btnExport').disabled = !a;
@@ -2123,6 +2171,7 @@ document.addEventListener('keydown', e => {
     case 'v': case 'V': e.preventDefault(); takeCurrent(); break;
     case '?': e.preventDefault(); $('dlgHelp').showModal(); break;
     case 'h': case 'H': e.preventDefault(); openGuide(); break;
+    case 'k': case 'K': e.preventDefault(); openHod(); break;
     case 's': case 'S': e.preventDefault(); toggleSchema(); break;
     case 'r': case 'R': e.preventDefault(); rotatePhoto(); break;
     case 'd': case 'D': e.preventDefault(); openDraw(); break;
@@ -2150,12 +2199,12 @@ function saveWork(){
   const k = workKey(); if (!k) return;
   const items = {};
   state.photos.forEach(p => {
-    if (!p.partId && !p.keep && !p.note && !p.defect && !p.rot && !(p.shapes && p.shapes.length) && !adjOn(p.adj) && !p.crop) return;
+    if (!p.partId && !p.keep && !p.note && !p.defect && !p.hod && !p.rot && !(p.shapes && p.shapes.length) && !adjOn(p.adj) && !p.crop) return;
     const part = p.partId && partById(p.partId);
-    items[p.name] = {keep:p.keep || null, partId:p.partId, ref:p.ref || null, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:p.shapes || [], adj:adjOn(p.adj) ? p.adj : null, crop:p.crop || null};
+    items[p.name] = {keep:p.keep || null, partId:p.partId, ref:p.ref || null, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, hod:p.hod || null, rot:p.rot || 0, shapes:p.shapes || [], adj:adjOn(p.adj) ? p.adj : null, crop:p.crop || null};
   });
-  if (!Object.keys(items).length){ try { localStorage.removeItem(k); } catch(e){} return; }
-  lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, fields:state.fields, bridge:state.bridge, label:state.srcLabel, total:state.photos.length,
+  if (!Object.keys(items).length && !Object.values(state.hodMan || {}).some(Boolean)){ try { localStorage.removeItem(k); } catch(e){} return; }
+  lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, fields:state.fields, bridge:state.bridge, hodMan:state.hodMan || {}, label:state.srcLabel, total:state.photos.length,
     assigned:state.photos.filter(isDone).length, items}));
   autoClean();
 }
@@ -2185,12 +2234,12 @@ function restoreWork(auto){
   if (!auto && !confirm(`Pro „${state.srcLabel}“ je uložená rozdělaná práce z ${fmtDate(new Date(w.t))} (${n} fotek).\n\nOK = pokračovat v ní, Zrušit = začít znovu.`)){ deleteWork(e.srcKey); return; }
   if (e.srcKey !== state.srcKey){ deleteWork(e.srcKey); } // přejmenovat na nový klíč (uloží se znovu)
   if (w.typeKey && types.find(t => t.key === w.typeKey)){ state.typeKey = w.typeKey; lsSet(LS_TYPE, w.typeKey); $('typeSel').value = w.typeKey; }
-  state.fields = w.fields || 1; state.bridge = w.bridge || {}; partsVer++;
+  state.fields = w.fields || 1; state.bridge = w.bridge || {}; state.hodMan = w.hodMan || {}; partsVer++;
   const parts = curParts();
   state.photos.forEach(p => {
     const it = w.items[p.name]; if (!it) return;
     const part = parts.find(x => x.id === it.partId) || parts.find(x => x.num === it.num && x.name === it.partName);
-    p.partId = part ? part.id : null; p.ref = part ? (it.ref || null) : null; p.keep = part ? null : (it.keep || null); p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || []; p.adj = it.adj || null; p.crop = it.crop || null; p.rot = it.rot || 0;
+    p.partId = part ? part.id : null; p.ref = part ? (it.ref || null) : null; p.keep = part ? null : (it.keep || null); p.note = it.note || ''; p.defect = !!it.defect; p.hod = it.hod || null; p.shapes = it.shapes || []; p.adj = it.adj || null; p.crop = it.crop || null; p.rot = it.rot || 0;
   });
   toast('Rozdělaná práce obnovena');
   scheduleSave();
@@ -2219,7 +2268,7 @@ function renderProjects(){
     body.appendChild(tr);
   });
 }
-function clearCurrent(){ state.photos.forEach(p => { p.partId = null; p.keep = null; p.note = ''; p.defect = false; p.rot = 0; p.shapes = []; p.adj = null; p.crop = null; p.compUrl = null; }); state.photos.forEach(drawThumb); undoStack.length = 0; redoStack.length = 0; renderAll(); }
+function clearCurrent(){ state.photos.forEach(p => { p.partId = null; p.keep = null; p.note = ''; p.defect = false; p.hod = null; p.rot = 0; p.shapes = []; p.adj = null; p.crop = null; p.compUrl = null; }); state.hodMan = {}; state.photos.forEach(drawThumb); undoStack.length = 0; redoStack.length = 0; renderAll(); }
 async function openProject(srcKey){
   const h = await idbGet('h:' + srcKey);
   if (!h){ alert('U této práce není uložené, kde fotky leží (je ze starší verze aplikace). Otevřete složku ručně, práce se nabídne k obnovení.'); return; }
@@ -2733,6 +2782,275 @@ $('dfSave').addEventListener('click', () => {
   lsSet(LS_DEF, JSON.stringify(defects)); renderDefects(); $('dlgDefects').close(); toast('Seznam závad uložen');
 });
 renderDefects();
+
+/* ================== Hodnocení stavu (pomocné, nikam se nepropisuje) ================== */
+// Doporučení stavebního stavu a použitelnosti z položek přiřazených k fotkám (ČSN 73 6221 přílohy E a F, zjednodušeně).
+// Stav mostu = horší ze spodní stavby a NK (7.2.1.2), použitelnost = nejhorší ze všech (7.3.1.3). VII se nikdy nedoporučí samo.
+const ROM = ['I','II','III','IV','V','VI','VII'];
+const LS_HOD = 'fotoprohlidky.hodnoceni.v1';
+const HOD_DEFAULT = `# Seznam položek hodnocení. Řádek: stupeň | text. Stupeň I–VII = stavební stav, 1–5 = použitelnost.
+# @ss / @nk za stupněm = položka se vždy počítá do spodní stavby / nosné konstrukce (jinak podle části fotky).
+# == začíná skupinu v nabídce. Podle ČSN 73 6221 přílohy E a F (zjednodušeně).
+== Stav – obecně podle vlivu na odolnost
+II | Jen vzhledová, lokální závada
+III | Bez vlivu na spolehlivost, ale většího rozsahu
+IV | Bez významného vlivu na odolnost
+V | Významný vliv na odolnost (odstranitelné bez většího zásahu do NK)
+VI | Zásadní vliv na odolnost (nutný větší zásah do NK)
+== Stav – beton
+II | Beton – degradace do 0,1× krytí, < 5 % plochy
+III | Beton – degradace do 0,2× krytí, < 10 % plochy
+III | Beton – lokální zavlhnutí bez vlivu na pevnost
+IV | Beton – degradace do 0,4× krytí, < 20 % plochy
+IV | Beton – obnažená výztuž < 5 % plochy / úbytek do 1 %
+IV | Beton – trhliny bez významného vlivu
+IV | Beton – zatékání bez významného vlivu na pevnost
+V | Beton – degradace do 0,75× krytí, < 20 % plochy
+V | Beton – obnažená výztuž < 10 % plochy / úbytek do 5 %
+V | Beton – zatékání s významným vlivem na pevnost
+V | Předpjatý beton – obnažená předp. výztuž < 5 % / úbytek do 1 %
+VI | Beton – degradace celé krycí vrstvy, < 30 % plochy
+VI | Beton – obnažená výztuž > 10 % plochy / úbytek do 15 %
+VI | Beton – plošné zatékání a degradace se zásadním vlivem
+VI | Předpjatý beton – obnažená předp. výztuž > 5 % / úbytek do 5 %
+== Stav – zdivo
+II | Zdivo – nestejné spáry do 50 % šířky
+III | Zdivo – vydrolená malta < 50 % šířky spáry, lokálně
+IV | Zdivo – vydrolená malta do hloubky spáry
+IV | Zdivo – trhliny, deformace bez významného vlivu
+V | Zdivo – vydrolená malta do 0,1× tloušťky zdiva
+V | Zdivo – trhliny, deformace s významným vlivem
+VI | Zdivo – malta hlouběji, uvolněné kameny
+VI | Zdivo – trhliny, deformace se zásadním vlivem
+== Stav – ocel
+III | Ocel – lokální vady protikorozní ochrany do 1 %
+IV | Ocel – povrchová koroze, úbytek do 0,5 %
+IV | Ocel – nečistoty a vlhkost ve styčnících
+V | Ocel – koroze, úbytek do 5 %
+V | Ocel – uvolněné spoj. prostředky do 5 % ve spoji
+V | Ocel – počínající únavové trhliny
+VI | Ocel – koroze, úbytek do 15 %
+VI | Ocel – uvolněné spoj. prostředky do 10 % ve spoji
+VI | Ocel – únavové trhliny s významným vlivem
+== Stav – dřevo
+III | Dřevo – lokální zavlhnutí do 1 %
+IV | Dřevo – zavlhnutí do 5 %, lokálně povolené spoje
+V | Dřevo – hniloba, oslabení do 5 % průřezu
+VI | Dřevo – hniloba / hmyz, oslabení do 10 % průřezu
+== Stav – spodní stavba
+IV @ss | Spodní stavba – zatékání
+IV @ss | Spodní stavba – poškozené zemní těleso nebo opevnění
+IV @ss | Spodní stavba – lokálně obnažený základ
+V @ss | Spodní stavba – významné zatékání
+V @ss | Spodní stavba – lokální podemletí s význ. vlivem
+V @ss | Spodní stavba – posuny a deformace s význ. vlivem
+VI @ss | Spodní stavba – rozsáhlé zatékání
+VI @ss | Spodní stavba – podemletí do 30 % plochy základu
+VI @ss | Spodní stavba – posuny, nerovnoměrné sedání, zásadní vliv
+== Stav – nosná konstrukce
+IV @nk | NK – zatékání
+IV @nk | NK – trvalá deformace do 50 % přípustné, bez trhlin
+V @nk | NK – významné zatékání
+V @nk | NK – nadměrné kmitání při přejezdu
+V @nk | NK – trvalá deformace do přípustné hodnoty
+VI @nk | NK – rozsáhlé zatékání
+VI @nk | NK – významné kmitání / deformace při přejezdu
+VI @nk | NK – trvalá deformace nad přípustnou hodnotu
+== Stav – ložiska
+II @nk | Ložisko – podlití poškozené do 0,5× tloušťky
+III @nk | Ložisko – podlití do 1,0×, styčná plocha oslabena do 5 %
+IV @nk | Ložisko – podlití do 2,0×, oslabení do 10 %, posun do 5 %
+V @nk | Ložisko – oslabení do 20 %, posun do 20 %
+VI @nk | Ložisko – oslabení do 40 %, posun nad 20 %, nefunkční
+== Použitelnost – obecně podle vlivu na provoz
+2 | Zatím bez vlivu na provoz, riziko do 5 let
+3 | Má vliv na provoz, bez nutnosti omezení
+4 | Provoz jen s opatřením nebo omezením
+5 | Nutné uzavření mostu nebo jeho části
+== Použitelnost – vozovka a chodníky
+2 | Vozovka – trhliny do 0,5 mm
+2 | Vozovka – plošná degradace do 10 mm
+2 | Vozovka – počínající výtluky do 1 % plochy
+3 | Vozovka – degradace do 20 mm
+3 | Vozovka – výtluky pod obrusnou vrstvu do 5 % plochy
+3 | Vozovka – koleje / nerovnosti do 50 mm
+3 | Vozovka – trhliny do 1 mm (i u závěrů)
+3 | Vozovka – lokálně stojí voda u obrubníků
+4 | Vozovka – koleje / nerovnosti nad 50 mm
+4 | Vozovka – výtluky nad 5 % plochy
+4 | Vozovka – nefunkční odvodnění, voda na vozovce
+4 | Vozovka – trhliny nad 1 mm u závěrů
+5 | Vozovka – rozpad, přímé ohrožení provozu
+== Použitelnost – římsy
+2 | Římsa – lokální trhliny do 0,2 mm, degradace do 5 mm
+3 | Římsa – trhliny, degradace do 20 mm bez význ. vlivu
+4 | Římsa – degradace na krytí, koroze výztuže
+4 | Římsa – odpadávají drobné úlomky pod most
+5 | Římsa – odpadávají kusy, zásadní vliv na kotvení
+== Použitelnost – svodidla, zábradlí
+2 | Svodidlo/zábradlí – povrchová koroze, úbytek do 0,5 %
+3 | Svodidlo/zábradlí – koroze do 10 %, lokální vady kotvení
+4 | Svodidlo/zábradlí – koroze do 20 %, význ. vady kotvení
+4 | Svodidlo/zábradlí – poškozené nárazem
+4 | Přebalení vozovky, obrubník pod 120 mm
+5 | Svodidlo/zábradlí – chybí nebo zásadně poškozené
+5 | Svodidlo/zábradlí – koroze nad 20 %, uvolněné kotvení
+== Použitelnost – mostní závěry
+2 | Závěr – povrchová koroze, úbytek do 0,5 %
+3 | Závěr – koroze do 5 %
+4 | Závěr – lokálně uvolněné profily nebo spoj. prostředky
+5 | Závěr – uvolněné části ohrožující provoz
+== Použitelnost – cizí zařízení
+2 | Cizí zařízení – oslabení do 1 %
+3 | Cizí zařízení – oslabení do 5 %
+4 | Cizí zařízení – oslabení do 10 %, obnažené kabely
+5 | Cizí zařízení – poškozené kabely nebo potrubí
+== Použitelnost – NK a spodní stavba
+4 | Odpadávají drobné úlomky na provoz pod mostem
+5 | Odpadávají části konstrukce, přímé ohrožení pod mostem
+5 | Voda stéká na trolejové / silové vedení`;
+function parseHod(txt){
+  const out = []; let grp = '';
+  String(txt || '').split('\n').forEach(l => {
+    l = l.trim(); if (!l || l.startsWith('#')) return;
+    if (l.startsWith('==')){ grp = l.slice(2).trim(); return; }
+    const m = l.match(/^(VII|VI|IV|V|III|II|I|[1-5])\s*(@ss|@nk)?\s*\|\s*(.+)$/i); if (!m) return;
+    const g = m[1].toUpperCase(), st = isNaN(+g);
+    out.push({k: st ? 's' : 'u', g: st ? ROM.indexOf(g) + 1 : +g, c: m[2] ? m[2].slice(1).toLowerCase() : '', t: m[3].trim(), grp});
+  });
+  return out;
+}
+let hodText = lsGet(LS_HOD) || HOD_DEFAULT;
+let hodList = parseHod(hodText);
+const hodLabel = h => (h.k === 's' ? ROM[h.g - 1] : String(h.g));
+const hodSame = (a, b) => a && b && a.k === b.k && a.g === b.g && a.t === b.t && (a.c || '') === (b.c || '');
+// kam se část počítá: ss spodní stavba, nk nosná konstrukce, view pohledy (část neurčena), oth svršek/vybavení/okolí
+function partCat(part){
+  if (!part) return 'view';
+  const g = groupMap(curType()).get(String(part.id).split(':')[0]);
+  const gn = stripDia(g ? g.name : '').toLowerCase(), pn = stripDia(part.name).toLowerCase();
+  if (/^pohled/.test(gn) || /^pohled/.test(pn)) return 'view';
+  if (/^1(\.|\s|$)|spodni/.test(gn)) return 'ss';
+  if (/^2\.(1|2|4)|nosna|lozisk|klenb|celni/.test(gn)) return 'nk';
+  if (gn) return 'oth';
+  if (/^(op\d*|p\d+)\b|pilir|oper|kridl|zaklad/.test(pn)) return 'ss';
+  if (/^(nk|lozisk|klenba|celni)/.test(pn)) return 'nk';
+  return 'oth';
+}
+function hodTarget(p){
+  const h = p.hod; if (!h) return null;
+  if (h.k === 'u') return 'pu';
+  if (h.c) return h.c;
+  const c = partCat(p.partId && partById(p.partId));
+  return c === 'view' ? 'most' : c;
+}
+function hodCompute(){
+  const r = {ss:null, nk:null, most:null, pu:null, info:[]};
+  state.photos.forEach((p, i) => {
+    const tg = hodTarget(p); if (!tg) return;
+    if (tg === 'oth'){ r.info.push(i); return; }
+    if (!r[tg] || p.hod.g > r[tg].g) r[tg] = {g:p.hod.g, i, n:1}; else if (p.hod.g === r[tg].g) r[tg].n++;
+  });
+  return r;
+}
+const hodMan = () => state.hodMan || (state.hodMan = {});
+function hodResult(){
+  const r = hodCompute(), m = hodMan();
+  const fin = k => m[k] ? +m[k] : (r[k] ? r[k].g : 1);
+  const ss = fin('ss'), nk = fin('nk');
+  const recMost = Math.max(ss, nk, r.most ? r.most.g : 1);
+  const most = m.most ? +m.most : recMost;
+  const pu = fin('pu');
+  return {r, ss, nk, recMost, most, pu, any: state.photos.some(p => p.hod)};
+}
+function renderHodSel(){
+  const sel = $('hodSel'); if (!sel) return;
+  sel.innerHTML = '<option value="">– bez hodnocení –</option>';
+  let og = null, last = null;
+  hodList.forEach((h, i) => {
+    if (h.grp !== last){ og = document.createElement('optgroup'); og.label = h.grp || 'Ostatní'; sel.appendChild(og); last = h.grp; }
+    const o = document.createElement('option'); o.value = String(i); o.textContent = `${hodLabel(h)} · ${h.t}`; (og || sel).appendChild(o);
+  });
+}
+function syncHodSel(p){
+  const sel = $('hodSel'); if (!sel) return;
+  sel.disabled = !p;
+  sel.querySelector('option[data-x]')?.remove();
+  if (!p || !p.hod){ sel.value = ''; sel.title = 'Hodnocení závady pro doporučení stavu a použitelnosti (K = přehled)'; return; }
+  const i = hodList.findIndex(h => hodSame(h, p.hod));
+  if (i >= 0) sel.value = String(i);
+  else { const o = document.createElement('option'); o.value = 'x'; o.dataset.x = '1'; o.textContent = `${hodLabel(p.hod)} · ${p.hod.t} (není v seznamu)`; sel.appendChild(o); sel.value = 'x'; }
+  sel.title = sel.options[sel.selectedIndex].textContent;
+}
+function setHod(v){
+  const p = state.photos[state.idx]; if (!p || v === 'x') return;
+  const h = v === '' ? null : hodList[+v]; if (!h && v !== '') return;
+  pushUndo(p);
+  p.hod = h ? {k:h.k, g:h.g, c:h.c, t:h.t} : null;
+  renderAll(); toast(h ? `Hodnocení: ${hodLabel(h)} · ${h.t}` : 'Hodnocení zrušeno');
+}
+function hodSummary(){
+  const x = hodResult(); if (!x.any && !Object.values(hodMan()).some(Boolean)) return '';
+  return ` · stav ${ROM[x.most - 1]} · použ. ${x.pu}`;
+}
+const PU_NAMES = ['Použitelný','Podmíněně použitelný','Použitelný s výhradou','Omezeně použitelný','Nepoužitelný'];
+const ST_NAMES = ['Bezvadný','Velmi dobrý','Dobrý','Uspokojivý','Špatný','Velmi špatný','Havarijní'];
+function photoRef(i){ const p = state.photos[i]; const part = p.partId && partById(p.partId); return `fotka ${i + 1}` + (part ? ` (${pad2(part.num)} ${partLabel(p)})` : ' (bez části)'); }
+function renderHod(){
+  const x = hodResult(), r = x.r, m = hodMan(), tb = $('hodTable'); tb.innerHTML = '';
+  const row = (key, label, st, recG, why) => {
+    const tr = document.createElement('tr'); if (key === 'most' || key === 'pu') tr.className = 'main';
+    const names = st ? ST_NAMES : PU_NAMES, lab = g => st ? ROM[g - 1] : String(g);
+    const finG = m[key] ? +m[key] : recG;
+    tr.innerHTML = `<td class="k"></td><td class="val"></td><td class="why"></td><td></td>`;
+    tr.children[0].textContent = label;
+    tr.children[1].innerHTML = `<b></b> <span></span>`; tr.children[1].querySelector('b').textContent = lab(finG); tr.children[1].querySelector('span').textContent = names[finG - 1];
+    if (m[key]) { const s = document.createElement('div'); s.className = 'rec'; s.textContent = `ručně · doporučeno ${lab(recG)}`; tr.children[1].appendChild(s); }
+    tr.children[2].textContent = why;
+    const sel = document.createElement('select'); sel.innerHTML = '<option value="">doporučeno</option>' + names.map((n, i) => `<option value="${i + 1}">${lab(i + 1)} ${n}</option>`).join('');
+    sel.value = m[key] || ''; sel.title = 'Ruční hodnota (přepíše doporučení)';
+    sel.addEventListener('change', () => { if (sel.value) m[key] = sel.value; else delete m[key]; scheduleSave(); renderHod(); renderAll(); });
+    tr.children[3].appendChild(sel); tb.appendChild(tr);
+  };
+  const why = (b, none) => b ? `${photoRef(b.i)}: ${state.photos[b.i].hod.t}` + (b.n > 1 ? ` (+${b.n - 1} se stejným stupněm)` : '') : none;
+  row('ss', 'Spodní stavba', true, r.ss ? r.ss.g : 1, why(r.ss, 'bez hodnocených závad'));
+  row('nk', 'Nosná konstrukce', true, r.nk ? r.nk.g : 1, why(r.nk, 'bez hodnocených závad'));
+  let wm = x.recMost === 1 && !r.most ? 'bez hodnocených závad' : (r.most && r.most.g >= Math.max(x.ss, x.nk) ? why(r.most) + ' – část neurčena (pohled / nepřiřazeno)' : `horší ze spodní stavby a NK`);
+  row('most', 'Stav mostu', true, x.recMost, wm);
+  row('pu', 'Použitelnost', false, r.pu ? r.pu.g : 1, why(r.pu, 'bez hodnocených závad'));
+  const warn = [];
+  if (x.most >= 6) warn.push('Stupeň VI: pokud závady rozsahem nebo počtem přesahují obvyklé meze, zvažte VII – Havarijní (příloha E.8). VII se nikdy nedoporučí automaticky.');
+  if (x.most >= 6 && x.pu <= 2) warn.push('Velmi špatný nebo havarijní stav při použitelnosti 1–2 – zkontrolujte, zda není potřeba omezení provozu.');
+  if (r.info.length) warn.push(`${r.info.length}× hodnocení stavu u svršku, vybavení nebo okolí – do stavu mostu se nepočítá (norma ho skládá jen ze spodní stavby a NK).`);
+  $('hodWarn').innerHTML = ''; warn.forEach(w => { const d = document.createElement('div'); d.textContent = '⚠ ' + w; $('hodWarn').appendChild(d); });
+  const lst = $('hodPhotos'); lst.innerHTML = '';
+  const items = state.photos.map((p, i) => ({p, i})).filter(o => o.p.hod).sort((a, b) => (a.p.hod.k > b.p.hod.k ? 1 : a.p.hod.k < b.p.hod.k ? -1 : b.p.hod.g - a.p.hod.g));
+  if (!items.length){ lst.innerHTML = '<div class="help">Zatím žádná fotka nemá hodnocení. Vyberte ho u fotky ve spodní liště v poli „Hodnocení“.</div>'; }
+  const TGN = {ss:'spodní stavba', nk:'NK', most:'část neurčena', pu:'použitelnost', oth:'nepočítá se do stavu'};
+  items.forEach(({p, i}) => {
+    const d = document.createElement('div'); d.className = 'hp';
+    d.innerHTML = '<b></b><span class="t"></span><span class="w"></span>';
+    d.querySelector('b').textContent = hodLabel(p.hod); d.querySelector('.t').textContent = `${photoRef(i)} – ${p.hod.t}`; d.querySelector('.w').textContent = TGN[hodTarget(p)] || '';
+    d.title = 'Přejít na fotku';
+    d.addEventListener('click', () => { $('dlgHod').close(); if (!passFilter(p)) setFilter('all'); go(i); });
+    lst.appendChild(d);
+  });
+}
+function openHod(){ $('hodEdit').hidden = true; renderHod(); $('dlgHod').showModal(); }
+$('btnHod').addEventListener('click', e => { e.target.blur(); openHod(); });
+$('hodClose').addEventListener('click', () => $('dlgHod').close());
+$('hodSel').addEventListener('change', e => { setHod(e.target.value); e.target.blur(); });
+$('hodSel').addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') e.target.blur(); e.stopPropagation(); });
+$('hodEditBtn').addEventListener('click', () => { const ed = $('hodEdit'); ed.hidden = !ed.hidden; if (!ed.hidden) $('hodText').value = hodText; });
+$('hodDefault').addEventListener('click', () => { $('hodText').value = HOD_DEFAULT; });
+$('hodSave').addEventListener('click', () => {
+  const t = $('hodText').value, l = parseHod(t);
+  if (!l.length){ toast('V seznamu není žádná platná položka (stupeň | text).', true); return; }
+  hodText = t; hodList = l; lsSet(LS_HOD, t === HOD_DEFAULT ? '' : t); if (t === HOD_DEFAULT) try { localStorage.removeItem(LS_HOD); } catch(e){}
+  renderHodSel(); $('hodEdit').hidden = true; renderAll(); renderHod(); toast(`Seznam hodnocení uložen (${l.length} položek)`);
+});
+$('hodText').addEventListener('keydown', e => e.stopPropagation());
+renderHodSel(); window.__hod = true;
 
 /* ================== Start ================== */
 renderTypeSel(); renderAll();
