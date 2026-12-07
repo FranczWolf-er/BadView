@@ -142,6 +142,15 @@ header .sp{flex:1}
 #hodTable tr.main td.k{color:var(--text);font-weight:700}
 #hodTable tr.main td.val b{color:var(--warn)}
 #hodTable select{padding:3px 4px;font-size:12px}
+.hqcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hqc{border:1px solid var(--line);border-radius:8px;padding:6px;opacity:.55;cursor:pointer}
+.hqc.on{opacity:1;border-color:var(--accent)}
+.hqc h3{margin:2px 4px 6px;font-size:13px}
+.hqr{display:grid;grid-template-columns:22px 34px auto;column-gap:6px;padding:4px;border-radius:6px;cursor:pointer;font-size:12px}
+.hqr:hover{background:var(--sel)}
+.hqr b{font-size:14px;color:var(--warn)}
+.hqr .n{font-weight:600}
+.hqr .t{grid-column:3;color:var(--muted)}
 #hodWarn div{color:var(--warn);font-size:12px;margin:2px 0}
 #hodPhotos{max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:6px;margin-top:6px}
 #hodPhotos .hp{display:flex;gap:8px;padding:4px 8px;cursor:pointer;font-size:12px;border-bottom:1px solid var(--line)}
@@ -391,7 +400,7 @@ progress{width:100%}
   <div class="dlg">
     <h2>Časté závady</h2>
     <div class="body">
-      <p class="help">Jedna závada na řádek. Při psaní poznámky se nabízejí jako našeptávání.</p>
+      <p class="help">Jedna závada na řádek. Při psaní poznámky se nabízejí jako našeptávání. Za svislou čáru lze připsat hodnotu do hodnocení: <b>trhliny | IV</b> (stavební stav I–VII) nebo <b>výtluk | 3</b> (použitelnost 1–5). Když poznámka obsahuje závadu s hodnotou, klávesa Z ji rovnou použije; jinak se otevře okno ručního hodnocení.</p>
       <textarea id="dfText" rows="16" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit"></textarea>
     </div>
     <div class="foot">
@@ -453,7 +462,7 @@ progress{width:100%}
         <tr><td>3 číslice + <kbd>Enter</kbd></td><td>část + upřesnění: první dvě číslice část, třetí upřesnění (063 = část 06, upřesnění 3 → „OP1 - drik“). Nabídka upřesnění se ukáže nad seznamem částí, jde i kliknout. Lze psát i s tečkou nebo čárkou (6.3), nutné u matrice nad 99 částí.</td></tr>
         <tr><td><kbd>Delete</kbd></td><td>zrušit přiřazení</td></tr>
         <tr><td><kbd>N</kbd></td><td>poznámka k fotce (Enter uloží, Esc zruší)</td></tr>
-        <tr><td><kbd>Z</kbd></td><td>označit / zrušit závadu</td></tr>
+        <tr><td><kbd>Z</kbd></td><td>označit / zrušit závadu. Když poznámka obsahuje závadu ze seznamu s hodnotou (např. „trhliny | IV“), použije se rovnou do hodnocení; jinak se otevře okno, kde číslicí vyberete stav (Tab = použitelnost), Enter = jen závada jako dříve</td></tr>
         <tr><td><kbd>U</kbd></td><td>další nepřiřazená fotka</td></tr>
         <tr><td><kbd>P</kbd></td><td>jen přiřazené fotky (znovu P = vše)</td></tr>
         <tr><td><kbd>O</kbd></td><td>otevřít fotky</td></tr>
@@ -476,6 +485,21 @@ progress{width:100%}
       <p class="help" style="margin:6px 0 0"><b>Původní datum a čas souborů:</b> prohlížeč ho kopiím nastavit neumí. Při exportu se proto do cílové složky přidá „Obnovit datum fotek.bat“; po spuštění dvojklikem nastaví všem kopiím datum a čas originálů a sám se smaže. Lze vypnout zaškrtávátkem v okně exportu.</p>
     </div>
     <div class="foot"><span class="sp"></span><button id="helpClose" class="primary">Zavřít</button></div>
+  </div>
+</dialog>
+
+<!-- Ruční hodnocení po Z -->
+<dialog id="dlgHodQuick" style="width:760px">
+  <div class="dlg">
+    <h2>Závada – hodnocení <span id="hqNote" style="font-weight:400;opacity:.8"></span></h2>
+    <div class="body">
+      <p class="help" style="margin:0 0 8px">Číslicí vyberte stupeň. <kbd>Tab</kbd> přepne mezi stavebním stavem a použitelností. <kbd>Enter</kbd> = jen označit závadu bez hodnocení (jako dříve), <kbd>Esc</kbd> = zrušit.</p>
+      <div class="hqcols">
+        <div id="hqColS" class="hqc"><h3>Stavební stav</h3><div id="hqSt"></div></div>
+        <div id="hqColU" class="hqc"><h3>Použitelnost</h3><div id="hqPu"></div></div>
+      </div>
+    </div>
+    <div class="foot"><span class="sp"></span><button id="hqCancel">Zrušit (Esc)</button><button id="hqOnly" class="primary">Jen závada (Enter)</button></div>
   </div>
 </dialog>
 
@@ -647,7 +671,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.0'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.1'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1470,11 +1494,53 @@ function nextUnassigned(){
 }
 function toggleDefect(){
   const p = state.photos[state.idx]; if (!p) return;
-  pushUndo(p); p.defect = !p.defect; toast(p.defect ? 'Označeno jako závada' : 'Závada zrušena');
+  if (p.defect){ setDefect(p, false); return; }
+  if (p.hod){ setDefect(p, true); return; }
+  const d = defectFor(p.note);
+  if (d && d.h){ setDefect(p, true, Object.assign({t:d.t}, d.h)); return; }
+  openHodQuick(p);
+}
+// hod: undefined = jen závada (beze změny hodnocení), objekt = hodnocení
+function setDefect(p, on, hod){
+  pushUndo(p); p.defect = on;
+  if (!on) p.hod = null; else if (hod) p.hod = {k:hod.k, g:hod.g, c:hod.c || '', t:hod.t};
+  const ROMx = ['I','II','III','IV','V','VI','VII'];
+  toast(!on ? 'Závada zrušena' : p.hod ? `Závada · hodnocení ${p.hod.k === 's' ? 'stav ' + ROMx[p.hod.g - 1] : 'použitelnost ' + p.hod.g}` : 'Označeno jako závada');
   if (!passFilter(p)){ const w = nextIdx(1, true); if (w >= 0) { go(w); return; } }
   renderAll();
 }
-$('defChk').addEventListener('change', e => { e.target.blur(); toggleDefect(); });
+/* Ruční hodnocení po Z: číslice 1–7 = stav, Tab přepne na použitelnost 1–5, Enter = jen závada, Esc = zrušit */
+const HQ_ST = [['I','Bezvadný','bez zjevných závad'],['II','Velmi dobrý','jen vzhledové, lokální vady bez rizika pro spolehlivost'],['III','Dobrý','větší rozsah, spolehlivost neovlivňuje, riziko do 10 let'],
+  ['IV','Uspokojivý','bez významného vlivu na spolehlivost, riziko do 5 let'],['V','Špatný','významný vliv, opravitelné bez většího zásahu do NK'],['VI','Velmi špatný','zásadní vliv, nutný větší zásah do NK'],['VII','Havarijní','hrozí zřícení, nutné okamžité opatření (uzavření, podepření)']];
+const HQ_PU = [['1','Použitelný','bez vlivu na bezpečnost provozu'],['2','Podmíněně použitelný','zatím bez vlivu, riziko do 5 let'],['3','Použitelný s výhradou','má vliv, ale bez omezení provozu'],
+  ['4','Omezeně použitelný','provoz jen s okamžitým opatřením nebo omezením'],['5','Nepoužitelný','nutné uzavření mostu nebo jeho části']];
+let hq = {p:null, mode:'s'};
+function openHodQuick(p){
+  hq = {p, mode:'s'};
+  $('hqNote').textContent = p.note ? `„${p.note}“` : '(bez poznámky)';
+  const fill = (id, rows, k) => { const box = $(id); box.innerHTML = ''; rows.forEach((r, i) => { const d = document.createElement('div'); d.className = 'hqr'; d.innerHTML = '<kbd></kbd><b></b><span class="n"></span><span class="t"></span>';
+    d.querySelector('kbd').textContent = String(i + 1); d.querySelector('b').textContent = r[0]; d.querySelector('.n').textContent = r[1]; d.querySelector('.t').textContent = r[2];
+    d.addEventListener('click', () => hqPick(k, i + 1)); box.appendChild(d); }); };
+  fill('hqSt', HQ_ST, 's'); fill('hqPu', HQ_PU, 'u'); hqMode('s');
+  $('dlgHodQuick').showModal();
+}
+function hqMode(m){ hq.mode = m; $('hqColS').classList.toggle('on', m === 's'); $('hqColU').classList.toggle('on', m === 'u'); }
+function hqPick(k, g){
+  const p = hq.p; $('dlgHodQuick').close(); if (!p) return;
+  setDefect(p, true, k ? {k, g, c:'', t:(p.note || '').trim() || 'závada bez poznámky'} : undefined);
+}
+$('dlgHodQuick').addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (e.key === 'Tab'){ e.preventDefault(); hqMode(hq.mode === 's' ? 'u' : 's'); return; }
+  if (e.key === 'Enter'){ e.preventDefault(); hqPick(null); return; }
+  const n = +(e.code && /^(Digit|Numpad)[0-9]$/.test(e.code) ? e.code.slice(-1) : e.key);
+  if (n >= 1 && n <= (hq.mode === 's' ? 7 : 5)){ e.preventDefault(); hqPick(hq.mode, n); }
+});
+$('hqColS').addEventListener('click', () => hqMode('s'));
+$('hqColU').addEventListener('click', () => hqMode('u'));
+$('hqOnly').addEventListener('click', () => hqPick(null));
+$('hqCancel').addEventListener('click', () => $('dlgHodQuick').close());
+$('defChk').addEventListener('change', e => { e.target.blur(); toggleDefect(); renderSide(); });
 
 /* ================== Porovnání ================== */
 const cmp = {on:false, other:-1, urls:[]};
@@ -2766,13 +2832,22 @@ $('exGo').addEventListener('click', async () => {
 
 /* ================== Časté závady ================== */
 const LS_DEF = 'fotoprohlidky.zavady.v1';
-const DEFAULT_DEFECTS = ['trhlina','trhliny','výluhy','zatékání','koroze výztuže','obnažená výztuž','odprýskaný beton','degradace betonu',
+const OLD_DEFAULT_DEFECTS = ['trhlina','trhliny','výluhy','zatékání','koroze výztuže','obnažená výztuž','odprýskaný beton','degradace betonu',
   'vegetace','nánosy','zanesení','podemletí','vymleté spáry','chybějící spárovací hmota','výtluk','vyjeté koleje','poškozená zálivka',
   'poškozené zábradlí','poškozené svodidlo','koroze','poškozený nátěr','ucpaný odvodňovač','poškozená izolace','posun ložiska','deformace'];
-let defects = (() => { try { const x = JSON.parse(lsGet(LS_DEF)); if (Array.isArray(x)) return x; } catch(e){} return DEFAULT_DEFECTS.slice(); })();
+// „text | stupeň“: I–VII stavební stav, 1–5 použitelnost (výchozí hodnoty jsou jen orientační, upravte podle praxe)
+const DEFAULT_DEFECTS = ['trhlina | III','trhliny | IV','výluhy | III','zatékání | IV','koroze výztuže | V','obnažená výztuž | IV','odprýskaný beton | III','degradace betonu | IV',
+  'vegetace | II','nánosy | II','zanesení | III','podemletí | V','vymleté spáry | IV','chybějící spárovací hmota | III','výtluk | 3','vyjeté koleje | 3','poškozená zálivka | III',
+  'poškozené zábradlí | 3','poškozené svodidlo | 3','koroze | IV','poškozený nátěr | II','ucpaný odvodňovač | IV','poškozená izolace | V','posun ložiska | IV','deformace | IV'];
+let defects = (() => { try { const x = JSON.parse(lsGet(LS_DEF)); if (Array.isArray(x) && x.join('|') !== OLD_DEFAULT_DEFECTS.join('|')) return x; } catch(e){} return DEFAULT_DEFECTS.slice(); })();
+// rozdělí „text | IV“ na text a hodnocení
+function parseDefect(line){ const m = String(line).match(/^(.*?)\s*\|\s*(VII|VI|IV|V|III|II|I|[1-5])\s*(@ss|@nk)?\s*$/i); if (!m) return {t:String(line).trim(), h:null}; const g = m[2].toUpperCase(), st = isNaN(+g); return {t:m[1].trim(), h:{k:st ? 's' : 'u', g:st ? ['I','II','III','IV','V','VI','VII'].indexOf(g) + 1 : +g, c:m[3] ? m[3].slice(1).toLowerCase() : ''}}; }
+const normTxt = x => stripDia(String(x || '')).toLowerCase().trim();
+// závada ze seznamu, kterou poznámka obsahuje (nejdelší shoda)
+function defectFor(note){ const n = normTxt(note); if (!n) return null; let best = null; defects.map(parseDefect).forEach(d => { const t = normTxt(d.t); if (t && (n === t || (' ' + n + ' ').includes(' ' + t + ' ')) && (!best || t.length > normTxt(best.t).length)) best = d; }); return best; }
 function renderDefects(){
   const dl = $('defectList'); dl.innerHTML = '';
-  defects.forEach(d => { const o = document.createElement('option'); o.value = d; dl.appendChild(o); });
+  defects.map(parseDefect).forEach(d => { const o = document.createElement('option'); o.value = d.t; if (d.h) o.label = (d.h.k === 's' ? 'stav ' + ['I','II','III','IV','V','VI','VII'][d.h.g - 1] : 'použitelnost ' + d.h.g); dl.appendChild(o); });
 }
 $('btnDefects').addEventListener('click', e => { e.target.blur(); $('dfText').value = defects.join('\n'); $('dlgDefects').showModal(); });
 $('dfDefault').addEventListener('click', () => { $('dfText').value = DEFAULT_DEFECTS.join('\n'); });
