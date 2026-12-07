@@ -427,7 +427,7 @@ progress{width:100%}
         <tr><td>klik do fotky</td><td>přiblížit / oddálit</td></tr>
       </table>
       <h3 style="font-size:14px;margin:14px 0 4px">Úpravy kopií při exportu</h3>
-      <p class="help" style="margin:0">V okně exportu tlačítko „Nastavit úpravy…“: hromadně vepsat vlastní text (např. datum prohlídky, nebo značky {datum}, {cas}, {cast}, {nazev}), zmenšit rozlišení (delší strana v px) a komprimovat JPEG na nejvýše zadaný počet kB (výchozí 800 kB) nebo na pevnou kvalitu. Upravují se jen kopie, originály zůstanou beze změny a EXIF (datum pořízení) se do kopie přenese. Nastavení se pamatuje.</p>
+      <p class="help" style="margin:0">V okně exportu tlačítko „Nastavit úpravy…“: hromadně vepsat vlastní text (např. datum prohlídky, nebo značky {datum}, {cas}, {cast}, {nazev}), zmenšit rozlišení (delší strana v px) a komprimovat na nejvýše zadaný počet kB (výchozí 800 kB) nebo na pevnou kvalitu a zvolit výstupní formát (JPG, PNG, WebP). Načíst jde JPG, PNG, WebP, BMP, GIF a AVIF (HEIC a RAW ne). Upravují se jen kopie, originály zůstanou beze změny a EXIF (datum pořízení) se do kopie přenese. Nastavení se pamatuje.</p>
     </div>
     <div class="foot"><span class="sp"></span><button id="helpClose" class="primary">Zavřít</button></div>
   </div>
@@ -480,7 +480,7 @@ progress{width:100%}
     <h2>Úpravy exportovaných kopií</h2>
     <div class="body edBody">
       <div class="edForm">
-        <p class="help" style="margin-top:0">Upravují se jen kopie ve výstupní složce, originály zůstanou vždy beze změny. Datum pořízení a další údaje (EXIF) se do kopie přenesou.</p>
+        <p class="help" style="margin-top:0">Upravují se jen kopie ve výstupní složce, originály zůstanou vždy beze změny. Datum pořízení a další údaje (EXIF) se do kopie JPG přenesou.</p>
         <fieldset>
           <legend><label><input type="checkbox" id="edTxOn"> Vepsat text do fotek</label></legend>
           <p><input type="text" id="edTxt" style="width:100%" placeholder="např. Prohlídka 7. 12. 2026"></p>
@@ -510,7 +510,12 @@ progress{width:100%}
           <span class="help">(menší fotky se nezvětšují)</span>
         </fieldset>
         <fieldset>
-          <legend><label><input type="checkbox" id="edCpOn"> Komprese JPEG</label></legend>
+          <legend>Výstupní formát</legend>
+          <select id="edFmt"><option value="orig">stejný jako originál</option><option value="jpg">JPG</option><option value="png">PNG (bez ztráty, větší soubory)</option><option value="webp">WebP (menší soubory)</option></select>
+          <p class="help" style="margin:4px 0 0">Datum pořízení (EXIF) se přenáší jen do JPG. Komprese na kB platí pro JPG a WebP, PNG je bezeztrátové. Fotky BMP, GIF a AVIF se při úpravě uloží jako JPG.</p>
+        </fieldset>
+        <fieldset>
+          <legend><label><input type="checkbox" id="edCpOn"> Komprese (JPG / WebP)</label></legend>
           <label><input type="radio" name="edCpMode" value="kb"> velikost souboru nejvýše <input type="number" id="edKb" min="50" max="20000" step="10" style="width:80px"> kB</label><br>
           <label><input type="radio" name="edCpMode" value="q"> pevná kvalita <input type="number" id="edQ" min="10" max="100" step="1" style="width:70px"> %</label>
           <p class="help" style="margin:4px 0 0">Při limitu velikosti se najde nejvyšší kvalita, která se do limitu vejde (jako „Save with file size“ v IrfanView); fotky, které už jsou menší a nic jiného se na nich nemění, se jen zkopírují. Kdyby limit nešel splnit ani se sníženou kvalitou, fotka se mírně zmenší.</p>
@@ -559,7 +564,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '2.4'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '2.5'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -984,6 +989,7 @@ $('typeSel').addEventListener('change', e => {
 });
 
 /* ================== Načtení složky ================== */
+const IMG_RE = /\.(jpe?g|png|webp|bmp|gif|avif)$/i; // formáty, které umí prohlížeč (HEIC a RAW ne)
 $('btnFiles').addEventListener('click', openFiles);
 async function openFolder(){
   if (!window.showDirectoryPicker){ alert('Tento prohlížeč neumí pracovat se složkami. Použijte prosím Google Chrome nebo Microsoft Edge.'); return; }
@@ -991,15 +997,15 @@ async function openFolder(){
   try { dir = await window.showDirectoryPicker({id:'fotky-src', mode:'read'}); } catch(e){ return; }
   $('status').textContent = 'Načítám…';
   const handles = [];
-  for await (const [name, h] of dir.entries()) if (h.kind === 'file' && /\.(jpe?g)$/i.test(name)) handles.push(h);
+  for await (const [name, h] of dir.entries()) if (h.kind === 'file' && IMG_RE.test(name)) handles.push(h);
   await loadPhotos(handles, dir, dir.name, dir.name + '#' + nameHash(handles.map(h => h.name)));
 }
 async function openFiles(){
   if (!window.showOpenFilePicker){ alert('Tento prohlížeč neumí otevírat soubory. Použijte prosím Google Chrome nebo Microsoft Edge.'); return; }
   let hs;
-  try { hs = await window.showOpenFilePicker({id:'fotky-src', multiple:true, types:[{description:'Fotky JPG', accept:{'image/jpeg':['.jpg','.jpeg']}}]}); } catch(e){ return; }
+  try { hs = await window.showOpenFilePicker({id:'fotky-src', multiple:true, types:[{description:'Fotky (JPG, PNG, WebP, BMP, GIF, AVIF)', accept:{'image/*':['.jpg','.jpeg','.png','.webp','.bmp','.gif','.avif']}}]}); } catch(e){ return; }
   $('status').textContent = 'Načítám…';
-  hs = hs.filter(h => /\.(jpe?g)$/i.test(h.name));
+  hs = hs.filter(h => IMG_RE.test(h.name));
   const names = hs.map(h => h.name).sort();
   await loadPhotos(hs, null, `výběr ${hs.length} fotek (${names[0] || ''}…)`, 'vyber:' + nameHash(names));
 }
@@ -1023,7 +1029,7 @@ async function loadPhotos(handles, dir, label, key, auto){
   idbSet('h:' + state.srcKey, state.srcHandles);
   buildThumbs();
   setFilter("all");
-  if (!photos.length) toast('Nejsou vybrané žádné fotky JPG.', true);
+  if (!photos.length) toast('Nejsou vybrané žádné fotky (JPG, PNG, WebP, BMP, GIF, AVIF).', true);
 }
 
 /* ================== Miniatury ================== */
@@ -1464,6 +1470,7 @@ async function exifOf(file){
   try {
     const orig = new Uint8Array(await file.slice(0, 256*1024).arrayBuffer());
     const v = new DataView(orig.buffer); let off = 2, app1 = null;
+    if (orig.length < 4 || v.getUint16(0) !== 0xFFD8) return null;
     while (off + 4 <= orig.length){
       const m = v.getUint16(off), len = v.getUint16(off+2);
       if ((m & 0xFF00) !== 0xFF00 || m === 0xFFDA) break;
@@ -1491,15 +1498,16 @@ const toJpeg = (c, q) => new Promise(r => c.toBlob(r, 'image/jpeg', q));
 
 /* ---- úpravy exportovaných kopií: text, zmenšení, komprese ---- */
 const LS_ED = 'fotoprohlidky.upravy.v1';
-const DEFAULT_ED = {txOn:false, txt:'', pos:'br', size:3, color:'#ffffff', bg:'outline', rsOn:false, max:1920, cpOn:false, mode:'kb', kb:800, q:85};
+const DEFAULT_ED = {txOn:false, txt:'', pos:'br', size:3, color:'#ffffff', bg:'outline', rsOn:false, max:1920, cpOn:false, mode:'kb', kb:800, q:85, fmt:'orig'};
 let ed = (() => { try { return Object.assign({}, DEFAULT_ED, JSON.parse(lsGet(LS_ED)) || {}); } catch(e){ return {...DEFAULT_ED}; } })();
-const edActive = e => (e.txOn && e.txt.trim()) || e.rsOn || e.cpOn;
+const edActive = e => (e.txOn && e.txt.trim()) || e.rsOn || e.cpOn || (e.fmt && e.fmt !== 'orig');
 const fmtKB = b => b >= 1048576 ? (b/1048576).toFixed(1).replace('.', ',') + ' MB' : Math.round(b/1024) + ' kB';
 function edSummary(e){
   const a = [];
   if (e.txOn && e.txt.trim()) a.push(`text „${e.txt.trim()}“`);
   if (e.rsOn) a.push(`delší strana max ${e.max} px`);
   if (e.cpOn) a.push(e.mode === 'kb' ? `do ${e.kb} kB` : `kvalita ${e.q} %`);
+  if (e.fmt && e.fmt !== 'orig') a.push('formát ' + e.fmt.toUpperCase());
   return a.length ? a.join(' · ') : 'žádné – kopie budou stejné jako originály';
 }
 function edText(e, p, newName){
@@ -1539,42 +1547,67 @@ function scaledCanvas(src, k){
   return c;
 }
 // vrátí {data: Blob|File, w, h, q, copied}; originál se nikdy nemění
+const MIME = {jpg:'image/jpeg', png:'image/png', webp:'image/webp'};
+const srcFmt = p => { const x = (p.name.match(/\.([^.]+)$/) || ['', ''])[1].toLowerCase(); return x === 'jpeg' || x === 'jpg' ? 'jpg' : (x === 'png' || x === 'webp') ? x : 'other'; };
+const edWillEncode = (p, e) => imgEdited(p) || (e.txOn && e.txt.trim()) || e.rsOn || e.cpOn;
+// výstupní formát kopie; null = ponechat formát originálu (jen kopie)
+function outFmt(p, e){
+  e = e || ed;
+  if (e.fmt && e.fmt !== 'orig') return e.fmt;
+  const s = srcFmt(p);
+  if (s !== 'other') return s;
+  return edWillEncode(p, e) ? 'jpg' : null;
+}
+function outExt(p, e){
+  const f = outFmt(p, e), ext = (p.name.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase();
+  return !f || f === srcFmt(p) ? ext : '.' + f;
+}
+const encode = (c, fmt, q) => new Promise(r => c.toBlob(r, MIME[fmt], q));
+// vrátí {data: Blob|File, w, h, q, copied, fmt}; originál se nikdy nemění
 async function processPhoto(p, newName, e){
   e = e || ed;
+  const fmt = outFmt(p, e) || srcFmt(p), sameFmt = fmt === srcFmt(p);
   const drawn = imgEdited(p);
   const text = e.txOn ? edText(e, p, newName) : '';
-  const limit = e.cpOn && e.mode === 'kb' ? Math.max(50, e.kb) * 1024 : 0;
+  const lossy = fmt !== 'png';
+  const limit = lossy && e.cpOn && e.mode === 'kb' ? Math.max(50, e.kb) * 1024 : 0;
   const cap = limit ? Math.min(limit, Math.max(p.file.size, 50*1024)) : 0; // kopie nemá být větší než originál
-  if (!drawn && !text && !e.rsOn && (!e.cpOn || (limit && p.file.size <= limit))) return {data:p.file, copied:true};
+  const noComp = !e.cpOn || !lossy || (limit && p.file.size <= limit);
+  if ((sameFmt || !outFmt(p, e)) && !drawn && !text && !e.rsOn && noComp) return {data:p.file, copied:true, fmt};
   let c = await compositeCanvas(p);
   const big = e.rsOn && Math.max(c.width, c.height) > e.max;
-  if (!big && !drawn && !text && (!e.cpOn || (limit && p.file.size <= limit))) return {data:p.file, copied:true, w:c.width, h:c.height};
+  if ((sameFmt || !outFmt(p, e)) && !big && !drawn && !text && noComp) return {data:p.file, copied:true, w:c.width, h:c.height, fmt};
   if (big) c = scaledCanvas(c, e.max / Math.max(c.width, c.height));
-  const app1 = await exifOf(p.file), extra = app1 ? app1.length : 0;
+  if (fmt === 'jpg' && srcFmt(p) !== 'jpg'){ // průhlednost → bílé pozadí
+    const w = document.createElement('canvas'); w.width = c.width; w.height = c.height;
+    const x = w.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w.width, w.height); x.drawImage(c, 0, 0); c = w;
+  }
+  const app1 = fmt === 'jpg' ? await exifOf(p.file) : null, extra = app1 ? app1.length : 0;
+  const fin = b => fmt === 'jpg' ? withExif(b, app1) : b;
   const stamp = cv => { if (text) drawStamp(cv.getContext('2d'), e, text); return cv; };
   let cv = stamp(c);
   if (!limit){
-    const q = e.cpOn ? Math.min(100, Math.max(10, e.q)) / 100 : 0.92;
-    return {data: await withExif(await toJpeg(cv, q), app1), w:cv.width, h:cv.height, q};
+    const q = !lossy ? null : e.cpOn ? Math.min(100, Math.max(10, e.q)) / 100 : 0.92;
+    return {data: await fin(await encode(cv, fmt, q ?? undefined)), w:cv.width, h:cv.height, q, fmt};
   }
   // nejvyšší kvalita, která se vejde do limitu (půlení intervalu); když nestačí ani 0.4, zmenšit
   for (let round = 0; round < 6; round++){
     let lo = 0.4, hi = 0.95, best = null, bestQ = 0;
-    let b = await toJpeg(cv, hi);
+    let b = await encode(cv, fmt, hi);
     if (b.size + extra <= cap){ best = b; bestQ = hi; }
     else {
       for (let it = 0; it < 6; it++){
-        const mid = (lo + hi) / 2; b = await toJpeg(cv, mid);
+        const mid = (lo + hi) / 2; b = await encode(cv, fmt, mid);
         if (b.size + extra <= cap){ best = b; bestQ = mid; lo = mid; } else hi = mid;
       }
-      if (!best){ b = await toJpeg(cv, 0.4); if (b.size + extra <= cap){ best = b; bestQ = 0.4; } }
+      if (!best){ b = await encode(cv, fmt, 0.4); if (b.size + extra <= cap){ best = b; bestQ = 0.4; } }
     }
-    if (best) return {data: await withExif(best, app1), w:cv.width, h:cv.height, q:bestQ};
+    if (best) return {data: await fin(best), w:cv.width, h:cv.height, q:bestQ, fmt};
     const k = Math.max(0.5, Math.sqrt(cap / (b.size + extra)) * 0.95);
     c = scaledCanvas(c, k); cv = stamp(c);
   }
-  const b = await toJpeg(cv, 0.4);
-  return {data: await withExif(b, app1), w:cv.width, h:cv.height, q:0.4};
+  const b = await encode(cv, fmt, 0.4);
+  return {data: await fin(b), w:cv.width, h:cv.height, q:0.4, fmt};
 }
 async function openDraw(){
   const p = state.photos[state.idx]; if (!p) return;
@@ -1986,7 +2019,7 @@ async function openProject(srcKey){
       if (await h.queryPermission({mode:'read'}) !== 'granted' && await h.requestPermission({mode:'read'}) !== 'granted') throw new Error('bez povolení');
       $('dlgProjects').close();
       const hs = [];
-      for await (const [name, x] of h.entries()) if (x.kind === 'file' && /\.(jpe?g)$/i.test(name)) hs.push(x);
+      for await (const [name, x] of h.entries()) if (x.kind === 'file' && IMG_RE.test(name)) hs.push(x);
       await loadPhotos(hs, h, h.name, srcKey, true);
     }
   } catch(err){ alert('Fotky se nepodařilo otevřít (' + err.message + '). Složka mohla být přesunuta nebo smazána.'); }
@@ -2209,7 +2242,7 @@ function buildPlan(){
   // převzaté fotky drží svůj původní název; nové se číslují až za nejvyšším převzatým číslem
   const kept = state.photos.filter(p => p.keep && !p.partId).sort((a, b) => a.keep.localeCompare(b.keep, 'cs', {numeric:true}));
   const keptOut = kept.map(p => {
-    const ext = (p.name.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase();
+    const ext = outExt(p);
     const note = cleanName(p.note || '');
     let base = p.keep + (note ? ' - ' + note : ''), name = base + ext, k = 2;
     while (used.has(name.toLowerCase())) name = `${base} (${k++})${ext}`;
@@ -2220,7 +2253,7 @@ function buildPlan(){
   const f2 = maxKept ? {...fmt, start:Math.max(Number.isFinite(fmt.start) ? fmt.start : 1, maxKept + 1), pad:fmt.pad || Math.max(2, String(maxKept + list.length).length)} : fmt;
   return keptOut.concat(list.map((p, i) => {
     const part = partById(p.partId);
-    const ext = (p.name.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase();
+    const ext = outExt(p);
     let base = formatName(f2, {i, total:list.length, part, upr:refLabel(p), note:p.note || '', date:p.date, original:p.name.replace(/\.[^.]+$/, '')}) || 'foto';
     let name = base + ext, k = 2;
     while (used.has(name.toLowerCase())) name = `${base} (${k++})${ext}`;
@@ -2309,11 +2342,11 @@ function readEdForm(){
   return {txOn:$('edTxOn').checked, txt:$('edTxt').value, pos:$('edPos').value, size:+$('edSize').value, color:$('edColor').value, bg:$('edBg').value,
     rsOn:$('edRsOn').checked, max:Math.round(Math.max(200, num('edMax', 1920))),
     cpOn:$('edCpOn').checked, mode:(document.querySelector('input[name=edCpMode]:checked') || {}).value || 'kb',
-    kb:Math.round(Math.max(50, num('edKb', 800))), q:Math.round(Math.min(100, Math.max(10, num('edQ', 85))))};
+    kb:Math.round(Math.max(50, num('edKb', 800))), q:Math.round(Math.min(100, Math.max(10, num('edQ', 85)))), fmt:$('edFmt').value};
 }
 function fillEdForm(e){
   $('edTxOn').checked = e.txOn; $('edTxt').value = e.txt; $('edPos').value = e.pos; $('edSize').value = String(e.size); $('edColor').value = e.color; $('edBg').value = e.bg;
-  $('edRsOn').checked = e.rsOn; $('edMax').value = e.max; $('edCpOn').checked = e.cpOn; $('edKb').value = e.kb; $('edQ').value = e.q;
+  $('edRsOn').checked = e.rsOn; $('edMax').value = e.max; $('edCpOn').checked = e.cpOn; $('edKb').value = e.kb; $('edQ').value = e.q; $('edFmt').value = e.fmt || 'orig';
   document.querySelectorAll('input[name=edCpMode]').forEach(r => r.checked = r.value === e.mode);
   edPreview();
 }
@@ -2332,7 +2365,7 @@ async function edRender(){
     edUrl = URL.createObjectURL(r.data); $('edImg').src = edUrl; $('edPrevEmpty').hidden = true;
     info.textContent = r.copied
       ? `Tato fotka se jen zkopíruje beze změny (${r.w ? r.w + ' × ' + r.h + ' px, ' : ''}${fmtKB(p.file.size)}).`
-      : `Výsledek: ${r.w} × ${r.h} px, ${fmtKB(r.data.size)}, kvalita JPEG ${Math.round(r.q*100)} % · originál ${fmtKB(p.file.size)}`;
+      : `Výsledek: ${r.fmt.toUpperCase()}, ${r.w} × ${r.h} px, ${fmtKB(r.data.size)}${r.q ? ', kvalita ' + Math.round(r.q*100) + ' %' : ''} · originál ${fmtKB(p.file.size)}`;
   } catch(err){ if (seq === edSeq) info.textContent = 'Náhled se nepodařilo vytvořit: ' + err.message; }
 }
 $('exEdit').addEventListener('click', e => { e.target.blur(); fillEdForm(ed); $('dlgEdit').showModal(); });
