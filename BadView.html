@@ -141,6 +141,19 @@ th{color:var(--muted);font-weight:500}
 tr.dup input.mx-num{border-color:var(--bad);color:var(--bad)}
 .err{color:var(--bad)}
 .okc{color:var(--ok)}
+.edBody{display:flex;gap:16px;align-items:flex-start}
+.edForm{flex:1 1 55%;min-width:0}
+.edForm fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:6px 12px 10px}
+.edForm legend{font-weight:600;padding:0 4px}
+.edForm .toolbar{margin-bottom:0}
+button.mini{padding:1px 7px;font-size:12px;font-family:Consolas,monospace}
+.edPrev{flex:1 1 45%;min-width:0;position:sticky;top:0}
+.edPrevBox{background:#000;border-radius:8px;min-height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.edPrevBox img{max-width:100%;max-height:52vh;display:block}
+.edPrevBox img[src=""]{display:none}
+.exEdRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#exEdSum{color:var(--muted)}
+#exEdSum.on{color:var(--warn);font-weight:600}
 .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:8px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
 #toast.show{opacity:1}
@@ -205,7 +218,7 @@ progress{width:100%}
       <div id="empty">
         <p><b>Začněte tlačítkem „Otevřít (O)“</b>: v okně se soubory uvidíte náhledy (Zobrazení → Velké ikony) a vyberete fotky myší s Ctrl nebo Shift, všechny pak Ctrl+A.</p>
         <p>Rozdělaná práce se průběžně ukládá v prohlížeči. Po opětovném otevření stejné složky ji aplikace nabídne obnovit.</p>
-        <p>Originály se nikdy nemění. Při exportu se vybrané fotky zkopírují do zvolené složky a pojmenují podle matrice.</p>
+        <p>Originály se nikdy nemění. Při exportu se vybrané fotky zkopírují do zvolené složky a pojmenují podle matrice; kopie lze volitelně zmenšit, komprimovat a vepsat do nich text.</p>
         <p class="help">
           <kbd>←</kbd> <kbd>→</kbd> předchozí / další fotka<br>
           číslo části + <kbd>Enter</kbd> přiřadit (např. <kbd>3</kbd><kbd>2</kbd><kbd>Enter</kbd> = 32 Vozovka)<br>
@@ -395,6 +408,8 @@ progress{width:100%}
         <tr><td><kbd>?</kbd></td><td>tato nápověda</td></tr>
         <tr><td>klik do fotky</td><td>přiblížit / oddálit</td></tr>
       </table>
+      <h3 style="font-size:14px;margin:14px 0 4px">Úpravy kopií při exportu</h3>
+      <p class="help" style="margin:0">V okně exportu tlačítko „Nastavit úpravy…“: hromadně vepsat vlastní text (např. datum prohlídky, nebo značky {datum}, {cas}, {cast}, {nazev}), zmenšit rozlišení (delší strana v px) a komprimovat JPEG na nejvýše zadaný počet kB (výchozí 800 kB) nebo na pevnou kvalitu. Upravují se jen kopie, originály zůstanou beze změny a EXIF (datum pořízení) se do kopie přenese. Nastavení se pamatuje.</p>
     </div>
     <div class="foot"><span class="sp"></span><button id="helpClose" class="primary">Zavřít</button></div>
   </div>
@@ -421,12 +436,69 @@ progress{width:100%}
   </div>
 </dialog>
 
+<!-- Úpravy exportovaných kopií -->
+<dialog id="dlgEdit" style="width:900px">
+  <div class="dlg">
+    <h2>Úpravy exportovaných kopií</h2>
+    <div class="body edBody">
+      <div class="edForm">
+        <p class="help" style="margin-top:0">Upravují se jen kopie ve výstupní složce, originály zůstanou vždy beze změny. Datum pořízení a další údaje (EXIF) se do kopie přenesou.</p>
+        <fieldset>
+          <legend><label><input type="checkbox" id="edTxOn"> Vepsat text do fotek</label></legend>
+          <p><input type="text" id="edTxt" style="width:100%" placeholder="např. Prohlídka 7. 12. 2026"></p>
+          <p class="help" style="margin:-4px 0 6px">
+            <button type="button" class="mini" data-ins="today">+ dnešní datum</button>
+            <button type="button" class="mini" data-ins="{datum}">{datum}</button>
+            <button type="button" class="mini" data-ins="{cas}">{cas}</button>
+            <button type="button" class="mini" data-ins="{cast}">{cast}</button>
+            <button type="button" class="mini" data-ins="{nazev}">{nazev}</button><br>
+            {datum} datum pořízení fotky · {cas} čas pořízení · {cast} část matrice · {nazev} nový název souboru. Jinak se vepíše přesně to, co napíšete.
+          </p>
+          <div class="toolbar">
+            <label>Pozice <select id="edPos">
+              <option value="br">vpravo dole</option><option value="bl">vlevo dole</option><option value="bc">dole uprostřed</option>
+              <option value="tr">vpravo nahoře</option><option value="tl">vlevo nahoře</option></select></label>
+            <label>Velikost <select id="edSize">
+              <option value="2">malá</option><option value="3">střední</option><option value="4.5">větší</option><option value="6">velká</option></select></label>
+            <label>Barva <select id="edColor">
+              <option value="#ffffff">bílá</option><option value="#ffd400">žlutá</option><option value="#ff2020">červená</option><option value="#000000">černá</option></select></label>
+            <label>Pozadí <select id="edBg">
+              <option value="outline">obrys písma</option><option value="box">tmavý pruh</option><option value="none">bez pozadí</option></select></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><label><input type="checkbox" id="edRsOn"> Zmenšit rozlišení</label></legend>
+          <label>Delší strana nejvýše <input type="number" id="edMax" min="200" max="20000" step="1" style="width:90px"> px</label>
+          <span class="help">(menší fotky se nezvětšují)</span>
+        </fieldset>
+        <fieldset>
+          <legend><label><input type="checkbox" id="edCpOn"> Komprese JPEG</label></legend>
+          <label><input type="radio" name="edCpMode" value="kb"> velikost souboru nejvýše <input type="number" id="edKb" min="50" max="20000" step="10" style="width:80px"> kB</label><br>
+          <label><input type="radio" name="edCpMode" value="q"> pevná kvalita <input type="number" id="edQ" min="10" max="100" step="1" style="width:70px"> %</label>
+          <p class="help" style="margin:4px 0 0">Při limitu velikosti se najde nejvyšší kvalita, která se do limitu vejde (jako „Save with file size“ v IrfanView); fotky, které už jsou menší a nic jiného se na nich nemění, se jen zkopírují. Kdyby limit nešel splnit ani se sníženou kvalitou, fotka se mírně zmenší.</p>
+        </fieldset>
+      </div>
+      <div class="edPrev">
+        <div class="edPrevBox"><img id="edImg" alt=""><span id="edPrevEmpty" class="help">Náhled aktuální fotky</span></div>
+        <p id="edInfo" class="help"></p>
+      </div>
+    </div>
+    <div class="foot">
+      <button id="edDefault">Výchozí (bez úprav)</button>
+      <span class="sp"></span>
+      <button id="edCancel">Zrušit</button>
+      <button id="edSave" class="primary">Uložit</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- Export -->
 <dialog id="dlgExport">
   <div class="dlg">
     <h2>Export kopií</h2>
     <div class="body">
       <p id="exSummary"></p>
+      <p class="exEdRow">Úpravy kopií: <span id="exEdSum"></span> <button id="exEdit">Nastavit úpravy…</button></p>
       <table>
         <thead><tr><th>Nový název</th><th>Originál</th><th>Pořízeno</th></tr></thead>
         <tbody id="exBody"></tbody>
@@ -449,7 +521,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '2.1'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '2.2'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1283,18 +1355,18 @@ function drawShape(ctx, sh, base){
   ctx.restore();
 }
 const baseOf = (w, h) => Math.max(w, h) / 1000;
-async function composite(p){
+// otočená fotka s vypálenou kresbou (v plném rozlišení)
+async function compositeCanvas(p){
   const bmp = await createImageBitmap(p.file);
   const c = rotCanvas(bmp, p.rot || 0), ctx = c.getContext('2d');
   const base = baseOf(c.width, c.height); bmp.close();
   (p.shapes || []).forEach(sh => drawShape(ctx, sh, base));
-  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+  return c;
 }
-// přenést EXIF z originálu do nové JPEG (orientace nastavena na 1, pixely jsou už otočené)
-async function compositeWithExif(p){
-  const blob = await composite(p);
+// EXIF (APP1) originálu s orientací nastavenou na 1 (pixely jsou už otočené)
+async function exifOf(file){
   try {
-    const orig = new Uint8Array(await p.file.slice(0, 256*1024).arrayBuffer());
+    const orig = new Uint8Array(await file.slice(0, 256*1024).arrayBuffer());
     const v = new DataView(orig.buffer); let off = 2, app1 = null;
     while (off + 4 <= orig.length){
       const m = v.getUint16(off), len = v.getUint16(off+2);
@@ -1302,15 +1374,111 @@ async function compositeWithExif(p){
       if (m === 0xFFE1 && v.getUint32(off+4) === 0x45786966){ app1 = orig.slice(off, off + 2 + len); break; }
       off += 2 + len;
     }
-    if (!app1) return blob;
+    if (!app1) return null;
     const a = new DataView(app1.buffer), t = 10, le = a.getUint16(t) === 0x4949;
     const ifd = t + a.getUint32(t+4, le), n = a.getUint16(ifd, le);
     for (let i = 0; i < n; i++){ const e = ifd + 2 + i*12; if (a.getUint16(e, le) === 0x0112) a.setUint16(e+8, 1, le); }
+    return app1;
+  } catch(e){ return null; }
+}
+async function withExif(blob, app1){
+  if (!app1) return blob;
+  try {
     const nb = new Uint8Array(await blob.arrayBuffer());
     let k = 2; // přeskočit JFIF APP0 nové fotky
     if (nb[2] === 0xFF && nb[3] === 0xE0) k = 4 + ((nb[4] << 8) | nb[5]);
     return new Blob([nb.slice(0, 2), app1, nb.slice(k)], {type:'image/jpeg'});
   } catch(e){ return blob; }
+}
+async function composite(p){ return toJpeg(await compositeCanvas(p), 0.92); }
+const toJpeg = (c, q) => new Promise(r => c.toBlob(r, 'image/jpeg', q));
+
+/* ---- úpravy exportovaných kopií: text, zmenšení, komprese ---- */
+const LS_ED = 'fotoprohlidky.upravy.v1';
+const DEFAULT_ED = {txOn:false, txt:'', pos:'br', size:3, color:'#ffffff', bg:'outline', rsOn:false, max:1920, cpOn:false, mode:'kb', kb:800, q:85};
+let ed = (() => { try { return Object.assign({}, DEFAULT_ED, JSON.parse(lsGet(LS_ED)) || {}); } catch(e){ return {...DEFAULT_ED}; } })();
+const edActive = e => (e.txOn && e.txt.trim()) || e.rsOn || e.cpOn;
+const fmtKB = b => b >= 1048576 ? (b/1048576).toFixed(1).replace('.', ',') + ' MB' : Math.round(b/1024) + ' kB';
+function edSummary(e){
+  const a = [];
+  if (e.txOn && e.txt.trim()) a.push(`text „${e.txt.trim()}“`);
+  if (e.rsOn) a.push(`delší strana max ${e.max} px`);
+  if (e.cpOn) a.push(e.mode === 'kb' ? `do ${e.kb} kB` : `kvalita ${e.q} %`);
+  return a.length ? a.join(' · ') : 'žádné – kopie budou stejné jako originály';
+}
+function edText(e, p, newName){
+  const d = p.date, part = p.partId ? partById(p.partId) : null;
+  const vals = {
+    datum: d ? `${d.getDate()}. ${d.getMonth()+1}. ${d.getFullYear()}` : '',
+    cas: d ? `${pad2(d.getHours())}:${pad2(d.getMinutes())}` : '',
+    cast: part ? part.name + (refLabel(p) ? ' - ' + refLabel(p) : '') : '',
+    nazev: (newName || p.name).replace(/\.[^.]+$/, ''),
+  };
+  return e.txt.replace(/\{(\w+)\}/g, (m, k) => k in vals ? vals[k] : m).trim();
+}
+function drawStamp(ctx, e, text){
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  const fs = Math.max(10, Math.round(Math.min(W, H) * e.size / 100)), pad = Math.round(fs * 0.6);
+  ctx.save();
+  ctx.font = `bold ${fs}px Segoe UI, Arial, sans-serif`; ctx.textBaseline = 'alphabetic';
+  const tw = Math.min(ctx.measureText(text).width, W - 2*pad);
+  const x = e.pos[1] === 'l' ? pad : e.pos[1] === 'r' ? W - pad - tw : (W - tw) / 2;
+  const top = e.pos[0] === 't' ? pad : H - pad - fs;
+  const y = top + fs * 0.82;
+  if (e.bg === 'box'){
+    ctx.fillStyle = 'rgba(0,0,0,.55)';
+    ctx.fillRect(x - pad*0.5, top - pad*0.35, tw + pad, fs + pad*0.7);
+  } else if (e.bg === 'outline'){
+    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, fs/7);
+    ctx.strokeStyle = e.color === '#000000' ? '#fff' : '#000';
+    ctx.strokeText(text, x, y, W - 2*pad);
+  }
+  ctx.fillStyle = e.color; ctx.fillText(text, x, y, W - 2*pad);
+  ctx.restore();
+}
+function scaledCanvas(src, k){
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(src.width * k)); c.height = Math.max(1, Math.round(src.height * k));
+  const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+// vrátí {data: Blob|File, w, h, q, copied}; originál se nikdy nemění
+async function processPhoto(p, newName, e){
+  e = e || ed;
+  const drawn = (p.shapes && p.shapes.length) || p.rot;
+  const text = e.txOn ? edText(e, p, newName) : '';
+  const limit = e.cpOn && e.mode === 'kb' ? Math.max(50, e.kb) * 1024 : 0;
+  const cap = limit ? Math.min(limit, Math.max(p.file.size, 50*1024)) : 0; // kopie nemá být větší než originál
+  if (!drawn && !text && !e.rsOn && (!e.cpOn || (limit && p.file.size <= limit))) return {data:p.file, copied:true};
+  let c = await compositeCanvas(p);
+  const big = e.rsOn && Math.max(c.width, c.height) > e.max;
+  if (!big && !drawn && !text && (!e.cpOn || (limit && p.file.size <= limit))) return {data:p.file, copied:true, w:c.width, h:c.height};
+  if (big) c = scaledCanvas(c, e.max / Math.max(c.width, c.height));
+  const app1 = await exifOf(p.file), extra = app1 ? app1.length : 0;
+  const stamp = cv => { if (text) drawStamp(cv.getContext('2d'), e, text); return cv; };
+  let cv = stamp(c);
+  if (!limit){
+    const q = e.cpOn ? Math.min(100, Math.max(10, e.q)) / 100 : 0.92;
+    return {data: await withExif(await toJpeg(cv, q), app1), w:cv.width, h:cv.height, q};
+  }
+  // nejvyšší kvalita, která se vejde do limitu (půlení intervalu); když nestačí ani 0.4, zmenšit
+  for (let round = 0; round < 6; round++){
+    let lo = 0.4, hi = 0.95, best = null, bestQ = 0;
+    let b = await toJpeg(cv, hi);
+    if (b.size + extra <= cap){ best = b; bestQ = hi; }
+    else {
+      for (let it = 0; it < 6; it++){
+        const mid = (lo + hi) / 2; b = await toJpeg(cv, mid);
+        if (b.size + extra <= cap){ best = b; bestQ = mid; lo = mid; } else hi = mid;
+      }
+      if (!best){ b = await toJpeg(cv, 0.4); if (b.size + extra <= cap){ best = b; bestQ = 0.4; } }
+    }
+    if (best) return {data: await withExif(best, app1), w:cv.width, h:cv.height, q:bestQ};
+    const k = Math.max(0.5, Math.sqrt(cap / (b.size + extra)) * 0.95);
+    c = scaledCanvas(c, k); cv = stamp(c);
+  }
+  const b = await toJpeg(cv, 0.4);
+  return {data: await withExif(b, app1), w:cv.width, h:cv.height, q:0.4};
 }
 async function openDraw(){
   const p = state.photos[state.idx]; if (!p) return;
@@ -1953,10 +2121,62 @@ $('btnExport').addEventListener('click', e => {
     tr.children[0].textContent = x.newName; tr.children[1].textContent = x.photo.name; tr.children[2].textContent = fmtDate(x.photo.date);
     body.appendChild(tr);
   });
-  $('exProg').hidden = true; $('exGo').disabled = false; $('exDelWork').hidden = true; renderExTarget();
+  $('exProg').hidden = true; $('exGo').disabled = false; $('exDelWork').hidden = true; renderExTarget(); renderEdSum();
   $('dlgExport').showModal();
 });
 $('exClose').addEventListener('click', () => $('dlgExport').close());
+
+/* ---- dialog Úpravy kopií ---- */
+function renderEdSum(){ const el = $('exEdSum'); el.textContent = edSummary(ed); el.classList.toggle('on', !!edActive(ed)); }
+function readEdForm(){
+  const num = (id, d) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : d; };
+  return {txOn:$('edTxOn').checked, txt:$('edTxt').value, pos:$('edPos').value, size:+$('edSize').value, color:$('edColor').value, bg:$('edBg').value,
+    rsOn:$('edRsOn').checked, max:Math.round(Math.max(200, num('edMax', 1920))),
+    cpOn:$('edCpOn').checked, mode:(document.querySelector('input[name=edCpMode]:checked') || {}).value || 'kb',
+    kb:Math.round(Math.max(50, num('edKb', 800))), q:Math.round(Math.min(100, Math.max(10, num('edQ', 85))))};
+}
+function fillEdForm(e){
+  $('edTxOn').checked = e.txOn; $('edTxt').value = e.txt; $('edPos').value = e.pos; $('edSize').value = String(e.size); $('edColor').value = e.color; $('edBg').value = e.bg;
+  $('edRsOn').checked = e.rsOn; $('edMax').value = e.max; $('edCpOn').checked = e.cpOn; $('edKb').value = e.kb; $('edQ').value = e.q;
+  document.querySelectorAll('input[name=edCpMode]').forEach(r => r.checked = r.value === e.mode);
+  edPreview();
+}
+let edT = null, edSeq = 0, edUrl = null;
+function edPreview(){ clearTimeout(edT); edT = setTimeout(edRender, 250); }
+async function edRender(){
+  const seq = ++edSeq, info = $('edInfo');
+  const p = state.photos[state.idx];
+  if (!p){ $('edImg').src = ''; $('edPrevEmpty').hidden = false; info.textContent = 'Otevřete fotky, náhled se ukáže na aktuální fotce.'; return; }
+  const plan = buildPlan(), x = plan.find(y => y.photo === p);
+  info.textContent = 'Počítám náhled…';
+  try {
+    const r = await processPhoto(p, x ? x.newName : p.name, readEdForm());
+    if (seq !== edSeq) return;
+    if (edUrl) URL.revokeObjectURL(edUrl);
+    edUrl = URL.createObjectURL(r.data); $('edImg').src = edUrl; $('edPrevEmpty').hidden = true;
+    info.textContent = r.copied
+      ? `Tato fotka se jen zkopíruje beze změny (${r.w ? r.w + ' × ' + r.h + ' px, ' : ''}${fmtKB(p.file.size)}).`
+      : `Výsledek: ${r.w} × ${r.h} px, ${fmtKB(r.data.size)}, kvalita JPEG ${Math.round(r.q*100)} % · originál ${fmtKB(p.file.size)}`;
+  } catch(err){ if (seq === edSeq) info.textContent = 'Náhled se nepodařilo vytvořit: ' + err.message; }
+}
+$('exEdit').addEventListener('click', e => { e.target.blur(); fillEdForm(ed); $('dlgEdit').showModal(); });
+$('dlgEdit').addEventListener('input', edPreview);
+$('dlgEdit').addEventListener('change', edPreview);
+$('dlgEdit').addEventListener('keydown', e => e.stopPropagation());
+document.querySelectorAll('#dlgEdit button[data-ins]').forEach(b => b.addEventListener('click', () => {
+  const t = $('edTxt'), d = new Date();
+  const ins = b.dataset.ins === 'today' ? `${d.getDate()}. ${d.getMonth()+1}. ${d.getFullYear()}` : b.dataset.ins;
+  const a = t.selectionStart ?? t.value.length, z = t.selectionEnd ?? t.value.length;
+  t.value = t.value.slice(0, a) + ins + t.value.slice(z); t.focus(); t.setSelectionRange(a + ins.length, a + ins.length);
+  $('edTxOn').checked = true; edPreview();
+}));
+$('edTxt').addEventListener('input', () => { if ($('edTxt').value.trim()) $('edTxOn').checked = true; });
+$('edDefault').addEventListener('click', () => fillEdForm({...DEFAULT_ED, txt:$('edTxt').value}));
+$('edCancel').addEventListener('click', () => $('dlgEdit').close());
+$('edSave').addEventListener('click', () => {
+  ed = readEdForm(); lsSet(LS_ED, JSON.stringify(ed)); $('dlgEdit').close(); renderEdSum(); toast('Úpravy kopií uloženy');
+});
+$('dlgEdit').addEventListener('close', () => { edSeq++; if (edUrl){ URL.revokeObjectURL(edUrl); edUrl = null; } $('edImg').src = ''; });
 $('dlgExport').addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   if (e.key === ' '){ e.preventDefault(); $('dlgExport').close(); return; }
@@ -2014,20 +2234,21 @@ $('exGo').addEventListener('click', async () => {
   { const C = [['#2a6bff','rgba(40,110,255,.65)'],['#ff2a2a','rgba(255,0,0,.6)'],['#ffd21f','rgba(255,210,0,.6)'],['#b23cff','rgba(170,40,255,.65)'],['#2bff4a','rgba(30,255,70,.6)']];
     const i = (parseInt(lsGet('fotoprohlidky.mec.v1'), 10) || 0) % C.length; lsSet('fotoprohlidky.mec.v1', String(i + 1));
     $('exBlade').style.setProperty('--sc', C[i][0]); $('exBlade').style.setProperty('--sg', C[i][1]); }
-  let ok = 0; const errs = [];
+  let ok = 0, total = 0; const errs = [], edOn = edActive(ed);
   for (const x of plan){
-    $('exMsg').textContent = `Kopíruji ${x.newName}…`;
+    $('exMsg').textContent = `${edOn ? 'Upravuji a ukládám' : 'Kopíruji'} ${x.newName}…`;
     try {
       const fh = await dir.getFileHandle(x.newName, {create:true});
       const ws = await fh.createWritable();
-      await ws.write((x.photo.shapes && x.photo.shapes.length) || x.photo.rot ? await compositeWithExif(x.photo) : x.photo.file); await ws.close(); ok++;
+      const r = await processPhoto(x.photo, x.newName, ed);
+      await ws.write(r.data); await ws.close(); ok++; total += r.data.size;
     } catch(e){ errs.push(`${x.newName}: ${e.message}`); }
     bar.value++; $('exBlade').style.width = (100 * bar.value / bar.max) + '%';
   }
   $('exMsg').innerHTML = '';
   const m = document.createElement('span');
   m.className = errs.length ? 'err' : 'okc';
-  m.textContent = `Hotovo: zkopírováno ${ok} z ${plan.length} fotek do složky „${dir.name}“.` + (errs.length ? ' Chyby: ' + errs.join('; ') : '');
+  m.textContent = `Hotovo: zkopírováno ${ok} z ${plan.length} fotek do složky „${dir.name}“` + (ok ? ` (celkem ${fmtKB(total)}).` : '.') + (errs.length ? ' Chyby: ' + errs.join('; ') : '');
   $('exMsg').appendChild(m);
   if (!errs.length){ $('exDelWork').hidden = false; const q = document.createElement('div'); q.className = 'help'; q.textContent = 'Práci můžete nechat uloženou, nebo ji tlačítkem „Smazat rozdělanou práci“ smazat.'; $('exMsg').appendChild(q); }
 });
