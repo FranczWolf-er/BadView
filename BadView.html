@@ -47,6 +47,7 @@ header .sp{flex:1}
 .drAdj span{min-width:36px;font-variant-numeric:tabular-nums;color:var(--muted)}
 #drWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#111;overflow:hidden}
 #drCanvas{cursor:crosshair;max-width:100%;max-height:100%}
+#adjAuto.on{border-color:var(--ok);color:var(--ok)}
 .tool.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
 .sw{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
@@ -380,13 +381,20 @@ progress{width:100%}
     </div>
     <div class="foot drAdj" style="border-top:0;border-bottom:1px solid var(--line);padding-top:6px;padding-bottom:6px">
       <b>Úprava fotky</b>
+      <button id="adjAuto" title="Automatická optimalizace: roztáhne tóny (černý a bílý bod) a vyrovná stíny">Automaticky</button>
       <label>Jas <input type="range" id="adjB" min="40" max="160" step="1"> <span id="adjBv"></span></label>
       <label>Kontrast <input type="range" id="adjC" min="40" max="160" step="1"> <span id="adjCv"></span></label>
+      <label title="Zesvětlí (+) nebo ztmaví (−) stíny a střední tóny, světla zůstanou">Stíny <input type="range" id="adjG" min="0" max="200" step="1"> <span id="adjGv"></span></label>
       <label>Sytost <input type="range" id="adjS" min="0" max="200" step="1"> <span id="adjSv"></span></label>
-      <button id="adjReset" title="Jas, kontrast i sytost zpět na 0">Výchozí</button>
+      <button id="adjReset" title="Všechny úpravy tónů zpět na 0 (ořez zůstane)">Výchozí</button>
+      <span class="sp"></span>
+      <button class="tool" data-t="crop" title="Ořez – tažením vyberte oblast (O)">Ořez (O)</button>
+      <select id="cropRatio" title="Poměr stran ořezu"><option value="0">volně</option><option value="1.3333">4:3</option><option value="1.5">3:2</option><option value="1.7778">16:9</option><option value="1">1:1</option></select>
+      <button id="cropClear">Bez ořezu</button>
+      <button id="adjBulk" title="Použít úpravu tónů na další fotky">Použít na více fotek…</button>
     </div>
     <div id="drWrap"><canvas id="drCanvas"></canvas></div>
-    <div class="foot help" style="padding:4px 16px">Kresba i úprava jasu, kontrastu a sytosti se vypálí jen do exportované kopie, originál zůstane beze změny. Datum pořízení (EXIF) se v kopii zachová.</div>
+    <div class="foot help" style="padding:4px 16px">Kresba, ořez i úprava tónů se vypálí jen do exportované kopie, originál zůstane beze změny. Datum pořízení (EXIF) se v kopii zachová.</div>
   </div>
 </dialog>
 
@@ -412,7 +420,7 @@ progress{width:100%}
         <tr><td><kbd>C</kbd></td><td>porovnat se stejnou částí (← → jiná fotka, 1 / 2 odebrat levou / pravou z části, Esc konec)</td></tr>
         <tr><td><kbd>S</kbd></td><td>schéma mostu (nastavení podpěr pro matrici)</td></tr>
         <tr><td><kbd>R</kbd></td><td>otočit fotku o 90°</td></tr>
-        <tr><td><kbd>D</kbd></td><td>kreslení do fotky (R rámeček, E elipsa, L čára, A šipka, T text, Ctrl+Z zpět) a úprava jasu, kontrastu a sytosti</td></tr>
+        <tr><td><kbd>D</kbd></td><td>kreslení do fotky (R rámeček, E elipsa, L čára, A šipka, T text, O ořez, Ctrl+Z zpět) a úprava fotky: Automaticky, jas, kontrast, stíny, sytost, „Použít na více fotek…“</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>vrátit poslední akci</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>znovu provést vrácenou akci (také Ctrl+Shift+Z)</td></tr>
         <tr><td><kbd>?</kbd></td><td>tato nápověda</td></tr>
@@ -443,6 +451,26 @@ progress{width:100%}
       <button id="pjDelAll">Smazat vše</button>
       <button id="pjClose" class="primary">Zavřít</button>
     </div>
+  </div>
+</dialog>
+
+<!-- Hromadné úpravy -->
+<dialog id="dlgBulk" style="width:520px">
+  <div class="dlg">
+    <h2>Úprava tónů na více fotek</h2>
+    <div class="body">
+      <p><b>Které fotky</b><br>
+        <label><input type="radio" name="bkScope" value="part" checked> fotky stejné části jako tato (<span id="bkPart"></span>)</label><br>
+        <label><input type="radio" name="bkScope" value="assigned"> všechny přiřazené fotky</label><br>
+        <label><input type="radio" name="bkScope" value="all"> všechny otevřené fotky</label></p>
+      <p><b>Co udělat</b><br>
+        <label><input type="radio" name="bkWhat" value="same" checked> stejné nastavení jako tato fotka (jas, kontrast, stíny, sytost)</label><br>
+        <label><input type="radio" name="bkWhat" value="auto"> automatická optimalizace každé fotky zvlášť</label><br>
+        <label><input type="radio" name="bkWhat" value="reset"> vrátit úpravy tónů na výchozí</label></p>
+      <p class="help">Kresba a ořez se nemění. Celé jde vrátit jedním Ctrl+Z. Upravují se jen exportované kopie.</p>
+      <p id="bkMsg" class="help"></p>
+    </div>
+    <div class="foot"><span class="sp"></span><button id="bkCancel">Zrušit</button><button id="bkGo" class="primary">Použít</button></div>
   </div>
 </dialog>
 
@@ -531,7 +559,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '2.3'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '2.4'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1038,30 +1066,80 @@ function drawThumb(p){
   if (!p.tb || !p.el) return;
   const cv = p.el.querySelector('canvas'), rot = p.rot || 0, sw = rot === 90 || rot === 270;
   cv.width = sw ? p.tb.height : p.tb.width; cv.height = sw ? p.tb.width : p.tb.height;
-  drawRotated(cv.getContext('2d'), p.tb, rot);
-  cv.style.filter = adjOn(p.adj) ? adjFilter(p.adj) : '';
+  if (!adjOn(p.adj) && !p.crop){ drawRotated(cv.getContext('2d'), p.tb, rot); return; }
+  let t = rotCanvas(p.tb, rot); applyAdj(t, p.adj); t = cropCanvas(t, p.crop);
+  cv.width = t.width; cv.height = t.height; cv.getContext('2d').drawImage(t, 0, 0);
 }
 // úprava jasu/kontrastu/sytosti v % (100 = beze změny)
-const ADJ0 = {b:100, c:100, s:100};
-const adjOn = a => !!a && (a.b !== 100 || a.c !== 100 || a.s !== 100);
-const adjFilter = a => adjOn(a) ? `brightness(${a.b}%) contrast(${a.c}%) saturate(${a.s}%)` : 'none';
-const imgEdited = p => !!((p.shapes && p.shapes.length) || p.rot || adjOn(p.adj));
+// lo/hi = černý a bílý bod (0–255), g = stíny (100 = beze změny), b/c/s = jas, kontrast, sytost
+const ADJ0 = {lo:0, hi:255, g:100, b:100, c:100, s:100};
+const normAdj = a => a ? {...ADJ0, ...a} : {...ADJ0};
+const adjOn = a => { if (!a) return false; const x = normAdj(a); return x.lo !== 0 || x.hi !== 255 || x.g !== 100 || x.b !== 100 || x.c !== 100 || x.s !== 100; };
+const imgEdited = p => !!((p.shapes && p.shapes.length) || p.rot || adjOn(p.adj) || p.crop);
+function applyAdj(cv, a){
+  if (!adjOn(a)) return cv;
+  a = normAdj(a);
+  const ctx = cv.getContext('2d', {willReadFrequently:true}), im = ctx.getImageData(0, 0, cv.width, cv.height), d = im.data;
+  const lo = a.lo, rng = Math.max(1, a.hi - a.lo), gam = Math.pow(2, (a.g - 100) / 100), br = a.b / 100, ct = a.c / 100, sat = a.s / 100;
+  const lut = new Uint8ClampedArray(256);
+  for (let i = 0; i < 256; i++){
+    let v = Math.min(1, Math.max(0, (i - lo) / rng));
+    v = Math.pow(v, 1 / gam) * br;
+    v = (v - 0.5) * ct + 0.5;
+    lut[i] = Math.round(v * 255);
+  }
+  if (sat === 1){ for (let i = 0; i < d.length; i += 4){ d[i] = lut[d[i]]; d[i+1] = lut[d[i+1]]; d[i+2] = lut[d[i+2]]; } }
+  else for (let i = 0; i < d.length; i += 4){
+    const r = lut[d[i]], g = lut[d[i+1]], b = lut[d[i+2]], l = 0.2126*r + 0.7152*g + 0.0722*b;
+    d[i] = l + (r - l) * sat; d[i+1] = l + (g - l) * sat; d[i+2] = l + (b - l) * sat;
+  }
+  ctx.putImageData(im, 0, 0); return cv;
+}
+function cropCanvas(cv, cr){
+  if (!cr) return cv;
+  const x = Math.round(cr.x * cv.width), y = Math.round(cr.y * cv.height);
+  const w = Math.max(1, Math.round(cr.w * cv.width)), h = Math.max(1, Math.round(cr.h * cv.height));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(cv, x, y, w, h, 0, 0, w, h); return c;
+}
+// automatická optimalizace: černý/bílý bod z histogramu (0,5 % / 99,5 %) a stíny podle průměrného jasu
+function autoAdjFrom(src){
+  const k = Math.min(1, 400 / Math.max(src.width, src.height));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(src.width * k)); c.height = Math.max(1, Math.round(src.height * k));
+  const ctx = c.getContext('2d', {willReadFrequently:true}); ctx.drawImage(src, 0, 0, c.width, c.height);
+  const d = ctx.getImageData(0, 0, c.width, c.height).data, h = new Uint32Array(256); let n = 0;
+  for (let i = 0; i < d.length; i += 4){ h[Math.round(0.2126*d[i] + 0.7152*d[i+1] + 0.0722*d[i+2])]++; n++; }
+  let acc = 0, lo = 0, hi = 255;
+  for (let i = 0; i < 256; i++){ acc += h[i]; if (acc > n * 0.005){ lo = i; break; } }
+  acc = 0; for (let i = 255; i >= 0; i--){ acc += h[i]; if (acc > n * 0.005){ hi = i; break; } }
+  lo = Math.min(lo, 90); hi = Math.max(hi, 140); if (hi - lo < 40) { lo = 0; hi = 255; }
+  let sum = 0; for (let i = 0; i < 256; i++) sum += h[i] * Math.min(1, Math.max(0, (i - lo) / (hi - lo)));
+  const mean = Math.min(0.95, Math.max(0.05, sum / n));
+  const gam = Math.min(2, Math.max(0.8, Math.log(mean) / Math.log(0.46)));
+  return {...ADJ0, lo, hi, g:Math.round(100 + 100 * Math.log2(gam))};
+}
 const undoStack = [];
-const snapOf = p => ({p, keep:p.keep || null, partId:p.partId, ref:p.ref || null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || [])), adj:p.adj ? {...p.adj} : null});
+const snapOf = p => ({p, keep:p.keep || null, partId:p.partId, ref:p.ref || null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || [])), adj:p.adj ? {...p.adj} : null, crop:p.crop ? {...p.crop} : null});
 const redoStack = [];
 function pushUndo(p, snap){ undoStack.push(snap || snapOf(p)); if (undoStack.length > 200) undoStack.shift(); redoStack.length = 0; }
 function undo(){ stepHistory(undoStack, redoStack, 'Není co vrátit', 'Vráceno'); }
 function redo(){ stepHistory(redoStack, undoStack, 'Není co opakovat', 'Znovu provedeno'); }
 // vezme stav z jednoho zásobníku, současný stav uloží do druhého (zpět ↔ vpřed)
 function stepHistory(from, to, emptyMsg, okMsg){
-  const u = from.pop(); if (!u){ toast(emptyMsg); return; }
-  const p = u.p, i = state.photos.indexOf(p); if (i < 0) return;
-  to.push(snapOf(p)); if (to.length > 200) to.shift();
-  const imgChanged = (p.rot || 0) !== u.rot || JSON.stringify(p.shapes || []) !== JSON.stringify(u.shapes) || JSON.stringify(p.adj || null) !== JSON.stringify(u.adj || null);
-  p.partId = u.partId; p.ref = u.ref || null; p.keep = u.keep; p.note = u.note; p.defect = u.defect; p.rot = u.rot; p.shapes = u.shapes; p.adj = u.adj || null;
-  if (imgChanged){ if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; } drawThumb(p); }
-  if (!passFilter(p)) setFilter('all');
-  go(i); toast(okMsg);
+  const u0 = from.pop(); if (!u0){ toast(emptyMsg); return; }
+  const list = u0.group || [u0], back = [];
+  let last = -1;
+  for (const u of list){
+    const p = u.p, i = state.photos.indexOf(p); if (i < 0) continue;
+    back.push(snapOf(p)); last = i;
+    const imgChanged = (p.rot || 0) !== u.rot || JSON.stringify(p.shapes || []) !== JSON.stringify(u.shapes) || JSON.stringify(p.adj || null) !== JSON.stringify(u.adj || null) || JSON.stringify(p.crop || null) !== JSON.stringify(u.crop || null);
+    p.partId = u.partId; p.ref = u.ref || null; p.keep = u.keep; p.note = u.note; p.defect = u.defect; p.rot = u.rot; p.shapes = u.shapes; p.adj = u.adj || null; p.crop = u.crop || null;
+    if (imgChanged){ if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; } drawThumb(p); }
+  }
+  to.push(u0.group ? {group:back} : back[0]); if (to.length > 200) to.shift();
+  if (last < 0) return;
+  if (u0.group){ renderAll(); toast(okMsg + ` (${list.length} fotek)`); scheduleSave(); return; }
+  if (!passFilter(state.photos[last])) setFilter('all');
+  go(last); toast(okMsg);
 }
 async function rotatePhoto(){
   const p = state.photos[state.idx]; if (!p) return;
@@ -1070,6 +1148,7 @@ async function rotatePhoto(){
   const rot = p.rot || 0, sw = rot === 90 || rot === 270;
   const H = sw ? bmp.width : bmp.height; bmp.close(); // výška v aktuální orientaci
   (p.shapes || []).forEach(sh => { [sh.x1, sh.y1] = [H - sh.y1, sh.x1]; [sh.x2, sh.y2] = [H - sh.y2, sh.x2]; });
+  if (p.crop){ const c = p.crop; p.crop = {x:1 - c.y - c.h, y:c.x, w:c.h, h:c.w}; }
   p.rot = (rot + 90) % 360;
   if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; }
   drawThumb(p); renderAll(); toast(p.rot ? `Otočeno o ${p.rot}°` : 'Původní orientace');
@@ -1085,7 +1164,7 @@ function renderThumb(p, i){
   let z = el.querySelector('.zd');
   if (p.defect){ if (!z){ z = document.createElement('span'); z.className = 'zd'; z.textContent = 'ZÁVADA'; el.appendChild(z); } } else if (z) z.remove();
   let dr = el.querySelector('.dr');
-  if ((p.shapes && p.shapes.length) || adjOn(p.adj)){ if (!dr){ dr = document.createElement('span'); dr.className = 'dr'; dr.textContent = '✎'; el.appendChild(dr); } } else if (dr) dr.remove();
+  if ((p.shapes && p.shapes.length) || adjOn(p.adj) || p.crop){ if (!dr){ dr = document.createElement('span'); dr.className = 'dr'; dr.textContent = '✎'; el.appendChild(dr); } } else if (dr) dr.remove();
   let n = el.querySelector('.nt');
   if (p.note){ if (!n){ n = document.createElement('span'); n.className = 'nt'; n.textContent = 'P'; el.appendChild(n); } n.title = p.note; }
   else if (n) n.remove();
@@ -1374,11 +1453,11 @@ const baseOf = (w, h) => Math.max(w, h) / 1000;
 // otočená fotka s vypálenou kresbou (v plném rozlišení)
 async function compositeCanvas(p){
   const bmp = await createImageBitmap(p.file);
-  let c = rotCanvas(bmp, p.rot || 0); bmp.close();
-  if (adjOn(p.adj)){ const a = document.createElement('canvas'); a.width = c.width; a.height = c.height; const x = a.getContext('2d'); x.filter = adjFilter(p.adj); x.drawImage(c, 0, 0); c = a; }
+  const c = rotCanvas(bmp, p.rot || 0); bmp.close();
+  applyAdj(c, p.adj);
   const ctx = c.getContext('2d'), base = baseOf(c.width, c.height);
   (p.shapes || []).forEach(sh => drawShape(ctx, sh, base));
-  return c;
+  return cropCanvas(c, p.crop);
 }
 // EXIF (APP1) originálu s orientací nastavenou na 1 (pixely jsou už otočené)
 async function exifOf(file){
@@ -1499,16 +1578,45 @@ async function processPhoto(p, newName, e){
 }
 async function openDraw(){
   const p = state.photos[state.idx]; if (!p) return;
-  dr.photo = p; dr.shapes = (p.shapes || []).map(x => ({...x})); dr.cur = null; dr.adj = {...ADJ0, ...(p.adj || {})}; fillAdj();
+  dr.photo = p; dr.shapes = (p.shapes || []).map(x => ({...x})); dr.cur = null; dr.adj = normAdj(p.adj); dr.crop = p.crop ? {...p.crop} : null; fillAdj();
   const b0 = await createImageBitmap(p.file); dr.bmp = rotCanvas(b0, p.rot || 0); b0.close();
-  const c = $('drCanvas'); c.width = dr.bmp.width; c.height = dr.bmp.height;
+  const c = $('drCanvas'); c.width = dr.bmp.width; c.height = dr.bmp.height; dr.base = null; updBase();
   setTool(dr.tool); renderColors(); $('dlgDraw').showModal(); redraw();
 }
 function redraw(){
   const c = $('drCanvas'), ctx = c.getContext('2d'), base = baseOf(c.width, c.height);
-  ctx.filter = adjFilter(dr.adj); ctx.drawImage(dr.bmp, 0, 0); ctx.filter = 'none';
+  ctx.drawImage(dr.base || dr.bmp, 0, 0);
   dr.shapes.forEach(sh => drawShape(ctx, sh, base));
-  if (dr.cur) drawShape(ctx, dr.cur, base);
+  if (dr.cur && dr.cur.t !== 'crop') drawShape(ctx, dr.cur, base);
+  const cr = dr.cur && dr.cur.t === 'crop' ? cropRect(dr.cur) : dr.crop ? {x:dr.crop.x*c.width, y:dr.crop.y*c.height, w:dr.crop.w*c.width, h:dr.crop.h*c.height} : null;
+  if (cr){
+    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.6)';
+    ctx.fillRect(0, 0, c.width, cr.y); ctx.fillRect(0, cr.y + cr.h, c.width, c.height - cr.y - cr.h);
+    ctx.fillRect(0, cr.y, cr.x, cr.h); ctx.fillRect(cr.x + cr.w, cr.y, c.width - cr.x - cr.w, cr.h);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2, base * 2.5); ctx.setLineDash([base*12, base*8]); ctx.strokeRect(cr.x, cr.y, cr.w, cr.h); ctx.restore();
+  }
+}
+// obdélník ořezu z tažení myší, s poměrem stran (na výšku se poměr otočí)
+function cropRect(cu){
+  const c = $('drCanvas'), r = +$('cropRatio').value;
+  let w = Math.abs(cu.x2 - cu.x1), h = Math.abs(cu.y2 - cu.y1);
+  if (r){ const rr = w >= h ? r : 1 / r; if (w / Math.max(1, h) > rr) h = w / rr; else w = h * rr; }
+  let x = cu.x2 < cu.x1 ? cu.x1 - w : cu.x1, y = cu.y2 < cu.y1 ? cu.y1 - h : cu.y1;
+  if (x < 0 || y < 0 || x + w > c.width || y + h > c.height){
+    const k = Math.min(1, (cu.x2 < cu.x1 ? cu.x1 : c.width - cu.x1) / w, (cu.y2 < cu.y1 ? cu.y1 : c.height - cu.y1) / h);
+    w *= k; h *= k; x = cu.x2 < cu.x1 ? cu.x1 - w : cu.x1; y = cu.y2 < cu.y1 ? cu.y1 - h : cu.y1;
+  }
+  return {x, y, w, h};
+}
+let baseRaf = 0;
+function updBase(){
+  cancelAnimationFrame(baseRaf);
+  baseRaf = requestAnimationFrame(() => {
+    if (!dr.bmp) return;
+    if (!adjOn(dr.adj)) dr.base = null;
+    else { const t = document.createElement('canvas'); t.width = dr.bmp.width; t.height = dr.bmp.height; t.getContext('2d').drawImage(dr.bmp, 0, 0); dr.base = applyAdj(t, dr.adj); }
+    redraw();
+  });
 }
 function setTool(t){ dr.tool = t; document.querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.t === t)); }
 function renderColors(){
@@ -1530,20 +1638,67 @@ $('drCanvas').addEventListener('pointerdown', e => {
 $('drCanvas').addEventListener('pointermove', e => { if (!dr.cur) return; [dr.cur.x2, dr.cur.y2] = canvasPt(e); redraw(); });
 $('drCanvas').addEventListener('pointerup', () => {
   if (!dr.cur) return;
+  if (dr.cur.t === 'crop'){
+    const c = $('drCanvas'), r = cropRect(dr.cur);
+    if (r.w > 20 && r.h > 20) dr.crop = {x:r.x / c.width, y:r.y / c.height, w:r.w / c.width, h:r.h / c.height};
+    dr.cur = null; redraw(); return;
+  }
   if (Math.hypot(dr.cur.x2 - dr.cur.x1, dr.cur.y2 - dr.cur.y1) > 3) dr.shapes.push(dr.cur);
   dr.cur = null; redraw();
 });
-function fillAdj(){ [['b','adjB'],['c','adjC'],['s','adjS']].forEach(([k, id]) => { $(id).value = dr.adj[k]; $(id + 'v').textContent = (dr.adj[k] > 100 ? '+' : '') + (dr.adj[k] - 100); }); }
-['adjB','adjC','adjS'].forEach(id => $(id).addEventListener('input', () => { dr.adj[id.slice(-1).toLowerCase()] = +$(id).value; fillAdj(); redraw(); }));
-$('adjReset').addEventListener('click', () => { dr.adj = {...ADJ0}; fillAdj(); redraw(); });
+function fillAdj(){ [['b','adjB'],['c','adjC'],['g','adjG'],['s','adjS']].forEach(([k, id]) => { $(id).value = dr.adj[k]; $(id + 'v').textContent = (dr.adj[k] > 100 ? '+' : '') + (dr.adj[k] - 100); });
+  $('adjAuto').classList.toggle('on', dr.adj.lo !== 0 || dr.adj.hi !== 255); }
+['adjB','adjC','adjG','adjS'].forEach(id => $(id).addEventListener('input', () => { dr.adj[id.slice(-1).toLowerCase()] = +$(id).value; fillAdj(); updBase(); }));
+$('adjReset').addEventListener('click', () => { dr.adj = {...ADJ0}; fillAdj(); updBase(); });
+$('adjAuto').addEventListener('click', () => { if (!dr.bmp) return; dr.adj = autoAdjFrom(dr.bmp); fillAdj(); updBase(); toast('Automatická optimalizace – doladit jde posuvníky'); });
+$('cropClear').addEventListener('click', () => { dr.crop = null; redraw(); });
+$('cropRatio').addEventListener('change', () => setTool('crop'));
+/* ---- hromadné úpravy tónů ---- */
+function bulkTargets(scope){
+  const cur = dr.photo;
+  if (scope === 'part') return cur.partId ? state.photos.filter(p => p.partId === cur.partId) : [cur];
+  if (scope === 'assigned') return state.photos.filter(p => p.partId);
+  return state.photos.slice();
+}
+$('adjBulk').addEventListener('click', () => {
+  const p = dr.photo, part = p.partId && partById(p.partId);
+  $('bkPart').textContent = part ? `${pad2(part.num)} ${part.name}, ${bulkTargets('part').length} fotek` : 'fotka není přiřazená – jen tato';
+  $('bkMsg').textContent = ''; $('bkGo').disabled = false; $('dlgBulk').showModal();
+});
+$('bkCancel').addEventListener('click', () => $('dlgBulk').close());
+$('dlgBulk').addEventListener('keydown', e => e.stopPropagation());
+$('bkGo').addEventListener('click', async () => {
+  const scope = document.querySelector('input[name=bkScope]:checked').value, what = document.querySelector('input[name=bkWhat]:checked').value;
+  const list = bulkTargets(scope), cur = dr.photo; if (!list.includes(cur)) list.push(cur);
+  $('bkGo').disabled = true;
+  // nejdřív uložit kresbu a ořez aktuální fotky z panelu
+  const group = list.map(p => snapOf(p));
+  cur.shapes = dr.shapes; cur.crop = dr.crop ? {...dr.crop} : null;
+  let n = 0;
+  for (const p of list){
+    let a;
+    if (what === 'same') a = {...dr.adj};
+    else if (what === 'reset') a = null;
+    else {
+      $('bkMsg').textContent = `Optimalizuji ${++n} / ${list.length}…`;
+      try { const b = await createImageBitmap(p.file, {resizeWidth:400, resizeQuality:'medium'}); a = autoAdjFrom(b); b.close(); } catch(e){ a = p.adj; }
+    }
+    p.adj = adjOn(a) ? a : null;
+    if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; }
+    drawThumb(p);
+  }
+  undoStack.push({group}); if (undoStack.length > 200) undoStack.shift(); redoStack.length = 0;
+  $('dlgBulk').close(); dr.bmp = null; dr.base = null; $('dlgDraw').close(); renderAll(); scheduleSave();
+  toast(`Úprava tónů použita na ${list.length} fotek (Ctrl+Z vrátí)`);
+});
 $('drUndo').addEventListener('click', () => { dr.shapes.pop(); redraw(); });
 $('drClear').addEventListener('click', () => { if (dr.shapes.length && confirm('Smazat celou kresbu?')){ dr.shapes = []; redraw(); } });
 function closeDraw(save){
   if (save){
-    const p = dr.photo; pushUndo(p); p.shapes = dr.shapes; p.adj = adjOn(dr.adj) ? {...dr.adj} : null; drawThumb(p);
+    const p = dr.photo; pushUndo(p); p.shapes = dr.shapes; p.adj = adjOn(dr.adj) ? {...dr.adj} : null; p.crop = dr.crop ? {...dr.crop} : null; drawThumb(p);
     if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; }
   }
-  dr.bmp = null;
+  dr.bmp = null; dr.base = null;
   $('dlgDraw').close(); renderAll();
 }
 $('drCancel').addEventListener('click', () => closeDraw(false));
@@ -1554,7 +1709,7 @@ $('dlgDraw').addEventListener('keydown', e => {
   if (e.target.type === 'range' && e.key.startsWith('Arrow')) return;
   const k = e.key.toLowerCase();
   if (e.ctrlKey && k === 'z'){ e.preventDefault(); dr.shapes.pop(); redraw(); return; }
-  const m = {r:'rect', e:'ellipse', l:'line', a:'arrow', t:'text'}[k];
+  const m = {r:'rect', e:'ellipse', l:'line', a:'arrow', t:'text', o:'crop'}[k];
   if (m && !e.ctrlKey){ e.preventDefault(); setTool(m); }
 });
 
@@ -1748,9 +1903,9 @@ function saveWork(){
   const k = workKey(); if (!k) return;
   const items = {};
   state.photos.forEach(p => {
-    if (!p.partId && !p.keep && !p.note && !p.defect && !p.rot && !(p.shapes && p.shapes.length) && !adjOn(p.adj)) return;
+    if (!p.partId && !p.keep && !p.note && !p.defect && !p.rot && !(p.shapes && p.shapes.length) && !adjOn(p.adj) && !p.crop) return;
     const part = p.partId && partById(p.partId);
-    items[p.name] = {keep:p.keep || null, partId:p.partId, ref:p.ref || null, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:p.shapes || [], adj:adjOn(p.adj) ? p.adj : null};
+    items[p.name] = {keep:p.keep || null, partId:p.partId, ref:p.ref || null, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:p.shapes || [], adj:adjOn(p.adj) ? p.adj : null, crop:p.crop || null};
   });
   if (!Object.keys(items).length){ try { localStorage.removeItem(k); } catch(e){} return; }
   lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, fields:state.fields, bridge:state.bridge, label:state.srcLabel, total:state.photos.length,
@@ -1788,7 +1943,7 @@ function restoreWork(auto){
   state.photos.forEach(p => {
     const it = w.items[p.name]; if (!it) return;
     const part = parts.find(x => x.id === it.partId) || parts.find(x => x.num === it.num && x.name === it.partName);
-    p.partId = part ? part.id : null; p.ref = part ? (it.ref || null) : null; p.keep = part ? null : (it.keep || null); p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || []; p.adj = it.adj || null; p.rot = it.rot || 0;
+    p.partId = part ? part.id : null; p.ref = part ? (it.ref || null) : null; p.keep = part ? null : (it.keep || null); p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || []; p.adj = it.adj || null; p.crop = it.crop || null; p.rot = it.rot || 0;
   });
   toast('Rozdělaná práce obnovena');
   scheduleSave();
@@ -1817,7 +1972,7 @@ function renderProjects(){
     body.appendChild(tr);
   });
 }
-function clearCurrent(){ state.photos.forEach(p => { p.partId = null; p.keep = null; p.note = ''; p.defect = false; p.rot = 0; p.shapes = []; p.adj = null; p.compUrl = null; }); state.photos.forEach(drawThumb); undoStack.length = 0; redoStack.length = 0; renderAll(); }
+function clearCurrent(){ state.photos.forEach(p => { p.partId = null; p.keep = null; p.note = ''; p.defect = false; p.rot = 0; p.shapes = []; p.adj = null; p.crop = null; p.compUrl = null; }); state.photos.forEach(drawThumb); undoStack.length = 0; redoStack.length = 0; renderAll(); }
 async function openProject(srcKey){
   const h = await idbGet('h:' + srcKey);
   if (!h){ alert('U této práce není uložené, kde fotky leží (je ze starší verze aplikace). Otevřete složku ručně, práce se nabídne k obnovení.'); return; }
