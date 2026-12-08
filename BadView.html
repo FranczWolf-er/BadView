@@ -615,7 +615,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.21'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.22'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1551,7 +1551,8 @@ const toJpeg = (c, q) => new Promise(r => c.toBlob(r, 'image/jpeg', q));
 /* ---- úpravy exportovaných kopií: text, zmenšení, komprese ---- */
 const LS_ED = 'fotoprohlidky.upravy.v1';
 const DEFAULT_ED = {txOn:false, txt:'', pos:'br', size:3, font:'Segoe UI', weight:700, color:'#ffffff', bg:'outline', rsOn:false, rsMode:'pct', pct:75, max:1920, cpOn:false, mode:'kb', kb:850, q:85, fmt:'orig'};
-let ed = (() => { try { return Object.assign({}, DEFAULT_ED, JSON.parse(lsGet(LS_ED)) || {}); } catch(e){ return {...DEFAULT_ED}; } })();
+// po spuštění aplikace jsou úpravy vždy vypnuté (bez úprav); zapamatují se jen jejich hodnoty (text, %, kB…)
+let ed = (() => { try { return Object.assign({}, DEFAULT_ED, JSON.parse(lsGet(LS_ED)) || {}, {txOn:false, rsOn:false, cpOn:false, fmt:'orig'}); } catch(e){ return {...DEFAULT_ED}; } })();
 const edActive = e => (e.txOn && e.txt.trim()) || e.rsOn || e.cpOn || (e.fmt && e.fmt !== 'orig');
 const fmtKB = b => b >= 1048576 ? (b/1048576).toFixed(1).replace('.', ',') + ' MB' : Math.round(b/1024) + ' kB';
 function edSummary(e){
@@ -2676,7 +2677,7 @@ function dateBat(list){
   for (const [name, ms] of list) L.push(`::T|${(BigInt(Math.round(ms)) * 10000n + 116444736000000000n).toString()}|${name}`);
   return new Blob([L.join('\r\n') + '\r\n'], {type:'application/octet-stream'});
 }
-$('exKeepDate').checked = lsGet(LS_KEEPDATE) !== '0';
+$('exKeepDate').checked = true; // výchozí: zachovat původní datum a čas (po spuštění vždy zapnuto)
 $('exKeepDate').addEventListener('change', () => lsSet(LS_KEEPDATE, $('exKeepDate').checked ? '1' : '0'));
 
 /* ---- cílová složka exportu ---- */
