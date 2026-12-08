@@ -612,7 +612,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.13'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.14'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1940,19 +1940,6 @@ const GUIDE = [
   </table>
   <p>* podle zadání &nbsp; ** jen v rozsahu, kde most přechází podjezd (např. jedno pole). Více položek může být na jednom snímku, pokud je čitelný. Ke kontrolní prohlídce se fotky nedělají.</p>
   <p><b>Na fotkách musí být vhodně uvedeno datum pořízení</b> – v BadView lze vepsat při exportu (Nastavit úpravy… → text se značkou {datum}).</p>`},
- { id:'info', title:'Základní info', html:`
-  <h3>Základní pojmy a povinnosti</h3>
-  <ul>
-   <li><b>Prohlídka</b> = vizuální šetření na místě, případně s jednoduchými nedestruktivními metodami (např. poklep). <b>Diagnostický průzkum</b> = zkoušky, obvykle navazuje na prohlídku.</li>
-   <li>Most se hodnotí ve dvou samostatných kategoriích: <b>spolehlivost</b> (stavební stav I–VII) a <b>bezpečnost provozu</b> (použitelnost 1–5). Hodnocení se zapisuje do mostního listu a evidence.</li>
-   <li><b>Osvědčení</b> = způsobilost k běžným prohlídkám; <b>Oprávnění</b> (MD) = k hlavním a mimořádným prohlídkám.</li>
-   <li>Běžné a hlavní prohlídky zajišťuje vlastník/správce; první hlavní objednatel stavby; podjezd správce komunikace pod mostem.</li>
-   <li>Povinnost prohlídek začíná povolením k užívání (předčasným užíváním) a trvá i při vyloučení z provozu.</li>
-   <li>Zprávu včetně návrhu opatření projednat s objednatelem bez zbytečného odkladu, hlavně při okamžitých opatřeních. Ohrožení bezpečnosti oznámit hned (vlastníkovi, policii, správci jiné komunikace či cizího zařízení).</li>
-   <li>Zpráva: identifikace mostu, zpracovatele a objednatele, podklady, popis a lokalizace závad, fotodokumentace; u hlavní a mimořádné i vývoj závad od minulé prohlídky a rozhodující prvky pro zatížitelnost.</li>
-   <li>Prohlídka ložisek: ČSN EN 1337-10. Související: ČSN 73 6220 (evidence), ČSN 73 6222 (zatížitelnost), TP 72 (diagnostika), TP 120, TP 216.</li>
-  </ul>
-  <p class="help" style="color:var(--muted)">Tuto kapitolu doplníme podle potřeby.</p>`},
 ];
 let guideTab = localStorage.getItem('bv_guideTab') || 'stav';
 function guidePx(k){ k = k === 'F' ? 'F' : 'E'; lsSet('bv_guidePx', k); const b = $('guideBody');
