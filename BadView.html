@@ -458,7 +458,9 @@ progress{width:100%}
       </table>
       <details class="hdet"><summary>Úpravy kopií při exportu</summary>
       <p class="help" style="margin:0">V okně exportu tlačítko „Nastavit úpravy…“: hromadně vepsat vlastní text (např. datum prohlídky, nebo značky {datum}, {cas}, {cast}, {nazev}), zmenšit rozlišení (delší strana v px) a komprimovat na nejvýše zadaný počet kB (výchozí 850 kB; tlačítko „Jako IrfanView“ nastaví 75 % a 850 kB) nebo na pevnou kvalitu a zvolit výstupní formát (JPG, PNG, WebP). Načíst jde JPG, PNG, WebP, BMP, GIF a AVIF (HEIC a RAW ne). Upravují se jen kopie, originály zůstanou beze změny a EXIF (datum pořízení) se do kopie přenese. Náhled jde proklikat přes všechny exportované fotky (◀ ▶ nebo šipky). U textu lze zvolit písmo a tloušťku. Nastavení se pamatuje.</p>
-      <p class="help" style="margin:6px 0 0"><b>Původní datum a čas souborů:</b> prohlížeč ho kopiím nastavit neumí. Při exportu se proto do cílové složky přidá „Obnovit datum fotek.bat“; po spuštění dvojklikem nastaví všem kopiím datum a čas originálů a sám se smaže. Lze vypnout zaškrtávátkem v okně exportu.</p>
+      </details>
+      <details class="hdet"><summary>Původní datum a čas souborů</summary>
+      <p class="help" style="margin:0">Prohlížeč ho kopiím nastavit neumí. Při exportu se proto do cílové složky přidá „Obnovit datum fotek.bat“; po spuštění dvojklikem nastaví všem kopiím datum a čas originálů a sám se smaže. Lze vypnout zaškrtávátkem v okně exportu.</p>
       </details>
     </div>
     <div class="foot"><span class="sp"></span><button id="helpClose" class="primary">Zavřít</button></div>
@@ -614,7 +616,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.16'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.17'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
