@@ -615,7 +615,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.19'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.20'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -2643,7 +2643,10 @@ $('edCancel').addEventListener('click', () => $('dlgEdit').close());
 $('edSave').addEventListener('click', () => {
   ed = readEdForm(); lsSet(LS_ED, JSON.stringify(ed)); $('dlgEdit').close(); renderEdSum(); toast('Úpravy kopií uloženy');
 });
-$('dlgEdit').addEventListener('close', () => { edSeq++; if (edUrl){ URL.revokeObjectURL(edUrl); edUrl = null; } $('edImg').src = ''; });
+$('dlgEdit').addEventListener('close', () => { edSeq++; if (edUrl){ URL.revokeObjectURL(edUrl); edUrl = null; } $('edImg').src = '';
+  // po zavření úprav vrátit fokus do okna exportu, aby hned fungovaly klávesy (Space, E)
+  if ($('dlgExport').open){ $('dlgExport').tabIndex = -1; $('dlgExport').focus({preventScroll:true}); }
+});
 $('dlgExport').addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   if (e.key === ' '){ e.preventDefault(); $('dlgExport').close(); return; }
