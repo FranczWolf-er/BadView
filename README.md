@@ -2,6 +2,10 @@
 
 Jednosouborová HTML aplikace na výběr a pojmenování fotek z prohlídek mostů, propustků a dalších konstrukcí. Nic se neinstaluje a nepotřebuje server.
 
+## Verze
+
+Aktuální verze je **2.0** (matrice CEV a upřesnění). Číslo verze je v hlavičce nápovědy (`?`). Drobné úpravy se číslují 2.1, 2.2…
+
 ## Spuštění
 
 Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Edge** (jiné prohlížeče neumí pracovat se složkami).
@@ -19,6 +23,7 @@ Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Ed
 |---|---|
 | číslo části + `Enter` | přiřadit fotku k části (např. `74` `Enter` = Vozovka) |
 | klik na část v seznamu | přiřadit fotku k části |
+| 3 číslice + `Enter` | část + upřesnění (např. `063` = část 06 OP1, upřesnění 3 dřík → „OP1 - drik“; jde i `6.3`) |
 | `←` `→` | předchozí / další fotka |
 | `N` | poznámka k fotce (např. závada), `Enter` uloží |
 | `Delete` | zrušit přiřazení |
@@ -29,6 +34,7 @@ Stáhněte `BadView.html` a otevřete ho v **Google Chrome** nebo **Microsoft Ed
 | `P` | jen přiřazené fotky (znovu P = vše) |
 | `E` | export (v okně exportu E spustí kopírování) |
 | `Ctrl+Z` | vrátit poslední akci (přiřazení, odebrání, poznámka, závada, otočení, kresba) |
+| `Ctrl+Y` / `Ctrl+Shift+Z` | znovu provést vrácenou akci |
 | `?` | nápověda se všemi klávesovými zkratkami |
 | `R` | otočit fotku o 90° (projeví se v exportované kopii) |
 | `F` | zobrazit jen fotky části aktuální fotky (znovu F = vše) |
@@ -103,3 +109,9 @@ Počet polí se zadává v pravém panelu („Polí“). U 3 polí tak matrice m
 **Schéma mostu** (tlačítko Schéma nebo klávesa S) nakreslí opěry, pilíře a pole podle počtu polí. Pod každou podpěrou zapnete, co na ní je (L ložiska, Př příčník, Z závěr), a matrice se podle toho upraví. Zelené prvky už mají přiřazené fotky.
 
 Typy ze souboru nahradí stejnojmenné typy, ostatní zůstanou. Řádky s `#` se ignorují. `matrice.txt` obsahuje výchozí matrice, starší `matrice.json` jde načíst taky.
+
+## Matrice CEV a upřesnění
+
+Vedle původních matric jsou typy **Most (CEV)**, **Most klenbový (CEV)**, **Most ekodukt (CEV)**, **Propustek (CEV)** a **PHS (CEV)**. Části jsou seřazené a obarvené podle kategorií systému CEV (Pohledy, 1 Spodní stavba, 2.1 NK, 2.2 Ložiska, 2.3 Závěry, 2.4 Čelní zdi a přesypávka, 3 Svršek, 4 Vybavení, 5 Další části).
+
+Část říká *kde* (OP1, P2, NK pole 1), upřesnění *co* (dřík, úložný práh, vpravo…). Sady upřesnění: vlastní sada části, jinak sada skupiny, jinak společná sada typu. V `matrice.txt` se zapisují řádkem `+ 1 vpravo | 2 vlevo | …` pod `[typ]`, `== skupinu` nebo část. Do názvu souboru se upřesnění přidá za název části, nebo tam, kde je ve formátu značka `{upr}`.
