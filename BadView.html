@@ -451,7 +451,7 @@ progress{width:100%}
         <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>vrátit poslední akci</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>znovu provést vrácenou akci (také Ctrl+Shift+Z)</td></tr>
         <tr><td><kbd>K</kbd></td><td>příloha E: obvyklé závady podle stavebního stavu (beton, zdivo, ocel, dřevo, spodní stavba, NK, ložiska, závěry, svršek)</td></tr>
-        <tr><td><kbd>H</kbd></td><td>příručka k ČSN 73 6221: stavební stavy, použitelnost, druhy prohlídek, termíny (s výpočtem dalšího termínu), naléhavost, fotodokumentace</td></tr>
+        <tr><td><kbd>H</kbd></td><td>příručka k ČSN 73 6221: stavební stavy, příklady závad, použitelnost, termíny (s výpočtem dalšího termínu), naléhavost, fotodokumentace</td></tr>
         <tr><td><kbd>?</kbd></td><td>tato nápověda</td></tr>
         <tr><td>klik do fotky</td><td>přiblížit / oddálit</td></tr>
       </table>
@@ -612,7 +612,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.12'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.13'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1874,19 +1874,6 @@ const GUIDE = [
    <tr><td class="st s7">5</td><td>nepoužitelný</td><td>okamžitě uzavřít most nebo jeho část do odstranění závad</td></tr>
   </table>
   <p>Příklady závad (vozovka, zábradlí, svodidla, závěry, odvodnění, cizí zařízení…): příloha F normy, viz záložka „Příklady závad (K)“; obvyklá okamžitá opatření: příloha A.</p>`},
- { id:'druhy', title:'Druhy prohlídek', html:`
-  <h3>Druhy prohlídek</h3>
-  <table>
-   <tr><th>Prohlídka</th><th>K čemu / kdy</th><th>Kdo</th></tr>
-   <tr><td class="st">Běžná</td><td>pravidelný dozor nad stavem a bezpečností, podklad pro údržbu. Kontrola označení a mostního listu (značky zatížitelnosti), celkový stav všech částí vč. vybavení, plnění opatření, návrh opatření (nejvýš na 1 rok). Stav se <i>neklasifikuje</i>.</td><td>držitel Osvědčení</td></tr>
-   <tr><td class="st">Hlavní</td><td>podrobná kontrola všech částí „na dosah ruky“, porovnání s minulými prohlídkami, hodnocení stavu a použitelnosti, návrh opatření, <b>stanovení termínu další hlavní prohlídky</b> (příp. běžných).</td><td>držitel Oprávnění</td></tr>
-   <tr><td class="st">První hlavní</td><td>nový most nebo most po obnově před uvedením do provozu (může být po etapách); má se jí účastnit správce.</td><td>držitel Oprávnění</td></tr>
-   <tr><td class="st">Mimořádná</td><td>po povodni, ledu, zemětřesení, nehodě s poškozením NK/podpěr, sesuvu, důlních vlivech, nebezpečném oslabení (koroze, hniloba, trhliny), nebezpečných jevech za jízdy (závěry, ložiska, kmitání), nadměrné přepravě, před koncem záruky, na žádost vlastníka.</td><td>držitel Oprávnění</td></tr>
-   <tr><td class="st">Kontrolní</td><td>dozor nad kvalitou a termíny běžných a hlavních prohlídek a plněním opatření; podle potřeby, bez fotek.</td><td>dozorový orgán</td></tr>
-   <tr><td class="st">Technická</td><td>zjištění skutečného stavu, např. pro přejímku; na žádost vlastníka, správce stavby nebo zhotovitele.</td><td>–</td></tr>
-   <tr><td class="st">Podjezdu</td><td>stav a bezpečnost provozu na komunikaci pod mostem cizího vlastníka; nenahrazuje prohlídku mostu.</td><td>správce podjezdu</td></tr>
-  </table>
-  <p>Prohlídky se konají i když je most mimo provoz. Zatěžovací zkouška až po kladném závěru hlavní/mimořádné prohlídky (doporučeno max. 1 měsíc předem).</p>`},
  { id:'term', title:'Termíny', html:`
   <h3>Výpočet dalšího termínu</h3>
   <div class="calc">
