@@ -615,7 +615,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.22'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.23'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -2629,6 +2629,12 @@ function edStep(d){ if (edPlan.length < 2) return; edI = (edI + d + edPlan.lengt
 $('edPrevBtn').addEventListener('click', () => edStep(-1));
 $('edNextBtn').addEventListener('click', () => edStep(1));
 $('dlgEdit').addEventListener('input', edPreview);
+// nastavení vkládaného textu (písmo, velikost, barva, podklad, poloha, text) se ukládá hned při změně, i bez tlačítka Uložit
+$('dlgEdit').addEventListener('change', () => {
+  try { const f = readEdForm(), old = JSON.parse(lsGet(LS_ED) || '{}') || {};
+    ['txt','pos','size','font','weight','color','bg'].forEach(k => { old[k] = f[k]; ed[k] = f[k]; });
+    lsSet(LS_ED, JSON.stringify(old)); } catch(e){}
+});
 $('dlgEdit').addEventListener('change', edPreview);
 $('dlgEdit').addEventListener('keydown', e => {
   e.stopPropagation();
