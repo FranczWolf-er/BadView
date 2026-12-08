@@ -405,7 +405,7 @@ progress{width:100%}
       <button id="drUndo" title="Ctrl+Z">Zpět</button>
       <button id="drClear">Smazat vše</button>
       <button id="drCancel">Zrušit</button>
-      <button id="drOk" class="primary">Hotovo</button>
+      <button id="drOk" class="primary" title="Enter">Hotovo (Enter)</button>
     </div>
     <div class="foot drAdj" style="border-top:0;border-bottom:1px solid var(--line);padding-top:6px;padding-bottom:6px">
       <b>Úprava fotky</b>
@@ -448,11 +448,11 @@ progress{width:100%}
         <tr><td><kbd>C</kbd></td><td>porovnat se stejnou částí (← → jiná fotka, 1 / 2 odebrat levou / pravou z části, Esc konec)</td></tr>
         <tr><td><kbd>S</kbd></td><td>schéma mostu (nastavení podpěr pro matrici)</td></tr>
         <tr><td><kbd>R</kbd></td><td>otočit fotku o 90°</td></tr>
-        <tr><td><kbd>D</kbd></td><td>kreslení do fotky (R rámeček, E elipsa, L čára, A šipka, T text, O ořez, Ctrl+Z zpět) a úprava fotky: Automaticky, jas, kontrast, stíny, sytost, „Použít na více fotek…“</td></tr>
+        <tr><td><kbd>D</kbd></td><td>kreslení do fotky (R rámeček, E elipsa, L čára, A šipka, T text, O ořez, Ctrl+Z zpět, Enter uloží a zavře) a úprava fotky: Automaticky, jas, kontrast, stíny, sytost, „Použít na více fotek…“</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>vrátit poslední akci</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>znovu provést vrácenou akci (také Ctrl+Shift+Z)</td></tr>
         <tr><td><kbd>K</kbd></td><td>příklady závad: podle stavebního stavu (příloha E) a podle použitelnosti (příloha F)</td></tr>
-        <tr><td><kbd>H</kbd></td><td>příručka k ČSN 73 6221: stavební stavy, příklady závad, použitelnost, termíny (s výpočtem dalšího termínu), fotodokumentace</td></tr>
+        <tr><td><kbd>H</kbd></td><td>otevřít / zavřít příručku k ČSN 73 6221: stavební stavy, příklady závad, použitelnost, termíny (s výpočtem dalšího termínu), fotodokumentace</td></tr>
         <tr><td><kbd>?</kbd></td><td>tato nápověda</td></tr>
         <tr><td>klik do fotky</td><td>přiblížit / oddálit</td></tr>
       </table>
@@ -473,7 +473,7 @@ progress{width:100%}
     <h2>Příručka – prohlídky mostů PK <span style="float:right;font-weight:400;font-size:13px;opacity:.7">stručně podle ČSN 73 6221 (2018)</span></h2>
     <div class="gtabs" id="guideTabs"></div>
     <div class="body" id="guideBody"></div>
-    <div class="foot"><span class="help" style="margin:0;color:var(--muted);font-size:12px">Jen orientační shrnutí vlastními slovy, závazné je znění normy.</span><span class="sp"></span><button id="guideClose" class="primary">Zavřít</button></div>
+    <div class="foot"><span class="help" style="margin:0;color:var(--muted);font-size:12px">Jen orientační shrnutí vlastními slovy, závazné je znění normy.</span><span class="sp"></span><button id="guideClose" class="primary">Zavřít (H)</button></div>
   </div>
 </dialog>
 
@@ -615,7 +615,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.20'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.21'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1795,6 +1795,7 @@ $('dlgDraw').addEventListener('keydown', e => {
   if (e.target.type === 'range' && e.key.startsWith('Arrow')) return;
   const k = e.key.toLowerCase();
   if (e.ctrlKey && k === 'z'){ e.preventDefault(); dr.shapes.pop(); redraw(); return; }
+  if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.shiftKey && !(e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox')){ e.preventDefault(); closeDraw(true); return; }
   const m = {r:'rect', e:'ellipse', l:'line', a:'arrow', t:'text', o:'crop'}[k];
   if (m && !e.ctrlKey){ e.preventDefault(); setTool(m); }
 });
@@ -1987,6 +1988,10 @@ function openGuide(tab){ guideShow(tab || guideTab); $('dlgGuide').showModal(); 
 $('guideTabs').addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (b) guideShow(b.dataset.g); });
 $('btnGuide').addEventListener('click', e => { e.target.blur(); openGuide(); });
 $('guideClose').addEventListener('click', () => $('dlgGuide').close());
+document.addEventListener('keydown', e => {
+  if (!$('dlgGuide').open || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.altKey && !e.metaKey){ e.preventDefault(); e.stopImmediatePropagation(); $('dlgGuide').close(); }
+});
 $('btnHelp').addEventListener('click', e => { e.target.blur(); $('dlgHelp').showModal(); });
 $('helpClose').addEventListener('click', () => $('dlgHelp').close());
 $('btnDraw').addEventListener('click', e => { e.target.blur(); openDraw(); });
