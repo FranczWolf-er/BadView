@@ -52,6 +52,18 @@ header .sp{flex:1}
 .sw{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
 .th .dr{position:absolute;right:2px;bottom:2px;background:var(--accent);color:#06121f;font-size:11px;font-weight:700;padding:0 4px;border-radius:3px}
+#schema{background:var(--panel);border-top:1px solid var(--line);padding:4px 8px 2px}
+#schema[hidden]{display:none}
+#schema svg{width:100%;height:190px;display:block;user-select:none}
+#schema .el{cursor:default;fill:#4a525d;stroke:#8a939f;stroke-width:1.5}
+#schema .el.has{fill:#2f8f62}
+#schema .el.cur{stroke:#ffd21f;stroke-width:4}
+#schema text{fill:var(--text);font:13px Segoe UI,sans-serif;pointer-events:none}
+#schema .tog{cursor:pointer}
+#schema .tog rect{fill:var(--bg);stroke:var(--line)}
+#schema .tog.on rect{fill:var(--accent);stroke:var(--accent)}
+#schema .tog.on text{fill:#06121f}
+#schema .tog text{font-size:11px;font-weight:600}
 #imgwrap.zoom{overflow:auto;display:block}
 #imgwrap.zoom img{max-width:none;max-height:none;cursor:zoom-out}
 #empty{color:var(--muted);text-align:center;padding:40px;max-width:560px}
@@ -206,6 +218,7 @@ progress{width:100%}
   <button id="btnFiles" class="primary" title="Otevře okno se soubory, kde jsou vidět náhledy. Vyberte fotky myší s Ctrl nebo Shift.">Otevřít (O)</button>
   <button id="btnTake" title="Převezme současné názvy nepřiřazených fotek (už přejmenované fotky). Jednotlivě klávesou V.">Převzít</button>
   <button id="btnFormat">Formát názvu</button>
+  <button id="btnSchema" title="Schéma mostu">Schéma (S)</button>
   <button id="btnDraw" disabled>Kreslit (D)</button>
   <button id="btnExport" disabled>Export (E)</button>
   <button id="btnGuide" title="Příručka k ČSN 73 6221 – stavy, prohlídky, termíny (H)">Příručka (H)</button>
@@ -246,6 +259,10 @@ progress{width:100%}
         <figure><img id="cmpA" alt=""><figcaption><span id="cmpCapA"></span> <button id="cmpRemA" style="padding:2px 8px;font-size:12px">Odebrat z části (1)</button></figcaption></figure>
         <figure><img id="cmpB" alt=""><figcaption><span id="cmpCapB"></span> <button id="cmpRemB" style="padding:2px 8px;font-size:12px">Odebrat z části (2)</button></figcaption></figure>
       </div>
+    </div>
+    <div id="schema" hidden>
+      <div class="help"><span style="float:right;margin-left:12px">zelená = má fotky · žlutý okraj = aktuální fotka</span>Schéma mostu: pod podpěrou zapněte, co na ní je: <b>L</b> ložiska, <b>Př</b> příčník, <b>Z</b> závěr. Matrice se podle toho upraví.</div>
+      <div id="schemaScroll" style="overflow-x:auto;overflow-y:hidden"><svg id="schemaSvg" viewBox="0 0 1000 190" preserveAspectRatio="xMidYMid meet"></svg></div>
     </div>
     <div id="info">
       <div style="grid-column:1/-1;display:flex;gap:8px;align-items:center;margin-bottom:4px">
@@ -305,7 +322,7 @@ progress{width:100%}
       <table><thead><tr><th style="width:60px">Barva</th><th>Název skupiny</th><th>Začíná od části</th><th>Upřesnění skupiny</th><th style="width:40px"></th></tr></thead><tbody id="mxGroups"></tbody></table>
       <p><button id="mxAddGroup">+ Přidat skupinu</button></p>
       <p id="mxErr" class="err"></p>
-      <p class="help"><b>Proměnný počet polí:</b> v názvu části můžete použít <b>{P}</b> (řádek se zopakuje pro každý pilíř P2, P3…), <b>{pole}</b> (zopakuje se pro každé pole 1, 2…), <b>{OPk}</b> (koncová opěra, např. OP4 u 3 polí) a <b>{loz}</b>, <b>{pric}</b>, <b>{zav}</b> (zopakuje se pro podpěry s ložisky, příčníkem nebo závěrem – ložiska u každé podpěry, příčník a závěr u opěr). Počet polí se pak zadává v pravém panelu a části se očíslují průběžně.</p>
+      <p class="help"><b>Proměnný počet polí:</b> v názvu části můžete použít <b>{P}</b> (řádek se zopakuje pro každý pilíř P2, P3…), <b>{pole}</b> (zopakuje se pro každé pole 1, 2…), <b>{OPk}</b> (koncová opěra, např. OP4 u 3 polí) a <b>{loz}</b>, <b>{pric}</b>, <b>{zav}</b> (zopakuje se pro každou podpěru, která má ve schématu mostu ložiska, příčník nebo závěr). Počet polí se pak zadává v pravém panelu a části se očíslují průběžně.</p>
       <p class="help"><b>Upřesnění:</b> sada se píše jako <b>1 vpravo | 2 vlevo | 3 drik</b>. Platí vlastní sada části, jinak sada skupiny, jinak společná sada typu. Fotku pak přiřadíte třemi číslicemi (063 = část 06 + upřesnění 3) a do názvu se přidá „ - drik“.</p>
       <p class="help">Číslo určuje jen pořadí části. Novou část vložíte mezi jiné tak, že jí dáte číslo, kam patří (např. 12), a pak kliknete na „Přečíslovat popořadě“. Fotky se ve výsledku číslují průběžně 01, 02, 03… Diakritiku můžete psát, při exportu se odstraní.</p>
     </div>
@@ -426,6 +443,7 @@ progress{width:100%}
         <tr><td><kbd>E</kbd></td><td>export (v okně exportu E spustí kopírování)</td></tr>
         <tr><td><kbd>F</kbd></td><td>jen fotky části aktuální fotky (znovu F = vše)</td></tr>
         <tr><td><kbd>C</kbd></td><td>porovnat se stejnou částí (← → jiná fotka, 1 / 2 odebrat levou / pravou z části, Esc konec)</td></tr>
+        <tr><td><kbd>S</kbd></td><td>schéma mostu (nastavení podpěr pro matrici)</td></tr>
         <tr><td><kbd>R</kbd></td><td>otočit fotku o 90°</td></tr>
         <tr><td><kbd>D</kbd></td><td>kreslení do fotky (R rámeček, E elipsa, L čára, A šipka, T text, O ořez, Ctrl+Z zpět) a úprava fotky: Automaticky, jas, kontrast, stíny, sytost, „Použít na více fotek…“</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>vrátit poslední akci</td></tr>
@@ -592,7 +610,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.8'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.7'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1368,6 +1386,9 @@ function renderRefBox(p, q){
 }
 function renderAll(){
   scheduleSave();
+  $('btnSchema').style.display = isTemplated(curType()) ? '' : 'none';
+  if (!isTemplated(curType())) $('schema').hidden = true;
+  if (!$('schema').hidden) renderSchema();
   $('fieldsBox').style.display = isTemplated(curType()) ? '' : 'none'; if (document.activeElement !== $('fields')) $('fields').value = state.fields;
   renderViewer(); renderSide(); renderFltPart();
   state.photos.forEach(renderThumb);
@@ -2027,6 +2048,58 @@ $('fields').addEventListener('change', e => {
 });
 $('fields').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); e.stopPropagation(); });
 
+/* ================== Schéma mostu ================== */
+function toggleSchema(){
+  if (!isTemplated(curType())){ toast('Schéma je jen u typu s počtem polí (Most).', true); return; }
+  $('schema').hidden = !$('schema').hidden; renderAll();
+}
+$('btnSchema').addEventListener('click', e => { e.target.blur(); toggleSchema(); });
+$('schemaScroll').addEventListener('wheel', e => { const el = e.currentTarget; if (el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)){ el.scrollLeft += e.deltaY; e.preventDefault(); } }, {passive:false});
+function renderSchema(){
+  const n = state.fields, sups = supportsOf(n), parts = curParts();
+  const counts = {}; state.photos.forEach(p => { if (p.partId) counts[p.partId] = (counts[p.partId] || 0) + 1; });
+  const cp = state.photos[state.idx], curId = cp && cp.partId;
+  const byName = nm => parts.find(p => p.name === nm);
+  const cls = nm => { const p = byName(nm); return 'el' + (p && counts[p.id] ? ' has' : '') + (p && p.id === curId ? ' cur' : ''); };
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const W = Math.max(1000, 160 + n * 120), x0 = 80, x1 = W - 80;
+  $('schemaSvg').setAttribute('viewBox', `0 0 ${W} 190`); $('schemaSvg').style.width = W > 1000 ? W + 'px' : '100%';
+  const xs = sups.map((s, i) => x0 + (x1 - x0) * i / (sups.length - 1));
+  let g = '';
+  // pole (nosná konstrukce)
+  for (let k = 1; k <= n; k++){
+    const a = xs[k-1], b = xs[k], nm = 'NK pole ' + k;
+    g += `<rect class="${cls(nm)}" data-part="${esc(nm)}" x="${a - (k === 1 ? 30 : 0)}" y="40" width="${b - a + (k === 1 ? 30 : 0) + (k === n ? 30 : 0)}" height="18"><title>${esc(nm)}</title></rect>`;
+    g += `<text x="${(a + b) / 2}" y="34" text-anchor="middle">pole ${k}</text>`;
+  }
+  sups.forEach((su, i) => {
+    const x = xs[i], f = supFlags(su, state.bridge);
+    if (su.abut) g += `<polygon class="${cls(su.name)}" data-part="${su.name}" points="${x-34},74 ${x+34},74 ${x+(i ? 46 : 22)},140 ${x-(i ? 22 : 46)},140"><title>${su.name}</title></polygon>`;
+    else g += `<rect class="${cls(su.name)}" data-part="${su.name}" x="${x-12}" y="74" width="24" height="66"><title>${su.name}</title></rect>`;
+    if (f.loz){ const nm = 'Loziska ' + su.name; g += `<rect class="${cls(nm)}" data-part="${esc(nm)}" x="${x-14}" y="60" width="28" height="12" rx="3"><title>${esc(nm)}</title></rect>`; }
+    if (f.pric){ const nm = 'NK pricnik ' + su.name; g += `<rect class="${cls(nm)}" data-part="${esc(nm)}" x="${x-8}" y="43" width="16" height="12"><title>${esc(nm)}</title></rect>`; }
+    if (f.zav){ const nm = 'MDZ ' + su.name; g += `<polygon class="${cls(nm)}" data-part="${esc(nm)}" points="${x-9},16 ${x+9},16 ${x+4},38 ${x-4},38"><title>${esc(nm)} (závěr)</title></polygon>`; }
+    g += `<text x="${x}" y="158" text-anchor="middle" style="font-weight:600">${su.name}</text>`;
+    [['loz','L'],['pric','Př'],['zav','Z']].forEach(([k, lab], j) => {
+      const tx = x - 39 + j * 27;
+      g += `<g class="tog${f[k] ? ' on' : ''}" data-tog="${su.id}:${k}"><title>${({loz:'ložiska',pric:'příčník',zav:'závěr'})[k]}</title><rect x="${tx}" y="166" width="24" height="18" rx="4"/><text x="${tx + 12}" y="179" text-anchor="middle">${lab}</text></g>`;
+    });
+  });
+  $('schemaSvg').innerHTML = g;
+}
+$('schemaSvg').addEventListener('click', e => {
+  const tg = e.target.closest('[data-tog]');
+  if (tg){
+    const [id, k] = tg.dataset.tog.split(':');
+    const su = supportsOf(state.fields).find(s => s.id === id);
+    const nb = JSON.parse(JSON.stringify(state.bridge)); nb[id] = Object.assign(supFlags(su, state.bridge), {[k]: !supFlags(su, state.bridge)[k]});
+    const next = expandParts(curType(), state.fields, nb);
+    const lost = state.photos.filter(p => p.partId && !next.find(x => x.id === p.partId));
+    if (lost.length && !confirm(`${lost.length} fotek je přiřazeno k této části a přijdou o přiřazení. Pokračovat?`)) return;
+    lost.forEach(p => p.partId = null);
+    state.bridge = nb; partsVer++; renderAll(); return;
+  }
+});
 
 /* ================== Převzetí názvu ================== */
 function takeOver(p){ p.keep = p.name.replace(/\.[^.]+$/, ''); p.partId = null; }
@@ -2085,6 +2158,7 @@ document.addEventListener('keydown', e => {
     case '?': e.preventDefault(); $('dlgHelp').showModal(); break;
     case 'h': case 'H': e.preventDefault(); openGuide(); break;
     case 'k': case 'K': e.preventDefault(); openGuide('prilE'); break;
+    case 's': case 'S': e.preventDefault(); toggleSchema(); break;
     case 'r': case 'R': e.preventDefault(); rotatePhoto(); break;
     case 'd': case 'D': e.preventDefault(); openDraw(); break;
     case 'c': case 'C': e.preventDefault(); compareToggle(); break;
