@@ -151,6 +151,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 #dlgGuide .ptab td:first-child{font-weight:600;min-width:150px}
 #dlgGuide .pnav{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px;position:sticky;top:-12px;background:var(--panel);padding:4px 0;z-index:1}
 #dlgGuide .pnav button{padding:3px 8px;font-size:12px}
+.hdet{margin:14px 0 0}.hdet>summary{font-size:14px;font-weight:600;cursor:pointer;margin-bottom:4px}
 #dlgGuide .pxsw{display:inline-flex;margin:0 0 10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 #dlgGuide .pxsw button{border:0;border-radius:0;padding:6px 14px;font-weight:600}
 #dlgGuide .pxsw button.on{background:var(--accent);color:#06121f}
@@ -450,14 +451,15 @@ progress{width:100%}
         <tr><td><kbd>D</kbd></td><td>kreslení do fotky (R rámeček, E elipsa, L čára, A šipka, T text, O ořez, Ctrl+Z zpět) a úprava fotky: Automaticky, jas, kontrast, stíny, sytost, „Použít na více fotek…“</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>vrátit poslední akci</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>znovu provést vrácenou akci (také Ctrl+Shift+Z)</td></tr>
-        <tr><td><kbd>K</kbd></td><td>příloha E: obvyklé závady podle stavebního stavu (beton, zdivo, ocel, dřevo, spodní stavba, NK, ložiska, závěry, svršek)</td></tr>
+        <tr><td><kbd>K</kbd></td><td>příklady závad: podle stavebního stavu (příloha E) a podle použitelnosti (příloha F)</td></tr>
         <tr><td><kbd>H</kbd></td><td>příručka k ČSN 73 6221: stavební stavy, příklady závad, použitelnost, termíny (s výpočtem dalšího termínu), fotodokumentace</td></tr>
         <tr><td><kbd>?</kbd></td><td>tato nápověda</td></tr>
         <tr><td>klik do fotky</td><td>přiblížit / oddálit</td></tr>
       </table>
-      <h3 style="font-size:14px;margin:14px 0 4px">Úpravy kopií při exportu</h3>
+      <details class="hdet"><summary>Úpravy kopií při exportu</summary>
       <p class="help" style="margin:0">V okně exportu tlačítko „Nastavit úpravy…“: hromadně vepsat vlastní text (např. datum prohlídky, nebo značky {datum}, {cas}, {cast}, {nazev}), zmenšit rozlišení (delší strana v px) a komprimovat na nejvýše zadaný počet kB (výchozí 850 kB; tlačítko „Jako IrfanView“ nastaví 75 % a 850 kB) nebo na pevnou kvalitu a zvolit výstupní formát (JPG, PNG, WebP). Načíst jde JPG, PNG, WebP, BMP, GIF a AVIF (HEIC a RAW ne). Upravují se jen kopie, originály zůstanou beze změny a EXIF (datum pořízení) se do kopie přenese. Náhled jde proklikat přes všechny exportované fotky (◀ ▶ nebo šipky). U textu lze zvolit písmo a tloušťku. Nastavení se pamatuje.</p>
       <p class="help" style="margin:6px 0 0"><b>Původní datum a čas souborů:</b> prohlížeč ho kopiím nastavit neumí. Při exportu se proto do cílové složky přidá „Obnovit datum fotek.bat“; po spuštění dvojklikem nastaví všem kopiím datum a čas originálů a sám se smaže. Lze vypnout zaškrtávátkem v okně exportu.</p>
+      </details>
     </div>
     <div class="foot"><span class="sp"></span><button id="helpClose" class="primary">Zavřít</button></div>
   </div>
@@ -612,7 +614,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.15'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.16'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
