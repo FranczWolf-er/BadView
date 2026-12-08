@@ -151,6 +151,9 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 #dlgGuide .ptab td:first-child{font-weight:600;min-width:150px}
 #dlgGuide .pnav{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px;position:sticky;top:-12px;background:var(--panel);padding:4px 0;z-index:1}
 #dlgGuide .pnav button{padding:3px 8px;font-size:12px}
+#dlgGuide .pxsw{display:inline-flex;margin:0 0 10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#dlgGuide .pxsw button{border:0;border-radius:0;padding:6px 14px;font-weight:600}
+#dlgGuide .pxsw button.on{background:var(--accent);color:#06121f}
 #dlgGuide .body h3[id]{scroll-margin-top:44px}
 .s1,.s2,.s3{color:var(--ok)} .s4{color:var(--warn)} .s5,.s6,.s7{color:var(--bad)}
 dialog::backdrop{background:rgba(0,0,0,.6)}
@@ -609,7 +612,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.11'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.12'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1815,10 +1818,12 @@ const GUIDE = [
   <p><b>α</b> = obvyklý součinitel stavebního stavu pro odhad zatížitelnosti: V = α · V<sub>bez závad</sub>. Odhad (značka <b>OD</b>) platí nejdéle do další hlavní prohlídky; výpočet podle ČSN 73 6222 tím není vyloučen.</p>
 `},
  { id:'prilE', title:'Příklady závad (K)', html:`
+  <div class="pxsw"><button data-px="E">Stavební stav (příl. E)</button><button data-px="F">Použitelnost (příl. F)</button></div>
+  <div class="pxE">
   <h3>Obvyklé závady podle stavebního stavu – příloha E</h3>
   <p>Orientační přehled, ke kterému stavebnímu stavu obvykle patří typické závady. Příloha je <b>informativní</b>: vliv závady na spolehlivost mostu je vždy nutné posoudit, včetně odhadu, jak se bude závada vyvíjet. Hodnoty jsou z normy, text je zkrácený vlastními slovy.</p>
   <p class="help" style="margin:0 0 6px"><b>I</b> = bez zjevných závad. <b>VII</b> = závady jako u VI, ale svým rozsahem nebo počtem přesahují obvyklé meze VI, nebo hrozí zřícení části konstrukce při zatížení dopravou. Plocha v % = podíl referenční plochy 1 m² v nejnepříznivějším místě (pokud není uvedeno jinak). Pomlčka = pro tento stupeň norma příklad neuvádí.</p>
-  <div class="pnav"><button class="pej" data-j="pe-0">Beton</button> <button class="pej" data-j="pe-2">Zdivo</button> <button class="pej" data-j="pe-4">Ocel</button> <button class="pej" data-j="pe-6">Dřevo</button> <button class="pej" data-j="pe-8">Spodní stavba</button> <button class="pej" data-j="pe-10">Nosná konstrukce</button> <button class="pej" data-j="pe-12">Ložiska</button> <button class="pej" data-j="pe-14">Mostní závěry</button> <button class="pej" data-j="pe-16">Svršek</button> <button class="pej" data-j="pf-0"><b>Použitelnost (příl. F)</b></button></div>
+  <div class="pnav"><button class="pej" data-j="pe-0">Beton</button> <button class="pej" data-j="pe-2">Zdivo</button> <button class="pej" data-j="pe-4">Ocel</button> <button class="pej" data-j="pe-6">Dřevo</button> <button class="pej" data-j="pe-8">Spodní stavba</button> <button class="pej" data-j="pe-10">Nosná konstrukce</button> <button class="pej" data-j="pe-12">Ložiska</button> <button class="pej" data-j="pe-14">Mostní závěry</button> <button class="pej" data-j="pe-16">Svršek</button></div>
   <h3 id="pe-0">Beton</h3><p class="help" style="margin:0 0 4px">(c = minimální krycí vrstva, plocha = % referenční plochy)</p>
 <table class="ptab"><tr><th>Závada</th><th class="st s2">II</th><th class="st s3">III</th><th class="st s4">IV</th><th class="st s5">V</th><th class="st s6">VI</th></tr><tr><td>degradace povrchu – hloubka</td><td>≤ 0,1 c</td><td>≤ 0,2 c</td><td>≤ 0,4 c</td><td>≤ 0,75 c</td><td>celé krytí</td></tr><tr><td>– a plocha</td><td>&lt; 5 %</td><td>&lt; 10 %</td><td>&lt; 20 %</td><td>&lt; 20 %</td><td>&lt; 30 %</td></tr><tr><td>obnažená betonářská výztuž – plocha</td><td>–</td><td>–</td><td>&lt; 5 %</td><td>&lt; 10 %</td><td>&gt; 10 %</td></tr><tr><td>– nebo úbytek průřezu výztuže</td><td>–</td><td>–</td><td>≤ 1 %</td><td>≤ 5 %</td><td>≤ 15 %</td></tr><tr><td>obnažená předpínací výztuž – plocha</td><td>–</td><td>–</td><td>–</td><td>&lt; 5 %</td><td>&gt; 5 %</td></tr><tr><td>– nebo úbytek průřezu</td><td>–</td><td>–</td><td>–</td><td>≤ 1 %</td><td>≤ 5 %</td></tr><tr><td>kabelové kanálky</td><td>–</td><td>–</td><td>–</td><td>částečně nezainjektované</td><td>nezainjektované se zatékáním</td></tr><tr><td>lokální zavlhnutí bez vlivu na pevnost</td><td>–</td><td>&lt; 5 %</td><td>zatékání bez význ. vlivu</td><td>význ. vliv</td><td>zásadní vliv, plošně</td></tr><tr><td>poškození nátěrů</td><td>≤ 5 %</td><td>≤ 10 %</td><td>–</td><td>–</td><td>–</td></tr><tr><td>deformace od bednění</td><td>&lt; 10 mm</td><td>&lt; 30 mm</td><td>–</td><td>–</td><td>–</td></tr></table>
 <h3 id="pe-2">Zdivo</h3><p class="help" style="margin:0 0 4px">(š = nominální šířka spáry, t = tloušťka zdiva)</p>
@@ -1837,8 +1842,10 @@ const GUIDE = [
 <table class="ptab"><tr><th>Závada</th><th class="st s2">II</th><th class="st s3">III</th><th class="st s4">IV</th><th class="st s5">V</th><th class="st s6">VI</th></tr><tr><td>koroze ocelových částí</td><td>lokálně vrchní vrstva</td><td>≤ 2 % plochy</td><td>≤ 5 % plochy</td><td>úbytek ≤ 5 %, plocha ≤ 10 %</td><td>úbytek ≤ 15 %, plocha &gt; 10 %</td></tr><tr><td>funkce</td><td>drobné nečistoty</td><td>nečistoty, stojí voda, těsní</td><td>netěsní, protéká, vegetace</td><td>poškozené mechanismy</td><td>silně poškozený / nefunkční</td></tr></table>
 <h3 id="pe-16">Svršek</h3><p class="help" style="margin:0 0 4px">(plocha = % plochy vozovky na mostě)</p>
 <table class="ptab"><tr><th>Závada</th><th class="st s3">III</th><th class="st s4">IV</th><th class="st s5">V</th><th class="st s6">VI</th></tr><tr><td>závady obrusné vrstvy</td><td>≤ 1 % (do 5 mm)</td><td>≤ 5 %</td><td>≤ 10 %</td><td>&gt; 10 % závažné</td></tr><tr><td>přebalení vozovky (% nominální tloušťky)</td><td>–</td><td>≤ 50 %</td><td>≤ 100 %</td><td>&gt; 100 %</td></tr><tr><td>zálivky / těsnění spár říms</td><td>lokálně</td><td>plošně</td><td>plošně chybí, zatéká</td><td>–</td></tr><tr><td>odvodnění</td><td>–</td><td>omezená funkce</td><td>nefunkční</td><td>nefunkční + izolace</td></tr><tr><td>římsy</td><td>–</td><td>–</td><td>rozvinuté trhliny se zatékáním</td><td>rozpadlé</td></tr></table>
-  <p class="help" style="margin-top:10px">Stav části = nejhorší z jejích prvků, stav mostu = horší z nosné konstrukce a spodní stavby. Příklady pro použitelnost jsou níže (příloha F).</p>
-  <h3 id="pf-0" style="margin-top:22px">Obvyklé závady podle použitelnosti – příloha F</h3>
+  <p class="help" style="margin-top:10px">Stav části = nejhorší z jejích prvků, stav mostu = horší z nosné konstrukce a spodní stavby. Příklady pro použitelnost: přepínač nahoře „Použitelnost (příl. F)“.</p>
+  </div>
+  <div class="pxF">
+  <h3 id="pf-0">Obvyklé závady podle použitelnosti – příloha F</h3>
   <p>Orientační přehled, ke kterému stupni použitelnosti obvykle patří typické závady. Příloha je <b>informativní</b>, rozhoduje vliv závady na bezpečnost provozu na mostě i pod ním. Hodnoty jsou z normy, text je zkrácený vlastními slovy.</p>
   <p class="help" style="margin:0 0 6px"><b>1</b> použitelný · <b>2</b> podmíněně použitelný · <b>3</b> použitelný s výhradou · <b>4</b> omezeně použitelný · <b>5</b> nepoužitelný. Pomlčka = pro tento stupeň norma příklad neuvádí.</p>
   <div class="pnav"><button class="pej" data-j="pf-1">Vozovka a chodníky</button> <button class="pej" data-j="pf-2">Římsy</button> <button class="pej" data-j="pf-3">Záchytný systém</button> <button class="pej" data-j="pf-4">Mostní závěry</button> <button class="pej" data-j="pf-5">Cizí zařízení</button> <button class="pej" data-j="pf-6">Nosná konstrukce a spodní stavba</button></div>
@@ -1853,7 +1860,8 @@ const GUIDE = [
 <h3 id="pf-5">Cizí zařízení</h3>
 <table class="ptab"><tr><th>Závada</th><th class="st s1">1</th><th class="st s3">2</th><th class="st s4">3</th><th class="st s5">4</th><th class="st s7">5</th></tr><tr><td>oslabení průřezu (i upevnění)</td><td>povrchové</td><td>≤ 1 %</td><td>≤ 5 %</td><td>≤ 10 %</td><td>&gt; 10 %, hrozí havárie</td></tr><tr><td>kabely a potrubí</td><td>–</td><td>–</td><td>–</td><td>obnažené silové kabely</td><td>poškozené kabely, plyn, voda</td></tr></table>
 <h3 id="pf-6">Nosná konstrukce a spodní stavba</h3>
-<table class="ptab"><tr><th>Závada</th><th class="st s3">1–3</th><th class="st s5">4</th><th class="st s7">5</th></tr><tr><td>odpadávání materiálu pod most</td><td>bez ohrožení</td><td>drobné úlomky, ohrožení provozu pod mostem</td><td>fragmenty nebo části, přímé ohrožení</td></tr><tr><td>voda stékající na trolejové / silové vedení</td><td>–</td><td>–</td><td>ano</td></tr></table>`},
+<table class="ptab"><tr><th>Závada</th><th class="st s3">1–3</th><th class="st s5">4</th><th class="st s7">5</th></tr><tr><td>odpadávání materiálu pod most</td><td>bez ohrožení</td><td>drobné úlomky, ohrožení provozu pod mostem</td><td>fragmenty nebo části, přímé ohrožení</td></tr><tr><td>voda stékající na trolejové / silové vedení</td><td>–</td><td>–</td><td>ano</td></tr></table>
+  </div>`},
  { id:'pouz', title:'Použitelnost', html:`
   <h3>Použitelnost (bezpečnost provozu) – stupně 1 až 5</h3>
   <p>Hodnotí se samostatně vedle stavebního stavu, pro provoz na mostě i pod ním. Most = nejhorší z jeho částí; do zprávy uvést rozhodující část/prvek.</p>
@@ -1960,13 +1968,17 @@ const GUIDE = [
   <p class="help" style="color:var(--muted)">Tuto kapitolu doplníme podle potřeby.</p>`},
 ];
 let guideTab = localStorage.getItem('bv_guideTab') || 'stav';
-$('guideBody').addEventListener('click', e => { const b = e.target.closest('.pej'); if (b){ const t = document.getElementById(b.dataset.j); if (t) t.scrollIntoView({block:'start', behavior:'smooth'}); } });
+function guidePx(k){ k = k === 'F' ? 'F' : 'E'; lsSet('bv_guidePx', k); const b = $('guideBody');
+  b.querySelectorAll('.pxsw button').forEach(x => x.classList.toggle('on', x.dataset.px === k));
+  b.querySelectorAll('.pxE,.pxF').forEach(x => x.hidden = !x.classList.contains('px' + k)); b.scrollTop = 0; }
+$('guideBody').addEventListener('click', e => { const s = e.target.closest('.pxsw button'); if (s){ guidePx(s.dataset.px); return; } const b = e.target.closest('.pej'); if (b){ const t = document.getElementById(b.dataset.j); if (t) t.scrollIntoView({block:'start', behavior:'smooth'}); } });
 function guideShow(id){
   if (!GUIDE.find(g => g.id === id)) id = GUIDE[0].id;
   guideTab = id; localStorage.setItem('bv_guideTab', id);
   $('guideTabs').innerHTML = GUIDE.map(g => `<button data-g="${g.id}" class="${g.id === id ? 'on' : ''}">${g.title}</button>`).join('');
   $('guideBody').innerHTML = GUIDE.find(g => g.id === id).html + `<div class="src">Zdroj: ${GUIDE_SRC}</div>`;
   $('guideBody').scrollTop = 0;
+  if (id === 'prilE') guidePx(lsGet('bv_guidePx'));
   if (id === 'term'){
     const c = JSON.parse(localStorage.getItem('bv_guideCalc') || '{}');
     if (c.typ) $('gcTyp').value = c.typ;
