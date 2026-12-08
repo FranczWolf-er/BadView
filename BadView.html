@@ -221,7 +221,6 @@ progress{width:100%}
   <button id="btnSchema" title="Schéma mostu">Schéma (S)</button>
   <button id="btnDraw" disabled>Kreslit (D)</button>
   <button id="btnExport" disabled>Export (E)</button>
-  <button id="btnPrilE" title="Obvyklé závady podle stavebního stavu – příloha E ČSN 73 6221 (K)">Příloha E (K)</button>
   <button id="btnGuide" title="Příručka k ČSN 73 6221 – stavy, prohlídky, termíny (H)">Příručka (H)</button>
   <button id="btnHelp" title="Klávesové zkratky (?)">?</button>
   <span class="sp"></span>
@@ -611,7 +610,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.5'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.6'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1992,7 +1991,6 @@ function guideCalc(){
 function openGuide(tab){ guideShow(tab || guideTab); $('dlgGuide').showModal(); }
 $('guideTabs').addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (b) guideShow(b.dataset.g); });
 $('btnGuide').addEventListener('click', e => { e.target.blur(); openGuide(); });
-$('btnPrilE').addEventListener('click', e => { e.target.blur(); openGuide('prilE'); });
 $('guideClose').addEventListener('click', () => $('dlgGuide').close());
 $('btnHelp').addEventListener('click', e => { e.target.blur(); $('dlgHelp').showModal(); });
 $('helpClose').addEventListener('click', () => $('dlgHelp').close());
