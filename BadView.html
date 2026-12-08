@@ -610,7 +610,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.6'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.7'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -950,7 +950,8 @@ function parseTiffDate(v, t){
 
 /* ================== Stav ================== */
 const state = {
-  typeKey: (k => types.some(t => t.key === k) ? k : types[0].key)(lsGet(LS_TYPE) || 'most'),
+  // výchozí typ je Most (CEV); v3.7 jednorázově přepne i dříve uložený výběr
+  typeKey: (k => types.some(t => t.key === k) ? k : (types.some(t => t.key === 'cev_most') ? 'cev_most' : types[0].key))(lsGet('fotoprohlidky.defcev.v1') ? lsGet(LS_TYPE) : (lsSet('fotoprohlidky.defcev.v1', '1'), lsSet(LS_TYPE, 'cev_most'), 'cev_most')),
   fields: 1,
   bridge: {},
   photos: [],     // {file, name, date, exif, partId, note, el}
