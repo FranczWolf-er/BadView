@@ -451,7 +451,7 @@ progress{width:100%}
         <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>vrátit poslední akci</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>znovu provést vrácenou akci (také Ctrl+Shift+Z)</td></tr>
         <tr><td><kbd>K</kbd></td><td>příloha E: obvyklé závady podle stavebního stavu (beton, zdivo, ocel, dřevo, spodní stavba, NK, ložiska, závěry, svršek)</td></tr>
-        <tr><td><kbd>H</kbd></td><td>příručka k ČSN 73 6221: stavební stavy, příklady závad, použitelnost, termíny (s výpočtem dalšího termínu), naléhavost, fotodokumentace</td></tr>
+        <tr><td><kbd>H</kbd></td><td>příručka k ČSN 73 6221: stavební stavy, příklady závad, použitelnost, termíny (s výpočtem dalšího termínu), fotodokumentace</td></tr>
         <tr><td><kbd>?</kbd></td><td>tato nápověda</td></tr>
         <tr><td>klik do fotky</td><td>přiblížit / oddálit</td></tr>
       </table>
@@ -612,7 +612,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.14'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.15'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1915,15 +1915,6 @@ const GUIDE = [
    <tr><td>VII</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td></tr>
   </table>
   <p>* individuálně, hlavní aspoň po půl roce, běžná aspoň po 2 měsících (u uzavřeného mostu jde o prohlídky podjezdu).</p>`},
- { id:'nal', title:'Naléhavost', html:`
-  <h3>Naléhavost odstranění závady</h3>
-  <p>Termín, do kdy má vlastník/správce závadu odstranit. Když se nestihne, počítá se se zhoršením hodnocení o jeden stupeň (nebo až se zastavením provozu).</p>
-  <ul>
-   <li>možno do 10 let</li><li>nutno do 5 let</li><li>nutno do 1 roku</li><li>do nejbližšího zimního období</li><li>neprodleně</li><li>periodicky</li>
-   <li>u staveb: do předání a převzetí, do uvedení do provozu, do kolaudace, do konce záruky</li>
-  </ul>
-  <p>Termíny lze upřesnit (např. do 2 let). Běžná prohlídka nenavrhuje opatření na déle než 1 rok.</p>
-  <p>Opatření se dělí na <b>okamžitá</b> (zabránit dalšímu poškození, havárii, zajistit provoz) a <b>dlouhodobá</b> (odstranění závady).</p>`},
  { id:'foto', title:'Fotodokumentace', html:`
   <h3>Doporučený rozsah fotek podle druhu prohlídky</h3>
   <table>
