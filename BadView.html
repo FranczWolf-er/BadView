@@ -64,7 +64,8 @@ header .sp{flex:1}
 #schema .tog.on rect{fill:var(--accent);stroke:var(--accent)}
 #schema .tog.on text{fill:#06121f}
 #schema .tog text{font-size:11px;font-weight:600}
-#schema [data-col],#schema [data-pan],#schema [data-door]{cursor:pointer}
+#schema [data-col],#schema [data-pan],#schema [data-door],#schema [data-dil],#schema [data-spr]{cursor:pointer}
+#schema rect.hit[data-dil]:hover,#schema rect.hit[data-spr]:hover{fill:rgba(77,163,255,.25)}
 #schema .tick{stroke:#6b7480;stroke-width:2;pointer-events:none}
 #schema .hit{fill:transparent}
 #schema .hit:hover + .tick{stroke:var(--accent)}
@@ -297,7 +298,7 @@ progress{width:100%}
   </div>
   <div id="sideResize" title="Táhnutím změníte šířku panelu"></div>
   <aside id="side">
-    <div class="box help" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 12px;white-space:nowrap;position:relative"><span id="fieldsBox" style="display:inline-flex;align-items:center;gap:4px" title="Počet polí mostu: vygeneruje OP1, P2… a koncovou opěru">Polí <input type="number" id="fields" min="1" max="30" value="1" style="width:52px;padding:2px 4px"></span><span id="wallBox" style="display:none;flex-wrap:wrap;align-items:center;gap:4px" title="Sloupky PHS: vygeneruje se první a poslední sloupek, sloupky v kroku (např. 10, 20, 30…) a sloupky navíc. Klávesa L = sloupek podle čísla."><span>Sloupků</span><input type="number" id="wallN" min="0" max="9999" value="0" style="width:56px;padding:2px 4px"><span>krok</span><input type="number" id="wallStep" min="1" max="1000" value="10" style="width:44px;padding:2px 4px"><span>navíc</span><input type="text" id="wallExtra" placeholder="13, 27" style="width:64px;padding:2px 4px"><span title="Panely (pole) vybrané zvlášť, např. 12 = panel mezi sloupky 12 a 13">panely</span><input type="text" id="wallPan" placeholder="12, 30" style="width:64px;padding:2px 4px" title="Panely (pole) vybrané zvlášť, např. 12 = panel mezi sloupky 12 a 13; jdou i jako 12-13"><span title="Únikové dveře v panelu, např. 12 = dveře v panelu mezi sloupky 12 a 13">dveře</span><input type="text" id="wallDoor" placeholder="24, 48" style="width:64px;padding:2px 4px" title="Únikové dveře v panelu, např. 12 = dveře v panelu mezi sloupky 12 a 13; jdou i jako 12-13"></span>
+    <div class="box help" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 12px;white-space:nowrap;position:relative"><span id="fieldsBox" style="display:inline-flex;align-items:center;gap:4px" title="Počet polí mostu: vygeneruje OP1, P2… a koncovou opěru">Polí <input type="number" id="fields" min="1" max="30" value="1" style="width:52px;padding:2px 4px"></span><span id="culvBox" style="display:none;align-items:center;gap:4px" title="Počet dílců trouby propustku; jednotlivé dílce a spáry se vybírají ve schématu (S)"><span>Dílců</span><input type="number" id="culvN" min="0" max="200" value="0" style="width:52px;padding:2px 4px"></span><span id="wallBox" style="display:none;flex-wrap:wrap;align-items:center;gap:4px" title="Sloupky PHS: vygeneruje se první a poslední sloupek, sloupky v kroku (např. 10, 20, 30…) ; mezilehlé sloupky, panely a dveře se vybírají ve schématu (S). Klávesa L = sloupek podle čísla."><span>Sloupků</span><input type="number" id="wallN" min="0" max="9999" value="0" style="width:56px;padding:2px 4px"><span>krok</span><input type="number" id="wallStep" min="1" max="1000" value="10" style="width:44px;padding:2px 4px"></span>
       <span class="sp" style="flex:1"></span>
       <span class="seg" title="Počet sloupců seznamu"><button id="col1">1</button><button id="col2">2</button></span>
       <button id="btnMatrix" title="Upravit matrici" style="padding:0 6px;font-size:15px;line-height:1.4">⚙</button>
@@ -337,7 +338,7 @@ progress{width:100%}
       <table><thead><tr><th style="width:60px">Barva</th><th>Název skupiny</th><th>Začíná od části</th><th>Upřesnění skupiny</th><th style="width:40px"></th></tr></thead><tbody id="mxGroups"></tbody></table>
       <p><button id="mxAddGroup">+ Přidat skupinu</button></p>
       <p id="mxErr" class="err"></p>
-      <p class="help"><b>Proměnný počet polí:</b> v názvu části můžete použít <b>{P}</b> (řádek se zopakuje pro každý pilíř P2, P3…), <b>{pole}</b> (zopakuje se pro každé pole 1, 2…), <b>{OPk}</b> (koncová opěra, např. OP4 u 3 polí) a <b>{loz}</b>, <b>{pric}</b>, <b>{zav}</b> (zopakuje se pro každou podpěru, která má ve schématu mostu ložiska, příčník nebo závěr). U PHS <b>{dv}</b> = únikové dveře v panelu, <b>{pan}</b> = panel vybraný ve schématu nebo v pravém panelu (např. 12-13) a <b>{sl}</b> = číslo sloupku (zopakuje se pro první a poslední sloupek, sloupky v kroku a sloupky navíc podle pravého panelu). Počet polí se pak zadává v pravém panelu a části se očíslují průběžně.</p>
+      <p class="help"><b>Proměnný počet polí:</b> v názvu části můžete použít <b>{P}</b> (řádek se zopakuje pro každý pilíř P2, P3…), <b>{pole}</b> (zopakuje se pro každé pole 1, 2…), <b>{OPk}</b> (koncová opěra, např. OP4 u 3 polí) a <b>{loz}</b>, <b>{pric}</b>, <b>{zav}</b> (zopakuje se pro každou podpěru, která má ve schématu mostu ložiska, příčník nebo závěr). U propustku <b>{dil}</b> / <b>{spr}</b> = dílec / spára trouby vybrané ve schématu. U PHS <b>{dv}</b> = únikové dveře v panelu, <b>{pan}</b> = panel vybraný ve schématu nebo v pravém panelu (např. 12-13) a <b>{sl}</b> = číslo sloupku (zopakuje se pro první a poslední sloupek, sloupky v kroku a sloupky navíc podle schématu). Počet polí se pak zadává v pravém panelu a části se očíslují průběžně.</p>
       <p class="help"><b>Upřesnění:</b> sada se píše jako <b>1 vpravo | 2 vlevo | 3 drik</b>. Platí vlastní sada části, jinak sada skupiny, jinak společná sada typu. Fotku pak přiřadíte třemi číslicemi (063 = část 06 + upřesnění 3) a do názvu se přidá „ - drik“.</p>
       <p class="help">Číslo určuje jen pořadí části. Novou část vložíte mezi jiné tak, že jí dáte číslo, kam patří (např. 12), a pak kliknete na „Přečíslovat popořadě“. Fotky se ve výsledku číslují průběžně 01, 02, 03… Diakritiku můžete psát, při exportu se odstraní.</p>
     </div>
@@ -458,7 +459,7 @@ progress{width:100%}
         <tr><td><kbd>E</kbd></td><td>export (v okně exportu E spustí kopírování)</td></tr>
         <tr><td><kbd>F</kbd></td><td>jen fotky části aktuální fotky (znovu F = vše)</td></tr>
         <tr><td><kbd>C</kbd></td><td>porovnat se stejnou částí (← → jiná fotka, 1 / 2 odebrat levou / pravou z části, Esc konec)</td></tr>
-        <tr><td><kbd>S</kbd></td><td>schéma: u mostu nastavení podpěr pro matrici, u PHS stěna se sloupky (zelená = má fotku, šipky = po / proti směru; klik na sloupek přidá nebo odebere mezilehlý, klik mezi sloupky vybere nebo zruší panel – přidá se do matrice jako „Panel 12-13“; přepínač nahoře „Klik: panel / dveře“ (nebo Shift + klik) vybírá únikové dveře „Unikove dvere 12-13“; panely i dveře jdou zadat i v pravém panelu)</td></tr>
+        <tr><td><kbd>S</kbd></td><td>schéma (zelená = má fotku): u mostu nastavení podpěr pro matrici; u PHS stěna se sloupky – klik na sloupek přidá nebo odebere mezilehlý, klik mezi sloupky vybere nebo zruší panel („Panel 12-13“), přepínač nahoře „Klik: panel / dveře“ (nebo Shift + klik) vybírá únikové dveře („Unikove dvere 12-13“); u propustku podélný řez troubou – počet dílců v pravém panelu, klik na dílec nebo spáru ji přidá do matrice („NK dilec 5“, „NK spara 5-6“)</td></tr>
         <tr><td><kbd>L</kbd> číslo <kbd>Enter</kbd></td><td>PHS: přiřadit ke sloupku podle jeho čísla (L 27 Enter; chybí-li v seznamu, přidá se jako mezilehlý). L 27.1 / 27.2 = líc po / proti směru, L 27.3 / 27.4 = rub po / proti směru, L 27.5 = jen líc, L 27.6 = jen rub</td></tr>
         <tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>další v pořadí podle předchozí přiřazené fotky: u sloupků po směru → proti směru → další sloupek (+ k vyšším číslům, − k nižším, např. při návratu po rubu; mezilehlé přeskočí), jinde stejná část. Líc a rub se nemíchají.</td></tr>
         <tr><td><kbd>R</kbd></td><td>otočit fotku o 90°</td></tr>
@@ -629,7 +630,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.29'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.30'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -814,23 +815,26 @@ const CEV_TEXT = `[Most (CEV)]
 == 2.1 Nosná konstrukce #3c8dde
 + 1 vpravo | 2 vlevo | 3 dno | 4 steny | 5 strop | 6 spary a styky | 7 prechod typu | 8 pohled skrz
 11 NK
+12 NK dilec {dil}
+13 NK spara {spr}
++ 1 vpravo | 2 vlevo | 3 dno | 4 strop | 5 tesneni | 6 celkovy pohled
 == 2.4 Čelní zdi a přesypávka #5c6bc0
-12 Presypavka
+14 Presypavka
 == 3 Svršek #3fae6a
-13 Vozovka
-14 Rimsy
+15 Vozovka
+16 Rimsy
 + 1 vpravo | 2 vlevo | 3 obrubnik vpravo | 4 obrubnik vlevo | 5 zalivka vpravo | 6 zalivka vlevo | 7 chodnik vpravo | 8 chodnik vlevo | 9 SDP
 == 4 Vybavení #2bb0a8
-15 Svodidla
+17 Svodidla
 + 1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni | 6 zabradelni
-16 Zabradli
-17 Dopravni znaceni
-18 Mrize
+18 Zabradli
+19 Dopravni znaceni
+20 Mrize
 == 4.6 Okolí, území pod mostem #c9b23a
-19 Okoli propustku
+21 Okoli propustku
 == 4 Vybavení #2bb0a8
-20 Cizi zarizeni
-21 Odvodneni
+22 Cizi zarizeni
+23 Odvodneni
 + 1 ulicni vpust vpravo | 2 ulicni vpust vlevo | 3 rigol vpravo | 4 rigol vlevo
 [PHS (CEV)]
 + 1 vpravo | 2 vlevo | 3 po smeru staniceni | 4 proti smeru staniceni | 5 celkovy pohled | 6 detail
@@ -895,7 +899,7 @@ function validTypes(x){
     t.parts.every(p => p && Number.isFinite(p.num) && typeof p.name==='string'));
 }
 function loadTypes(){
-  try { const x = JSON.parse(lsGet(LS_MATRIX)); if (validTypes(x)) { if (!lsGet('fotoprohlidky.nozed.v1')){ lsSet('fotoprohlidky.nozed.v1', '1'); const i = x.findIndex(t => t.key === 'zed'); if (i >= 0 && x.length > 1){ x.splice(i, 1); lsSet(LS_MATRIX, JSON.stringify(x)); } if (lsGet(LS_TYPE) === 'zed') lsSet(LS_TYPE, 'most'); } if (!lsGet('fotoprohlidky.cev.v1')){ lsSet('fotoprohlidky.cev.v1', '1'); cevDefaults().forEach(d => { if (!x.find(t => t.key === d.key)) x.push(d); }); } if (!lsGet('fotoprohlidky.cev2.v1')){ lsSet('fotoprohlidky.cev2.v1', '1'); const t = x.find(t => t.key === 'cev_propustek'); if (t && !t.parts.some(p => p.name === 'Dopravni znaceni')){ const z = t.parts.find(p => p.name === 'Zabradli'); if (z){ t.parts.forEach(p => { if (p.num > z.num) p.num++; }); t.parts.push({id:uid(), num:z.num + 1, name:'Dopravni znaceni'}); t.parts.sort((a, b) => a.num - b.num); } } } if (!lsGet('fotoprohlidky.cev3.v1')){ lsSet('fotoprohlidky.cev3.v1', '1'); x.forEach(t => t.parts.forEach(p => { if (p.refine && p.refine.trim() === '1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni') p.refine = '1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni | 6 zabradelni'; })); } if (!lsGet('fotoprohlidky.pole.v1')){ lsSet('fotoprohlidky.pole.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === OLD_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === OLD_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.schema.v1')){ lsSet('fotoprohlidky.schema.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === PREV_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.propNK.v1')){ lsSet('fotoprohlidky.propNK.v1', '1'); const i = x.findIndex(t => t.key === 'propustek'); if (i >= 0 && x[i].parts.length === PREV_PROP_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_PROP_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'propustek'); } migratePhs(x); migratePhs2(x); migratePhs3(x); migratePhs4(x); x.forEach(t => { t.parts.forEach(p => { if (!p.id) p.id = uid(); }); if (!Array.isArray(t.groups)) t.groups = defaultGroups(t); const o = OLD_DEFAULT_NUMS[t.key]; if (o && o.length === t.parts.length && t.parts.every((p, i) => p.num === o[i])) t.parts.forEach((p, i) => p.num = i + 1); }); return x; } } catch(e){}
+  try { const x = JSON.parse(lsGet(LS_MATRIX)); if (validTypes(x)) { if (!lsGet('fotoprohlidky.nozed.v1')){ lsSet('fotoprohlidky.nozed.v1', '1'); const i = x.findIndex(t => t.key === 'zed'); if (i >= 0 && x.length > 1){ x.splice(i, 1); lsSet(LS_MATRIX, JSON.stringify(x)); } if (lsGet(LS_TYPE) === 'zed') lsSet(LS_TYPE, 'most'); } if (!lsGet('fotoprohlidky.cev.v1')){ lsSet('fotoprohlidky.cev.v1', '1'); cevDefaults().forEach(d => { if (!x.find(t => t.key === d.key)) x.push(d); }); } if (!lsGet('fotoprohlidky.cev2.v1')){ lsSet('fotoprohlidky.cev2.v1', '1'); const t = x.find(t => t.key === 'cev_propustek'); if (t && !t.parts.some(p => p.name === 'Dopravni znaceni')){ const z = t.parts.find(p => p.name === 'Zabradli'); if (z){ t.parts.forEach(p => { if (p.num > z.num) p.num++; }); t.parts.push({id:uid(), num:z.num + 1, name:'Dopravni znaceni'}); t.parts.sort((a, b) => a.num - b.num); } } } if (!lsGet('fotoprohlidky.cev3.v1')){ lsSet('fotoprohlidky.cev3.v1', '1'); x.forEach(t => t.parts.forEach(p => { if (p.refine && p.refine.trim() === '1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni') p.refine = '1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni | 6 zabradelni'; })); } if (!lsGet('fotoprohlidky.pole.v1')){ lsSet('fotoprohlidky.pole.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === OLD_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === OLD_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.schema.v1')){ lsSet('fotoprohlidky.schema.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === PREV_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.propNK.v1')){ lsSet('fotoprohlidky.propNK.v1', '1'); const i = x.findIndex(t => t.key === 'propustek'); if (i >= 0 && x[i].parts.length === PREV_PROP_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_PROP_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'propustek'); } migratePhs(x); migratePhs2(x); migratePhs3(x); migratePhs4(x); migrateProp(x); x.forEach(t => { t.parts.forEach(p => { if (!p.id) p.id = uid(); }); if (!Array.isArray(t.groups)) t.groups = defaultGroups(t); const o = OLD_DEFAULT_NUMS[t.key]; if (o && o.length === t.parts.length && t.parts.every((p, i) => p.num === o[i])) t.parts.forEach((p, i) => p.num = i + 1); }); return x; } } catch(e){}
   return buildDefaults();
 }
 // v3.25: PHS – „Sloupky“ → generované „Sloupek {sl}“ se směrem v upřesnění
@@ -919,6 +923,15 @@ function migratePhs4(x){
   if (lsGet('fotoprohlidky.phs4.v1')) return; lsSet('fotoprohlidky.phs4.v1', '1');
   const t = x.find(t => t.key === 'cev_phs'); if (!t || t.parts.some(p => /\{dv\}/.test(p.name))) return;
   const q = t.parts.find(p => p.name === 'Unikove dvere'); if (q) q.name = 'Unikove dvere {dv}';
+}
+// v3.30: propustek – dílce a spáry trouby vybrané ve schématu
+function migrateProp(x){
+  if (lsGet('fotoprohlidky.propschema.v1')) return; lsSet('fotoprohlidky.propschema.v1', '1');
+  const t = x.find(t => t.key === 'cev_propustek'); if (!t || t.parts.some(p => /\{(dil|spr)\}/.test(p.name))) return;
+  const nk = t.parts.find(p => p.name === 'NK'); if (!nk) return;
+  t.parts.forEach(p => { if (p.num > nk.num) p.num += 2; });
+  t.parts.push({id:uid(), num:nk.num + 1, name:'NK dilec {dil}'}, {id:uid(), num:nk.num + 2, name:'NK spara {spr}', refine:'1 vpravo | 2 vlevo | 3 dno | 4 strop | 5 tesneni | 6 celkovy pohled'});
+  t.parts.sort((a, b) => a.num - b.num);
 }
 function migratePhs3(x){
   if (lsGet('fotoprohlidky.phs3.v1')) return; lsSet('fotoprohlidky.phs3.v1', '1');
@@ -1016,9 +1029,11 @@ const isTemplated = t => !!t && t.parts.some(p => TPL_RE.test(p.name));
 const WALL_RE = /\{sl\}/;
 const PAN_RE = /\{pan\}/;
 const DV_RE = /\{dv\}/;
+const CULV_RE = /\{(dil|spr)\}/;
+const isCulv = t => !!t && t.parts.some(p => CULV_RE.test(p.name));
 const isWall = t => !!t && t.parts.some(p => WALL_RE.test(p.name) || PAN_RE.test(p.name) || DV_RE.test(p.name));
 const LS_STEP = 'fotoprohlidky.krok.v1';
-const defaultWall = () => ({n:0, step:Math.max(1, parseInt(lsGet(LS_STEP), 10) || 10), extra:[], panels:[], doors:[]});
+const defaultWall = () => ({n:0, step:Math.max(1, parseInt(lsGet(LS_STEP), 10) || 10), extra:[], panels:[], doors:[], dn:0, dils:[], sprs:[]});
 state.wall = defaultWall();
 // čísla sloupků, které se fotí: první, násobky kroku, poslední + mezilehlé
 function wallCols(w){
@@ -1038,12 +1053,17 @@ const FLAG_DEF = s => ({loz:true, pric:s.abut, zav:s.abut});
 function supFlags(s, bridge){ return Object.assign(FLAG_DEF(s), (bridge || {})[s.id] || {}); }
 function expandParts(t, n, bridge, wall = state.wall){
   n = Math.max(1, Math.min(30, n | 0 || 1));
-  if (!isTemplated(t) && !isWall(t)) return t.parts;
+  if (!isTemplated(t) && !isWall(t) && !isCulv(t)) return t.parts;
   const out = [], sub = s => s.replace(/\{OPk\}/g, 'OP' + (n + 1));
   const sups = supportsOf(n);
   t.parts.forEach(p => {
     const fm = p.name.match(/\{(loz|pric|zav)\}/);
     if (fm) sups.filter(su => supFlags(su, bridge)[fm[1]]).forEach(su => out.push({id:p.id + ':' + su.id, name:sub(p.name).replace(/\{(loz|pric|zav)\}/g, su.name)}));
+    else if (CULV_RE.test(p.name)){ // propustek: jen dílce / spáry vybrané ve schématu (bez obecné položky)
+      const isD = /\{dil\}/.test(p.name), dn = (wall && wall.dn) | 0;
+      [...new Set((wall && (isD ? wall.dils : wall.sprs)) || [])].filter(k => k >= 1 && k <= (isD ? dn : dn - 1)).sort((a, b) => a - b)
+        .forEach(k => out.push(Object.assign({id:p.id + (isD ? ':g' : ':j') + k, name:sub(p.name).replace(/\{dil\}/g, k).replace(/\{spr\}/g, k + '-' + (k + 1))}, isD ? {dil:k} : {spr:k})));
+    }
     else if (DV_RE.test(p.name)){ // únikové dveře v panelu k (mezi sloupky k a k+1); obecná položka zůstává vždy
       out.push({id:p.id, name:sub(p.name).replace(/\s*\{dv\}/g, '')});
       [...new Set((wall && wall.doors) || [])].sort((a, b) => a - b).forEach(k => out.push({id:p.id + ':d' + k, door:k, name:sub(p.name).replace(/\{dv\}/g, k + '-' + (k + 1))}));
@@ -1503,7 +1523,7 @@ function renderRefBox(p, q){
 }
 function renderAll(){
   scheduleSave();
-  const hasSchema = isTemplated(curType()) || isWall(curType());
+  const hasSchema = isTemplated(curType()) || isWall(curType()) || isCulv(curType());
   $('btnSchema').style.display = hasSchema ? '' : 'none';
   if (!hasSchema) $('schema').hidden = true;
   renderWallBox();
@@ -2164,13 +2184,14 @@ $('fields').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.b
 
 /* ================== Schéma mostu ================== */
 function toggleSchema(){
-  if (!isTemplated(curType()) && !isWall(curType())){ toast('Schéma je jen u typu s počtem polí (Most) nebo se sloupky (PHS).', true); return; }
+  if (!isTemplated(curType()) && !isWall(curType()) && !isCulv(curType())){ toast('Schéma je jen u mostu (CEV), PHS a propustku (CEV).', true); return; }
   $('schema').hidden = !$('schema').hidden; renderAll();
 }
 $('btnSchema').addEventListener('click', e => { e.target.blur(); toggleSchema(); });
 $('schemaScroll').addEventListener('wheel', e => { const el = e.currentTarget; if (el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)){ el.scrollLeft += e.deltaY; e.preventDefault(); } }, {passive:false});
 function renderSchema(){
   if (isWall(curType())) return renderWallSchema();
+  if (isCulv(curType())) return renderCulvSchema();
   const n = state.fields, sups = supportsOf(n), parts = curParts();
   const counts = {}; state.photos.forEach(p => { if (p.partId) counts[p.partId] = (counts[p.partId] || 0) + 1; });
   const cp = state.photos[state.idx], curId = cp && cp.partId;
@@ -2203,6 +2224,12 @@ function renderSchema(){
   $('schemaSvg').innerHTML = g;
 }
 $('schemaSvg').addEventListener('click', e => {
+  const hg = e.target.closest('[data-dil],[data-spr]');
+  if (hg){
+    const isD = 'dil' in hg.dataset, k = +(isD ? hg.dataset.dil : hg.dataset.spr), key = isD ? 'dils' : 'sprs', ps = state.wall[key] || [];
+    setWall(Object.assign({}, state.wall, {[key]:ps.includes(k) ? ps.filter(x => x !== k) : [...ps, k].sort((a, b) => a - b)}));
+    return;
+  }
   const hm = e.target.closest('[data-mode]');
   if (hm){ schemaPick = hm.dataset.mode; renderSchema(); return; }
   const hd = e.target.closest('[data-door]');
@@ -2242,21 +2269,54 @@ function setWall(nw){
   lost.forEach(p => { p.partId = null; p.ref = null; });
   state.wall = nw; partsVer++; renderAll(); return true;
 }
-const parsePans = s => [...new Set(String(s).split(/[,;\s]+/).map(x => parseInt(x, 10)).filter(k => k > 0 && k < 10000))].sort((a, b) => a - b); // „12-13“ i „12“ = panel za sloupkem 12
-const parseCols = s => [...new Set(String(s).split(/[^0-9]+/).filter(Boolean).map(Number).filter(k => k > 0 && k < 10000))].sort((a, b) => a - b);
+function renderCulvBox(){
+  const on = isCulv(curType()); $('culvBox').style.display = on ? 'inline-flex' : 'none';
+  if (on && document.activeElement !== $('culvN')) $('culvN').value = state.wall.dn | 0;
+}
+$('culvN').addEventListener('change', () => { const n = Math.max(0, Math.min(200, parseInt($('culvN').value, 10) || 0)); if (!setWall(Object.assign({}, state.wall, {dn:n}))) renderCulvBox(); });
+$('culvN').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); e.stopPropagation(); });
+function renderCulvSchema(){
+  const svg = $('schemaSvg'), w = state.wall, n = w.dn | 0, parts = curParts(), cp = state.photos[state.idx];
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const cnt = {}; state.photos.forEach(p => { if (p.partId) cnt[p.partId] = (cnt[p.partId] || 0) + 1; });
+  const cls = p => 'el' + (p && cnt[p.id] ? ' has' : '') + (p && cp && cp.partId === p.id ? ' cur' : '');
+  const byName = nm => parts.find(p => p.name === nm);
+  const sw = n ? Math.max(40, 700 / n) : 0, W = Math.max(1000, 300 + sw * n), x0 = 150, x1 = x0 + sw * n;
+  svg.setAttribute('viewBox', `0 0 ${W} 190`); svg.style.width = W > 1000 ? W + 'px' : '100%';
+  let g = `<text x="${W / 2}" y="18" text-anchor="middle">podélný řez troubou propustku</text>`;
+  // nadnásyp a vozovka
+  g += `<rect x="${x0 + 10}" y="34" width="${Math.max(60, x1 - x0 - 20)}" height="10" fill="#3a414b"/><text x="${(x0 + x1) / 2 || W / 2}" y="58" text-anchor="middle" style="font-size:11px;opacity:.6">vozovka / přesypávka</text>`;
+  // čela (vlevo / vpravo)
+  const L = byName('Celo vlevo'), R = byName('Celo vpravo'), xr = n ? x1 : W - 150;
+  g += `<polygon class="${cls(L)}" points="${x0 - 60},150 ${x0},150 ${x0},64 ${x0 - 20},64"><title>${esc(L ? pad2(L.num) + ' ' + L.name : 'Celo vlevo')}: ${L ? cnt[L.id] || 0 : 0} fotek</title></polygon>`;
+  g += `<polygon class="${cls(R)}" points="${xr},150 ${xr + 60},150 ${xr + 20},64 ${xr},64"><title>${esc(R ? pad2(R.num) + ' ' + R.name : 'Celo vpravo')}: ${R ? cnt[R.id] || 0 : 0} fotek</title></polygon>`;
+  g += `<text x="${x0 - 30}" y="170" text-anchor="middle">vlevo</text><text x="${xr + 30}" y="170" text-anchor="middle">vpravo</text>`;
+  if (!n){ g += `<text x="${W / 2}" y="112" text-anchor="middle">Zadejte v pravém panelu počet dílců trouby (Dílců).</text>`; svg.innerHTML = g; return; }
+  const byD = new Map(parts.filter(p => p.dil).map(p => [p.dil, p])), byS = new Map(parts.filter(p => p.spr).map(p => [p.spr, p]));
+  for (let k = 1; k <= n; k++){
+    const a = x0 + (k - 1) * sw, pd = byD.get(k);
+    g += pd ? `<rect class="${cls(pd)}" data-dil="${k}" x="${a + 2}" y="84" width="${sw - 4}" height="46"><title>${esc(pad2(pd.num) + ' ' + pd.name)}: ${cnt[pd.id] || 0} fotek (kliknutím odebrat)</title></rect>`
+            : `<rect class="hit" data-dil="${k}" x="${a + 2}" y="84" width="${sw - 4}" height="46" style="stroke:#8a939f;stroke-width:1"><title>Dílec ${k} – kliknutím vybrat</title></rect>`;
+    g += `<text x="${a + sw / 2}" y="${pd ? 112 : 112}" text-anchor="middle" style="font-size:12px;pointer-events:none${pd ? ';font-weight:700' : ';opacity:.6'}">${k}</text>`;
+    if (pd) g += `<text x="${a + sw / 2}" y="146" text-anchor="middle" style="font-size:11px;opacity:.7">${pad2(pd.num)}</text>`;
+  }
+  for (let k = 1; k < n; k++){
+    const x = x0 + k * sw, ps = byS.get(k);
+    g += ps ? `<rect class="${cls(ps)}" data-spr="${k}" x="${x - 4}" y="72" width="8" height="70" rx="2"><title>${esc(pad2(ps.num) + ' ' + ps.name)}: ${cnt[ps.id] || 0} fotek (kliknutím odebrat)</title></rect>`
+            : `<rect class="hit" data-spr="${k}" x="${x - 4}" y="72" width="8" height="70"><title>Spára ${k}-${k + 1} – kliknutím vybrat</title></rect><line class="tick" x1="${x}" y1="78" x2="${x}" y2="136"/>`;
+  }
+  svg.innerHTML = g;
+}
 function renderWallBox(){
+  renderCulvBox();
   const on = isWall(curType()); $('wallBox').style.display = on ? 'inline-flex' : 'none'; if (!on) return;
   const w = state.wall, a = document.activeElement;
   if (a !== $('wallN')) $('wallN').value = w.n | 0;
   if (a !== $('wallStep')) $('wallStep').value = w.step | 0;
-  if (a !== $('wallExtra')) $('wallExtra').value = (w.extra || []).join(', ');
-  if (a !== $('wallPan')) $('wallPan').value = (w.panels || []).map(k => k + '-' + (k + 1)).join(', ');
-  if (a !== $('wallDoor')) $('wallDoor').value = (w.doors || []).map(k => k + '-' + (k + 1)).join(', ');
-  $('wallDoor').previousElementSibling.style.display = $('wallDoor').style.display = curType().parts.some(p => DV_RE.test(p.name)) ? '' : 'none';
 }
-['wallN', 'wallStep', 'wallExtra', 'wallPan', 'wallDoor'].forEach(id => {
+['wallN', 'wallStep'].forEach(id => {
   $(id).addEventListener('change', () => {
-    const nw = {n:Math.max(0, Math.min(9999, parseInt($('wallN').value, 10) || 0)), step:Math.max(1, Math.min(1000, parseInt($('wallStep').value, 10) || 10)), extra:parseCols($('wallExtra').value), panels:parsePans($('wallPan').value), doors:parsePans($('wallDoor').value)};
+    const nw = Object.assign({}, state.wall, {n:Math.max(0, Math.min(9999, parseInt($('wallN').value, 10) || 0)), step:Math.max(1, Math.min(1000, parseInt($('wallStep').value, 10) || 10))});
     if (nw.step !== state.wall.step) lsSet(LS_STEP, String(nw.step));
     if (!setWall(nw)) renderWallBox();
   });
@@ -2279,7 +2339,6 @@ function renderWallSchema(){
   g += `<line x1="20" y1="140" x2="${W - 20}" y2="140" stroke="#6b7480" stroke-width="2"/>`;
   g += `<text x="${X(1)}" y="18" text-anchor="${n > 1 ? 'start' : 'middle'}">začátek → směr staničení</text>`;
   if (n > 1) g += `<text x="${X(n)}" y="18" text-anchor="end">konec</text>`;
-  g += `<text x="${X(1) - 30}" y="46" text-anchor="end" style="font-size:11px;opacity:.7">líc</text><text x="${X(1) - 30}" y="104" text-anchor="end" style="font-size:11px;opacity:.7">rub</text>`;
   const byPan = new Map(parts.filter(p => p.pan).map(p => [p.pan, p]));
   for (let k = 1; k < n; k++){
     const a = X(k) + 2, b = X(k + 1) - 2, pp = byPan.get(k);
@@ -2306,10 +2365,6 @@ function renderWallSchema(){
     }
     const c = (id, r) => (cnt[r == null ? id : id + '|' + r] ? ' has' : '') + (cp && cp.partId === id && (r == null || (cp.ref || 0) === r) ? ' cur' : '');
     g += `<rect class="el${ex.has(k) ? ' extra' : ''}${c(pt.id)}" data-col="${k}" x="${x - 5}" y="64" width="10" height="76"><title>${esc(pt.num + ' ' + pt.name)}${ex.has(k) ? ' (mezilehlý – kliknutím odebrat)' : ''}: ${cnt[pt.id] || 0} fotek</title></rect>`;
-    [[1, 2, 42, 'líc'], [3, 4, 100, 'rub']].forEach(([po, pr, y, st]) => {
-      g += `<polygon class="arr${c(pt.id, po)}" points="${x + 7},${y - 7} ${x + 19},${y} ${x + 7},${y + 7}"><title>Sloupek ${k} ${st} po směru: ${cnt[pt.id + '|' + po] || 0} fotek</title></polygon>`;
-      g += `<polygon class="arr${c(pt.id, pr)}" points="${x - 7},${y - 7} ${x - 19},${y} ${x - 7},${y + 7}"><title>Sloupek ${k} ${st} proti směru: ${cnt[pt.id + '|' + pr] || 0} fotek</title></polygon>`;
-    });
     g += `<text x="${x}" y="160" text-anchor="middle" style="font-weight:600">${k}</text><text x="${x}" y="178" text-anchor="middle" style="font-size:11px;opacity:.7">${pad2(pt.num)}</text>`;
   }
   svg.innerHTML = g;
