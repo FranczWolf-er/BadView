@@ -220,7 +220,7 @@ progress{width:100%}
   <label>Typ objektu: <select id="typeSel"></select></label>
   <button id="btnProjects" title="Rozdělané práce">Projekty</button>
   <button id="btnFiles" class="primary" title="Otevře okno se soubory, kde jsou vidět náhledy. Vyberte fotky myší s Ctrl nebo Shift.">Otevřít (O)</button>
-  <button id="btnTake" title="Převezme současné názvy nepřiřazených fotek (už přejmenované fotky). Jednotlivě klávesou V.">Převzít</button>
+  <button id="btnTake" title="Převezme už přejmenované fotky: pozná-li se z názvu část matrice, přiřadí se k ní a při exportu se přečísluje na své místo. Jednotlivě klávesou V.">Převzít</button>
   <button id="btnFormat">Formát názvu</button>
   <button id="btnSchema" title="Schéma mostu">Schéma (S)</button>
   <button id="btnDraw" disabled>Kreslit (D)</button>
@@ -442,7 +442,7 @@ progress{width:100%}
         <tr><td><kbd>U</kbd></td><td>další nepřiřazená fotka</td></tr>
         <tr><td><kbd>P</kbd></td><td>jen přiřazené fotky (znovu P = vše)</td></tr>
         <tr><td><kbd>O</kbd></td><td>otevřít fotky</td></tr>
-        <tr><td><kbd>V</kbd></td><td>převzít současný název aktuální fotky (znovu V = zrušit)</td></tr>
+        <tr><td><kbd>V</kbd></td><td>převzít aktuální fotku – pozná-li se z názvu část, přiřadí se k ní (znovu V = zrušit)</td></tr>
         <tr><td><kbd>E</kbd></td><td>export (v okně exportu E spustí kopírování)</td></tr>
         <tr><td><kbd>F</kbd></td><td>jen fotky části aktuální fotky (znovu F = vše)</td></tr>
         <tr><td><kbd>C</kbd></td><td>porovnat se stejnou částí (← → jiná fotka, 1 / 2 odebrat levou / pravou z části, Esc konec)</td></tr>
@@ -615,7 +615,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.23'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.24'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -2102,19 +2102,44 @@ $('schemaSvg').addEventListener('click', e => {
 });
 
 /* ================== Převzetí názvu ================== */
-function takeOver(p){ p.keep = p.name.replace(/\.[^.]+$/, ''); p.partId = null; }
+// z názvu „05 Pohled na operu - drik - trhlina“ zkusí poznat část, upřesnění a poznámku → fotka se pak při exportu přečísluje na své místo
+const normName = s => stripDia(String(s)).toLowerCase().replace(/\s+/g, ' ').trim();
+function recognizeName(base){
+  const rest = normName(base).replace(/^\d+[\s._-]*/, '');
+  if (!rest) return null;
+  let best = null;
+  curParts().forEach(part => {
+    const n = normName(cleanName(part.name)); if (!n) return;
+    if ((rest === n || rest.startsWith(n + ' - ')) && (!best || n.length > best.n.length)) best = {part, n};
+  });
+  if (!best) return null;
+  const orig = String(base).replace(/^\d+[\s._-]*/, '').replace(/\s+/g, ' ').trim();
+  let tail = orig.slice(best.n.length).replace(/^\s*-\s*/, ''), ref = null;
+  if (tail){
+    for (const [k, lbl] of refineOf(best.part)){
+      const l = normName(cleanName(lbl)), t = normName(tail);
+      if (l && (t === l || t.startsWith(l + ' - '))){ ref = k; tail = tail.slice(l.length).replace(/^\s*-\s*/, ''); break; }
+    }
+  }
+  return {partId:best.part.id, ref, note:tail.trim()};
+}
+function takeOver(p){
+  const base = p.name.replace(/\.[^.]+$/, ''), r = recognizeName(base);
+  if (r){ p.partId = r.partId; p.ref = r.ref; p.keep = null; if (r.note && !p.note) p.note = r.note; return true; }
+  p.keep = base; p.partId = null; return false;
+}
 function takeCurrent(){
   const p = state.photos[state.idx]; if (!p) return;
   if (p.keep){ pushUndo(p); p.keep = null; toast('Převzetí zrušeno'); renderAll(); return; }
-  pushUndo(p); takeOver(p); toast('Převzat název: ' + p.keep); renderAll();
+  pushUndo(p); toast(takeOver(p) ? 'Převzato a zařazeno: ' + pad2(partById(p.partId).num) + ' ' + partLabel(p) : 'Převzat název: ' + p.keep); renderAll();
 }
 $('btnTake').addEventListener('click', e => {
   e.currentTarget.blur();
   const free = state.photos.filter(p => !isDone(p));
   if (!free.length){ toast('Není co převzít – všechny fotky jsou přiřazené nebo převzaté.'); return; }
-  if (!confirm(`Převzít současné názvy u ${free.length} nepřiřazených fotek?\n\nFotky si při exportu ponechají svůj název (bez přípony), za něj se jen přidá poznámka. Nově přiřazené fotky se očíslují až za nejvyšším převzatým číslem. Klávesou V převezmete nebo zrušíte jen aktuální fotku.`)) return;
-  free.forEach(p => { pushUndo(p); takeOver(p); });
-  toast(`Převzato ${free.length} fotek`); renderAll();
+  if (!confirm(`Převzít současné názvy u ${free.length} nepřiřazených fotek?\n\nFotky, u kterých se z názvu pozná část matrice, se k ní rovnou přiřadí (i s poznámkou) a při exportu se přečíslují na své místo. Ostatní si ponechají svůj název, jen se jim přepíše pořadové číslo na konec řady. Klávesou V převezmete nebo zrušíte jen aktuální fotku.`)) return;
+  let ok = 0; free.forEach(p => { pushUndo(p); if (takeOver(p)) ok++; });
+  toast(`Převzato ${free.length} fotek` + (ok ? `, ${ok} zařazeno k částem` : '')); renderAll();
 });
 
 /* ================== Klávesnice ================== */
@@ -2488,27 +2513,26 @@ function buildPlan(){
   const list = state.photos.filter(p => p.partId && order.has(p.partId))
     .sort((a,b) => (order.get(a.partId) - order.get(b.partId)) || ((a.ref || 0) - (b.ref || 0)) || (a.date - b.date) || a.name.localeCompare(b.name, 'cs', {numeric:true}));
   const used = new Set();
-  // převzaté fotky drží svůj původní název; nové se číslují až za nejvyšším převzatým číslem
+  // převzaté fotky, u kterých se nepoznala část, jdou na konec řady; jejich pořadové číslo se přepíše, zbytek názvu zůstane
   const kept = state.photos.filter(p => p.keep && !p.partId).sort((a, b) => a.keep.localeCompare(b.keep, 'cs', {numeric:true}));
-  const keptOut = kept.map(p => {
-    const ext = outExt(p);
-    const note = cleanName(p.note || '');
-    let base = p.keep + (note ? ' - ' + note : ''), name = base + ext, k = 2;
-    while (used.has(name.toLowerCase())) name = `${base} (${k++})${ext}`;
-    used.add(name.toLowerCase());
-    return {photo:p, newName:name};
-  });
-  const maxKept = kept.reduce((m, p) => Math.max(m, parseInt((p.keep.match(/^\d+/) || ['0'])[0], 10)), 0);
-  const f2 = maxKept ? {...fmt, start:Math.max(Number.isFinite(fmt.start) ? fmt.start : 1, maxKept + 1), pad:fmt.pad || Math.max(2, String(maxKept + list.length).length)} : fmt;
-  return keptOut.concat(list.map((p, i) => {
+  const total = list.length + kept.length;
+  const start = Number.isFinite(fmt.start) ? fmt.start : 1;
+  const w = fmt.pad > 0 ? fmt.pad : Math.max(2, String(total - 1 + start).length);
+  const numbered = /\{poradi\}/.test(fmt.tpl);
+  const uniq = (base, ext) => { let name = base + ext, k = 2; while (used.has(name.toLowerCase())) name = `${base} (${k++})${ext}`; used.add(name.toLowerCase()); return name; };
+  const out = list.map((p, i) => {
     const part = partById(p.partId);
-    const ext = outExt(p);
-    let base = formatName(f2, {i, total:list.length, part, upr:refLabel(p), note:p.note || '', date:p.date, original:p.name.replace(/\.[^.]+$/, '')}) || 'foto';
-    let name = base + ext, k = 2;
-    while (used.has(name.toLowerCase())) name = `${base} (${k++})${ext}`;
-    used.add(name.toLowerCase());
-    return {photo:p, newName: name};
-  }));
+    const base = formatName(fmt, {i, total, part, upr:refLabel(p), note:p.note || '', date:p.date, original:p.name.replace(/\.[^.]+$/, '')}) || 'foto';
+    return {photo:p, newName:uniq(base, outExt(p))};
+  });
+  kept.forEach((p, j) => {
+    const note = cleanName(p.note || '');
+    let base = p.keep;
+    if (numbered) base = String(list.length + j + start).padStart(w, '0') + ' ' + base.replace(/^\d+[\s._-]*/, '');
+    base = base.trim() + (note ? ' - ' + note : '');
+    out.push({photo:p, newName:uniq(base, outExt(p))});
+  });
+  return out;
 }
 
 /* ================== Formát názvu ================== */
