@@ -294,7 +294,7 @@ progress{width:100%}
   </div>
   <div id="sideResize" title="Táhnutím změníte šířku panelu"></div>
   <aside id="side">
-    <div class="box help" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 12px;white-space:nowrap;position:relative"><span id="fieldsBox" style="display:inline-flex;align-items:center;gap:4px" title="Počet polí mostu: vygeneruje OP1, P2… a koncovou opěru">Polí <input type="number" id="fields" min="1" max="30" value="1" style="width:52px;padding:2px 4px"></span><span id="wallBox" style="display:none;align-items:center;gap:4px" title="Sloupky PHS: vygenerují se sloupky v kroku (např. 10, 20, 30…) a sloupky navíc. Klávesa L = sloupek podle čísla."><span>Sloupků</span><input type="number" id="wallN" min="0" max="9999" value="0" style="width:56px;padding:2px 4px"><span>krok</span><input type="number" id="wallStep" min="1" max="1000" value="10" style="width:44px;padding:2px 4px"><span>navíc</span><input type="text" id="wallExtra" placeholder="13, 27" style="width:64px;padding:2px 4px"></span>
+    <div class="box help" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 12px;white-space:nowrap;position:relative"><span id="fieldsBox" style="display:inline-flex;align-items:center;gap:4px" title="Počet polí mostu: vygeneruje OP1, P2… a koncovou opěru">Polí <input type="number" id="fields" min="1" max="30" value="1" style="width:52px;padding:2px 4px"></span><span id="wallBox" style="display:none;align-items:center;gap:4px" title="Sloupky PHS: vygeneruje se první a poslední sloupek, sloupky v kroku (např. 10, 20, 30…) a sloupky navíc. Klávesa L = sloupek podle čísla."><span>Sloupků</span><input type="number" id="wallN" min="0" max="9999" value="0" style="width:56px;padding:2px 4px"><span>krok</span><input type="number" id="wallStep" min="1" max="1000" value="10" style="width:44px;padding:2px 4px"><span>navíc</span><input type="text" id="wallExtra" placeholder="13, 27" style="width:64px;padding:2px 4px"></span>
       <span class="sp" style="flex:1"></span>
       <span class="seg" title="Počet sloupců seznamu"><button id="col1">1</button><button id="col2">2</button></span>
       <button id="btnMatrix" title="Upravit matrici" style="padding:0 6px;font-size:15px;line-height:1.4">⚙</button>
@@ -334,7 +334,7 @@ progress{width:100%}
       <table><thead><tr><th style="width:60px">Barva</th><th>Název skupiny</th><th>Začíná od části</th><th>Upřesnění skupiny</th><th style="width:40px"></th></tr></thead><tbody id="mxGroups"></tbody></table>
       <p><button id="mxAddGroup">+ Přidat skupinu</button></p>
       <p id="mxErr" class="err"></p>
-      <p class="help"><b>Proměnný počet polí:</b> v názvu části můžete použít <b>{P}</b> (řádek se zopakuje pro každý pilíř P2, P3…), <b>{pole}</b> (zopakuje se pro každé pole 1, 2…), <b>{OPk}</b> (koncová opěra, např. OP4 u 3 polí) a <b>{loz}</b>, <b>{pric}</b>, <b>{zav}</b> (zopakuje se pro každou podpěru, která má ve schématu mostu ložiska, příčník nebo závěr). U PHS <b>{sl}</b> = číslo sloupku (zopakuje se pro každý fotografovaný sloupek podle počtu, kroku a sloupků navíc v pravém panelu). Počet polí se pak zadává v pravém panelu a části se očíslují průběžně.</p>
+      <p class="help"><b>Proměnný počet polí:</b> v názvu části můžete použít <b>{P}</b> (řádek se zopakuje pro každý pilíř P2, P3…), <b>{pole}</b> (zopakuje se pro každé pole 1, 2…), <b>{OPk}</b> (koncová opěra, např. OP4 u 3 polí) a <b>{loz}</b>, <b>{pric}</b>, <b>{zav}</b> (zopakuje se pro každou podpěru, která má ve schématu mostu ložiska, příčník nebo závěr). U PHS <b>{sl}</b> = číslo sloupku (zopakuje se pro první a poslední sloupek, sloupky v kroku a sloupky navíc podle pravého panelu). Počet polí se pak zadává v pravém panelu a části se očíslují průběžně.</p>
       <p class="help"><b>Upřesnění:</b> sada se píše jako <b>1 vpravo | 2 vlevo | 3 drik</b>. Platí vlastní sada části, jinak sada skupiny, jinak společná sada typu. Fotku pak přiřadíte třemi číslicemi (063 = část 06 + upřesnění 3) a do názvu se přidá „ - drik“.</p>
       <p class="help">Číslo určuje jen pořadí části. Novou část vložíte mezi jiné tak, že jí dáte číslo, kam patří (např. 12), a pak kliknete na „Přečíslovat popořadě“. Fotky se ve výsledku číslují průběžně 01, 02, 03… Diakritiku můžete psát, při exportu se odstraní.</p>
     </div>
@@ -995,9 +995,10 @@ const isWall = t => !!t && t.parts.some(p => WALL_RE.test(p.name));
 const LS_STEP = 'fotoprohlidky.krok.v1';
 const defaultWall = () => ({n:0, step:Math.max(1, parseInt(lsGet(LS_STEP), 10) || 10), extra:[]});
 state.wall = defaultWall();
-// čísla sloupků, které se fotí: násobky kroku do počtu sloupků + mezilehlé
+// čísla sloupků, které se fotí: první, násobky kroku, poslední + mezilehlé
 function wallCols(w){
   w = w || {}; const n = w.n | 0, st = w.step | 0, s = new Set();
+  if (n > 0){ s.add(1); s.add(n); } // první a poslední sloupek vždy
   if (n > 0 && st > 0) for (let k = st; k <= n; k += st) s.add(k);
   (w.extra || []).forEach(k => { if (k > 0) s.add(k); });
   return [...s].sort((a, b) => a - b);
@@ -2171,7 +2172,7 @@ $('schemaSvg').addEventListener('click', e => {
   if (hc){
     const k = +hc.dataset.col, ex = state.wall.extra || [], st = state.wall.step | 0;
     if (ex.includes(k)) setWall(Object.assign({}, state.wall, {extra:ex.filter(x => x !== k)}));
-    else if (st && k % st === 0 && k <= (state.wall.n | 0)) toast(`Sloupek ${k} je v kroku ${st} – odeberete ho změnou kroku nebo počtu sloupků.`, true);
+    else if (k <= (state.wall.n | 0) && (k === 1 || k === (state.wall.n | 0) || (st && k % st === 0))) toast(`Sloupek ${k} se fotí vždy (první, poslední nebo v kroku ${st}) – změňte krok nebo počet sloupků.`, true);
     else setWall(Object.assign({}, state.wall, {extra:[...ex, k].sort((a, b) => a - b)}));
     return;
   }
