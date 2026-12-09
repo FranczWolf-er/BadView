@@ -64,7 +64,7 @@ header .sp{flex:1}
 #schema .tog.on rect{fill:var(--accent);stroke:var(--accent)}
 #schema .tog.on text{fill:#06121f}
 #schema .tog text{font-size:11px;font-weight:600}
-#schema [data-col]{cursor:pointer}
+#schema [data-col],#schema [data-pan]{cursor:pointer}
 #schema .tick{stroke:#6b7480;stroke-width:2;pointer-events:none}
 #schema .hit{fill:transparent}
 #schema .hit:hover + .tick{stroke:var(--accent)}
@@ -295,7 +295,7 @@ progress{width:100%}
   </div>
   <div id="sideResize" title="Táhnutím změníte šířku panelu"></div>
   <aside id="side">
-    <div class="box help" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 12px;white-space:nowrap;position:relative"><span id="fieldsBox" style="display:inline-flex;align-items:center;gap:4px" title="Počet polí mostu: vygeneruje OP1, P2… a koncovou opěru">Polí <input type="number" id="fields" min="1" max="30" value="1" style="width:52px;padding:2px 4px"></span><span id="wallBox" style="display:none;align-items:center;gap:4px" title="Sloupky PHS: vygeneruje se první a poslední sloupek, sloupky v kroku (např. 10, 20, 30…) a sloupky navíc. Klávesa L = sloupek podle čísla."><span>Sloupků</span><input type="number" id="wallN" min="0" max="9999" value="0" style="width:56px;padding:2px 4px"><span>krok</span><input type="number" id="wallStep" min="1" max="1000" value="10" style="width:44px;padding:2px 4px"><span>navíc</span><input type="text" id="wallExtra" placeholder="13, 27" style="width:64px;padding:2px 4px"><span title="Panely (pole) vybrané zvlášť, např. 12 = panel mezi sloupky 12 a 13">panely</span><input type="text" id="wallPan" placeholder="12, 30" style="width:64px;padding:2px 4px" title="Panely (pole) vybrané zvlášť, např. 12 = panel mezi sloupky 12 a 13; jdou i jako 12-13"></span>
+    <div class="box help" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 12px;white-space:nowrap;position:relative"><span id="fieldsBox" style="display:inline-flex;align-items:center;gap:4px" title="Počet polí mostu: vygeneruje OP1, P2… a koncovou opěru">Polí <input type="number" id="fields" min="1" max="30" value="1" style="width:52px;padding:2px 4px"></span><span id="wallBox" style="display:none;flex-wrap:wrap;align-items:center;gap:4px" title="Sloupky PHS: vygeneruje se první a poslední sloupek, sloupky v kroku (např. 10, 20, 30…) a sloupky navíc. Klávesa L = sloupek podle čísla."><span>Sloupků</span><input type="number" id="wallN" min="0" max="9999" value="0" style="width:56px;padding:2px 4px"><span>krok</span><input type="number" id="wallStep" min="1" max="1000" value="10" style="width:44px;padding:2px 4px"><span>navíc</span><input type="text" id="wallExtra" placeholder="13, 27" style="width:64px;padding:2px 4px"><span title="Panely (pole) vybrané zvlášť, např. 12 = panel mezi sloupky 12 a 13">panely</span><input type="text" id="wallPan" placeholder="12, 30" style="width:64px;padding:2px 4px" title="Panely (pole) vybrané zvlášť, např. 12 = panel mezi sloupky 12 a 13; jdou i jako 12-13"></span>
       <span class="sp" style="flex:1"></span>
       <span class="seg" title="Počet sloupců seznamu"><button id="col1">1</button><button id="col2">2</button></span>
       <button id="btnMatrix" title="Upravit matrici" style="padding:0 6px;font-size:15px;line-height:1.4">⚙</button>
@@ -627,7 +627,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.27'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.28'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -2250,7 +2250,8 @@ function renderWallSchema(){
   if (!n){ svg.setAttribute('viewBox', '0 0 1000 190'); svg.style.width = '100%'; svg.innerHTML = '<text x="500" y="95" text-anchor="middle">Zadejte v pravém panelu počet sloupků a krok (např. Sloupků 48, krok 10).</text>'; return; }
   const cnt = {}; state.photos.forEach(p => { if (p.partId){ cnt[p.partId] = (cnt[p.partId] || 0) + 1; const k = p.partId + '|' + (p.ref || 0); cnt[k] = (cnt[k] || 0) + 1; } });
   const cp = state.photos[state.idx];
-  const dx = n > 1 ? Math.max(10, 860 / (n - 1)) : 0, W = Math.max(1000, 140 + dx * (n - 1)), X = k => n > 1 ? 70 + (k - 1) * dx : 500;
+  const dx = n > 1 ? Math.max(28, 860 / (n - 1)) : 0, // min. šířka panelu, aby šel pohodlně kliknout (dlouhá stěna se posouvá kolečkem)
+    W = Math.max(1000, 140 + dx * (n - 1)), X = k => n > 1 ? 70 + (k - 1) * dx : 500;
   svg.setAttribute('viewBox', `0 0 ${W} 190`); svg.style.width = W > 1000 ? W + 'px' : '100%';
   const ex = new Set(w.extra || []), byCol = new Map(parts.filter(p => p.col).map(p => [p.col, p]));
   let g = `<rect class="wallp" x="${X(1)}" y="78" width="${Math.max(4, X(n) - X(1))}" height="44"/>`;
@@ -2261,13 +2262,13 @@ function renderWallSchema(){
   const byPan = new Map(parts.filter(p => p.pan).map(p => [p.pan, p]));
   for (let k = 1; k < n; k++){
     const a = X(k) + 2, b = X(k + 1) - 2, pp = byPan.get(k);
-    if (pp) g += `<rect class="el pan${cnt[pp.id] ? ' has' : ''}${cp && cp.partId === pp.id ? ' cur' : ''}" data-pan="${k}" x="${a}" y="80" width="${Math.max(2, b - a)}" height="40" style="opacity:.85"><title>${esc(pp.num + ' ' + pp.name)}: ${cnt[pp.id] || 0} fotek (kliknutím odebrat)</title></rect>`;
-    else g += `<rect class="hit" data-pan="${k}" x="${a}" y="80" width="${Math.max(2, b - a)}" height="40"><title>Panel ${k}-${k + 1} – kliknutím vybrat</title></rect>`;
+    if (pp) g += `<rect class="hit" data-pan="${k}" x="${a}" y="56" width="${Math.max(2, b - a)}" height="90"/><rect class="el pan${cnt[pp.id] ? ' has' : ''}${cp && cp.partId === pp.id ? ' cur' : ''}" data-pan="${k}" x="${a}" y="80" width="${Math.max(2, b - a)}" height="40" style="opacity:.85"><title>${esc(pp.num + ' ' + pp.name)}: ${cnt[pp.id] || 0} fotek (kliknutím odebrat)</title></rect>`;
+    else g += `<rect class="hit" data-pan="${k}" x="${a}" y="56" width="${Math.max(2, b - a)}" height="90"><title>Panel ${k}-${k + 1} – kliknutím vybrat</title></rect>`;
   }
   for (let k = 1; k <= n; k++){
     const x = X(k), pt = byCol.get(k);
     if (!pt){
-      const hw = Math.max(3, Math.min(6, dx / 3));
+      const hw = Math.max(2, Math.min(4, dx / 6));
       g += `<rect class="hit" data-col="${k}" x="${x - hw}" y="60" width="${2 * hw}" height="84"><title>Sloupek ${k} – kliknutím přidat jako mezilehlý</title></rect><line class="tick" x1="${x}" y1="84" x2="${x}" y2="140"/>`;
       if (dx >= 22) g += `<text x="${x}" y="158" text-anchor="middle" style="font-size:10px;opacity:.55">${k}</text>`;
       continue;
