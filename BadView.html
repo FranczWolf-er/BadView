@@ -298,7 +298,7 @@ progress{width:100%}
   </div>
   <div id="sideResize" title="Táhnutím změníte šířku panelu"></div>
   <aside id="side">
-    <div class="box help" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 12px;white-space:nowrap;position:relative"><span id="fieldsBox" style="display:inline-flex;align-items:center;gap:4px" title="Počet polí mostu: vygeneruje OP1, P2… a koncovou opěru">Polí <input type="number" id="fields" min="1" max="30" value="1" style="width:52px;padding:2px 4px"></span><span id="culvBox" style="display:none;align-items:center;gap:4px" title="Počet dílců trouby propustku; jednotlivé dílce a spáry se vybírají ve schématu (S)"><span>Dílců</span><input type="number" id="culvN" min="0" max="200" value="0" style="width:52px;padding:2px 4px"><span title="Počet trub vedle sebe; troubu vyberete v příčném řezu ve schématu (S)">trub</span><input type="number" id="culvT" min="1" max="9" value="1" style="width:40px;padding:2px 4px"></span><span id="wallBox" style="display:none;flex-wrap:wrap;align-items:center;gap:4px" title="Sloupky PHS: vygeneruje se první a poslední sloupek, sloupky v kroku (např. 10, 20, 30…) ; mezilehlé sloupky, panely a únikové východy se vybírají ve schématu (S). Klávesa L = sloupek podle čísla."><span>Sloupků</span><input type="number" id="wallN" min="0" max="9999" value="0" style="width:56px;padding:2px 4px"><span>krok</span><input type="number" id="wallStep" min="1" max="1000" value="10" style="width:44px;padding:2px 4px"></span>
+    <div class="box help" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 12px;white-space:nowrap;position:relative"><span id="fieldsBox" style="display:inline-flex;align-items:center;gap:4px" title="Počet polí mostu: vygeneruje OP1, P2… a koncovou opěru">Polí <input type="number" id="fields" min="1" max="30" value="1" style="width:52px;padding:2px 4px"></span><span id="culvBox" style="display:none;align-items:center;gap:4px" title="Počet dílců trouby propustku; jednotlivé dílce a spáry se vybírají ve schématu (S)"><span id="culvNLab">Dílců</span><input type="number" id="culvN" min="0" max="200" value="0" style="width:52px;padding:2px 4px"><span id="culvTLab" title="Počet trub (polí, kleneb) vedle sebe; vyberete je v příčném řezu ve schématu (S), tam se volí i typ propustku">trub</span><input type="number" id="culvT" min="1" max="9" value="1" style="width:40px;padding:2px 4px"></span><span id="wallBox" style="display:none;flex-wrap:wrap;align-items:center;gap:4px" title="Sloupky PHS: vygeneruje se první a poslední sloupek, sloupky v kroku (např. 10, 20, 30…) ; mezilehlé sloupky, panely a únikové východy se vybírají ve schématu (S). Klávesa L = sloupek podle čísla."><span>Sloupků</span><input type="number" id="wallN" min="0" max="9999" value="0" style="width:56px;padding:2px 4px"><span>krok</span><input type="number" id="wallStep" min="1" max="1000" value="10" style="width:44px;padding:2px 4px"></span>
       <span class="sp" style="flex:1"></span>
       <span class="seg" title="Počet sloupců seznamu"><button id="col1">1</button><button id="col2">2</button></span>
       <button id="btnMatrix" title="Upravit matrici" style="padding:0 6px;font-size:15px;line-height:1.4">⚙</button>
@@ -459,7 +459,7 @@ progress{width:100%}
         <tr><td><kbd>E</kbd></td><td>export (v okně exportu E spustí kopírování)</td></tr>
         <tr><td><kbd>F</kbd></td><td>jen fotky části aktuální fotky (znovu F = vše)</td></tr>
         <tr><td><kbd>C</kbd></td><td>porovnat se stejnou částí (← → jiná fotka, 1 / 2 odebrat levou / pravou z části, Esc konec)</td></tr>
-        <tr><td><kbd>S</kbd></td><td>schéma (zelená = má fotku): u mostu nastavení podpěr pro matrici; u PHS stěna se sloupky – klik na sloupek přidá nebo odebere mezilehlý, klik mezi sloupky vybere nebo zruší panel („Panel 12-13“), přepínač nahoře „Klik: panel / východ“ (nebo Shift + klik) vybírá únikový východ („Unikovy vychod 12-13“); u klenbového mostu klenby, pilíře, opěry, čelní zdi a přesypávka; u propustku podélný řez troubou – počet dílců a trub v pravém panelu, klik na dílec nebo spáru ji přidá do matrice („NK dilec 5“, „NK spara 5-6“), u více trub příčný řez vpravo – klik na troubu ji zobrazí v podélném řezu (položky „NK trouba 2“, „NK trouba 2 dilec 5“)</td></tr>
+        <tr><td><kbd>S</kbd></td><td>schéma (zelená = má fotku): u mostu nastavení podpěr pro matrici; u PHS stěna se sloupky – klik na sloupek přidá nebo odebere mezilehlý, klik mezi sloupky vybere nebo zruší panel („Panel 12-13“), přepínač nahoře „Klik: panel / východ“ (nebo Shift + klik) vybírá únikový východ („Unikovy vychod 12-13“); u klenbového mostu klenby, pilíře, opěry, čelní zdi a přesypávka; u propustku podélný řez troubou – počet dílců a trub v pravém panelu, klik na dílec nebo spáru ji přidá do matrice („NK dilec 5“, „NK spara 5-6“), u více trub příčný řez vpravo – klik na troubu ji zobrazí v podélném řezu (položky „NK trouba 2“, „NK trouba 2 dilec 5“); přepínač nahoře vlevo volí typ propustku trubní / rámový / klenbový – mění kresbu příčného řezu a názvy („NK pole 2 dilec 5“ u rámového, „NK klenba 2 usek 5“ u klenbového)</td></tr>
         <tr><td><kbd>L</kbd> číslo <kbd>Enter</kbd></td><td>PHS: přiřadit ke sloupku podle jeho čísla (L 27 Enter; chybí-li v seznamu, přidá se jako mezilehlý). L 27.1 / 27.2 = líc po / proti směru, L 27.3 / 27.4 = rub po / proti směru, L 27.5 = jen líc, L 27.6 = jen rub</td></tr>
         <tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>další v pořadí podle předchozí přiřazené fotky: u sloupků po směru → proti směru → další sloupek (+ k vyšším číslům, − k nižším, např. při návratu po rubu; mezilehlé přeskočí), jinde stejná část. Líc a rub se nemíchají.</td></tr>
         <tr><td><kbd>R</kbd></td><td>otočit fotku o 90°</td></tr>
@@ -630,7 +630,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.32'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.33'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1049,7 +1049,10 @@ const isArch = t => !!t && t.parts.some(p => /^Klenba .*\{pole\}/.test(p.name));
 const isCulv = t => !!t && t.parts.some(p => CULV_RE.test(p.name));
 const isWall = t => !!t && t.parts.some(p => WALL_RE.test(p.name) || PAN_RE.test(p.name) || DV_RE.test(p.name));
 const LS_STEP = 'fotoprohlidky.krok.v1';
-const defaultWall = () => ({n:0, step:Math.max(1, parseInt(lsGet(LS_STEP), 10) || 10), extra:[], panels:[], doors:[], dn:0, dils:[], sprs:[], tubes:1, tube:1});
+const defaultWall = () => ({n:0, step:Math.max(1, parseInt(lsGet(LS_STEP), 10) || 10), extra:[], panels:[], doors:[], dn:0, dils:[], sprs:[], tubes:1, tube:1, kind:'trub'});
+// v3.33: typ propustku (volba ve schématu) – mění kresbu příčného řezu a názvy položek
+const CULV_KINDS = {trub:{lab:'trubní', unit:'trouba', units:'trub', seg:'dilec', segs:'Dílců'}, ram:{lab:'rámový', unit:'pole', units:'polí', seg:'dilec', segs:'Dílců'}, klen:{lab:'klenbový', unit:'klenba', units:'kleneb', seg:'usek', segs:'Úseků'}};
+const culvKind = w => CULV_KINDS[(w || {}).kind] || CULV_KINDS.trub;
 state.wall = defaultWall();
 // čísla sloupků, které se fotí: první, násobky kroku, poslední + mezilehlé
 function wallCols(w){
@@ -1077,8 +1080,8 @@ function expandParts(t, n, bridge, wall = state.wall){
     if (fm) sups.filter(su => supFlags(su, bridge)[fm[1]]).forEach(su => out.push({id:p.id + ':' + su.id, name:sub(p.name).replace(/\{(loz|pric|zav)\}/g, su.name)}));
     else if (CULV_RE.test(p.name)){ // propustek: jen dílce / spáry vybrané ve schématu (bez obecné položky)
       // hodnota v = (trouba - 1) * 1000 + dílec; u jedné trouby beze změny názvu
-      const w = wall || {}, dn = w.dn | 0, nt = Math.max(1, w.tubes | 0), nm0 = sub(p.name);
-      const tubeName = (nm, t) => nt > 1 ? (/^NK /.test(nm) ? nm.replace(/^NK /, `NK trouba ${t} `) : `${nm} (trouba ${t})`) : nm;
+      const w = wall || {}, dn = w.dn | 0, nt = Math.max(1, w.tubes | 0), ck = culvKind(w), nm0 = sub(p.name).replace(/\btrouba\b/g, ck.unit).replace(/\bdilec\b/g, ck.seg);
+      const tubeName = (nm, t) => nt > 1 ? (/^NK /.test(nm) ? nm.replace(/^NK /, `NK ${ck.unit} ${t} `) : `${nm} (${ck.unit} ${t})`) : nm;
       if (/\{tr\}/.test(p.name)){ if (nt > 1) for (let t = 1; t <= nt; t++) out.push({id:p.id + ':t' + t, tube:t, name:nm0.replace(/\{tr\}/g, t)}); }
       else {
         const isD = /\{dil\}/.test(p.name);
@@ -2252,6 +2255,8 @@ function renderSchema(){
 $('schemaSvg').addEventListener('click', e => {
   const ht = e.target.closest('[data-tube]');
   if (ht){ state.wall = Object.assign({}, state.wall, {tube:+ht.dataset.tube}); renderAll(); return; }
+  const hk = e.target.closest('[data-ckind]');
+  if (hk){ if (state.wall.kind !== hk.dataset.ckind){ state.wall = Object.assign({}, state.wall, {kind:hk.dataset.ckind}); partsVer++; renderAll(); } return; }
   const hg = e.target.closest('[data-dil],[data-spr]');
   if (hg){
     const isD = 'dil' in hg.dataset, at = Math.min(Math.max(1, state.wall.tubes | 0), Math.max(1, state.wall.tube | 0)), k = (at - 1) * 1000 + +(isD ? hg.dataset.dil : hg.dataset.spr), key = isD ? 'dils' : 'sprs', ps = state.wall[key] || [];
@@ -2330,6 +2335,7 @@ function renderCulvBox(){
   const on = isCulv(curType()); $('culvBox').style.display = on ? 'inline-flex' : 'none';
   if (on && document.activeElement !== $('culvN')) $('culvN').value = state.wall.dn | 0;
   if (on && document.activeElement !== $('culvT')) $('culvT').value = Math.max(1, state.wall.tubes | 0);
+  if (on){ const ck = culvKind(state.wall); $('culvNLab').textContent = ck.segs; $('culvTLab').textContent = ck.units; }
 }
 $('culvN').addEventListener('change', () => { const n = Math.max(0, Math.min(200, parseInt($('culvN').value, 10) || 0)); if (!setWall(Object.assign({}, state.wall, {dn:n}))) renderCulvBox(); });
 $('culvT').addEventListener('change', () => { const n = Math.max(1, Math.min(9, parseInt($('culvT').value, 10) || 1)); if (!setWall(Object.assign({}, state.wall, {tubes:n, tube:Math.min(n, state.wall.tube || 1)}))) renderCulvBox(); });
@@ -2340,10 +2346,12 @@ function renderCulvSchema(){
   const cnt = {}; state.photos.forEach(p => { if (p.partId) cnt[p.partId] = (cnt[p.partId] || 0) + 1; });
   const cls = p => 'el' + (p && cnt[p.id] ? ' has' : '') + (p && cp && cp.partId === p.id ? ' cur' : '');
   const byName = nm => parts.find(p => p.name === nm);
-  const nt = Math.max(1, w.tubes | 0), at = Math.min(nt, Math.max(1, w.tube | 0)), off = (at - 1) * 1000;
-  const xsec = nt > 1 ? 120 + nt * 44 : 0, sw = n ? Math.max(40, (700 - xsec) / n) : 0, W = Math.max(1000, 300 + sw * n + xsec), x0 = 150, x1 = x0 + sw * n;
+  const nt = Math.max(1, w.tubes | 0), at = Math.min(nt, Math.max(1, w.tube | 0)), off = (at - 1) * 1000, ck = culvKind(w), U = ck.unit.charAt(0).toUpperCase() + ck.unit.slice(1);
+  const xsec = 120 + nt * 44, sw = n ? Math.max(40, (700 - xsec) / n) : 0, W = Math.max(1000, 300 + sw * n + xsec), x0 = 150, x1 = x0 + sw * n;
   svg.setAttribute('viewBox', `0 0 ${W} 190`); svg.style.width = W > 1000 ? W + 'px' : '100%';
-  let g = `<text x="${x0 + (x1 - x0) / 2 || W / 2}" y="18" text-anchor="middle">podélný řez troubou propustku${nt > 1 ? ' – trouba ' + at : ''}</text>`;
+  let g = `<text x="${x0 + (x1 - x0) / 2 || W / 2}" y="18" text-anchor="middle">podélný řez propustkem${nt > 1 ? ' – ' + ck.unit + ' ' + at : ''}</text>`;
+  // typ propustku: trubní / rámový / klenbový (mění příčný řez a názvy položek)
+  Object.entries(CULV_KINDS).forEach(([k, d], j) => { const tx = 8 + j * 76; g += `<g class="tog${ck === d ? ' on' : ''}" data-ckind="${k}"><title>Typ propustku: ${d.lab}</title><rect x="${tx}" y="4" width="72" height="20" rx="4"/><text x="${tx + 36}" y="18" text-anchor="middle">${d.lab}</text></g>`; });
   // nadnásyp a vozovka
   g += `<rect x="${x0 + 10}" y="34" width="${Math.max(60, x1 - x0 - 20)}" height="10" fill="#3a414b"/><text x="${(x0 + x1) / 2 || W / 2}" y="58" text-anchor="middle" style="font-size:11px;opacity:.6">vozovka / přesypávka</text>`;
   // čela (vlevo / vpravo)
@@ -2351,20 +2359,25 @@ function renderCulvSchema(){
   g += `<polygon class="${cls(L)}" points="${x0 - 60},150 ${x0},150 ${x0},64 ${x0 - 20},64"><title>${esc(L ? pad2(L.num) + ' ' + L.name : 'Celo vlevo')}: ${L ? cnt[L.id] || 0 : 0} fotek</title></polygon>`;
   g += `<polygon class="${cls(R)}" points="${xr},150 ${xr + 60},150 ${xr + 20},64 ${xr},64"><title>${esc(R ? pad2(R.num) + ' ' + R.name : 'Celo vpravo')}: ${R ? cnt[R.id] || 0 : 0} fotek</title></polygon>`;
   g += `<text x="${x0 - 30}" y="170" text-anchor="middle">vlevo</text><text x="${xr + 30}" y="170" text-anchor="middle">vpravo</text>`;
-  if (!n){ g += `<text x="${W / 2}" y="112" text-anchor="middle">Zadejte v pravém panelu počet dílců trouby (Dílců).</text>`; svg.innerHTML = g; return; }
-  const byD = new Map(parts.filter(p => p.dil && p.tube === at).map(p => [p.dil, p])), byS = new Map(parts.filter(p => p.spr && p.tube === at).map(p => [p.spr, p]));
-  if (nt > 1){ // příčný řez: trouby vedle sebe, klik vybere troubu pro podélný řez
+  { // příčný řez: trouby / pole rámu / klenby vedle sebe, klik vybere, co ukáže podélný řez
     const xc = xr + 110, tubeHas = t => parts.some(p => p.tube === t && cnt[p.id]);
     g += `<text x="${xc + nt * 22}" y="18" text-anchor="middle">příčný řez</text><rect x="${xc - 10}" y="34" width="${nt * 44 + 20}" height="10" fill="#3a414b"/>`;
+    if (ck.unit !== 'trouba') g += `<line x1="${xc - 10}" y1="128" x2="${xc + nt * 44 + 10}" y2="128" stroke="#6b7480" stroke-width="2"/>`;
     for (let t = 1; t <= nt; t++){
-      const cx = xc + 22 + (t - 1) * 44;
-      g += `<circle class="el${tubeHas(t) ? ' has' : ''}" data-tube="${t}" cx="${cx}" cy="108" r="18" style="${t === at ? 'stroke:#4da3ff;stroke-width:4' : ''}"><title>Trouba ${t}${t === at ? ' (zobrazena v podélném řezu)' : ' – kliknutím zobrazit v podélném řezu'}</title></circle><text x="${cx}" y="113" text-anchor="middle" style="font-weight:700">${t}</text>`;
+      const cx = xc + 22 + (t - 1) * 44, st = t === at && nt > 1 ? 'stroke:#4da3ff;stroke-width:4' : '';
+      const tt = `<title>${U} ${t}${nt < 2 ? '' : t === at ? ' (zobrazena v podélném řezu)' : ' – kliknutím zobrazit v podélném řezu'}</title>`, c = `el${tubeHas(t) ? ' has' : ''}`;
+      if (ck.unit === 'trouba') g += `<circle class="${c}" data-tube="${t}" cx="${cx}" cy="108" r="18" style="${st}">${tt}</circle>`;
+      else if (ck.unit === 'pole') g += `<rect class="${c}" data-tube="${t}" x="${cx - 18}" y="88" width="36" height="40" style="${st}">${tt}</rect>`;
+      else g += `<path class="${c}" data-tube="${t}" d="M ${cx - 19} 128 L ${cx - 19} 104 A 19 19 0 0 1 ${cx + 19} 104 L ${cx + 19} 128 Z" style="${st}">${tt}</path>`;
+      g += `<text x="${cx}" y="113" text-anchor="middle" style="font-weight:700;pointer-events:none">${t}</text>`;
     }
   }
+  if (!n){ g += `<text x="${W / 2}" y="112" text-anchor="middle">Zadejte v pravém panelu počet ${ck.seg === 'usek' ? 'úseků' : 'dílců'} (${ck.segs}).</text>`; svg.innerHTML = g; return; }
+  const byD = new Map(parts.filter(p => p.dil && p.tube === at).map(p => [p.dil, p])), byS = new Map(parts.filter(p => p.spr && p.tube === at).map(p => [p.spr, p]));
   for (let k = 1; k <= n; k++){
     const a = x0 + (k - 1) * sw, pd = byD.get(k);
     g += pd ? `<rect class="${cls(pd)}" data-dil="${k}" x="${a + 2}" y="84" width="${sw - 4}" height="46"><title>${esc(pad2(pd.num) + ' ' + pd.name)}: ${cnt[pd.id] || 0} fotek (kliknutím odebrat)</title></rect>`
-            : `<rect class="hit" data-dil="${k}" x="${a + 2}" y="84" width="${sw - 4}" height="46" style="stroke:#8a939f;stroke-width:1"><title>Dílec ${k} – kliknutím vybrat</title></rect>`;
+            : `<rect class="hit" data-dil="${k}" x="${a + 2}" y="84" width="${sw - 4}" height="46" style="stroke:#8a939f;stroke-width:1"><title>${ck.seg === 'usek' ? 'Úsek' : 'Dílec'} ${k} – kliknutím vybrat</title></rect>`;
     g += `<text x="${a + sw / 2}" y="${pd ? 112 : 112}" text-anchor="middle" style="font-size:12px;pointer-events:none${pd ? ';font-weight:700' : ';opacity:.6'}">${k}</text>`;
     if (pd) g += `<text x="${a + sw / 2}" y="146" text-anchor="middle" style="font-size:11px;opacity:.7">${pad2(pd.num)}</text>`;
   }
