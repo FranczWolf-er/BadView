@@ -463,6 +463,7 @@ progress{width:100%}
         <tr><td><kbd>S</kbd></td><td>schéma (zelená = má fotku): u mostu nastavení podpěr pro matrici; u PHS stěna se sloupky – klik na sloupek přidá nebo odebere mezilehlý, klik mezi sloupky vybere nebo zruší panel („Panel 12-13“), přepínač nahoře „Klik: panel / východ“ (nebo Shift + klik) vybírá únikový východ („Unikovy vychod 12-13“); u klenbového mostu klenby, pilíře, opěry, čelní zdi a přesypávka; u propustku podélný řez troubou – počet dílců a trub v pravém panelu, klik na dílec nebo spáru ji přidá do matrice („NK dilec 5“, „NK spara 5-6“), u více trub příčný řez vpravo – klik na troubu ji zobrazí v podélném řezu (položky „NK trouba 2“, „NK trouba 2 dilec 5“); přepínač nahoře vlevo volí typ propustku trubní / rámový / klenbový – mění kresbu příčného řezu a názvy („NK pole 2 dilec 5“ u rámového, „NK klenba 2 usek 5“ u klenbového)</td></tr>
         <tr><td><kbd>L</kbd> číslo <kbd>Enter</kbd></td><td>PHS: přiřadit ke sloupku podle jeho čísla (L 27 Enter; chybí-li v seznamu, přidá se jako mezilehlý). L 27.1 / 27.2 = líc po / proti směru, L 27.3 / 27.4 = rub po / proti směru, L 27.5 = jen líc, L 27.6 = jen rub</td></tr>
         <tr><td><kbd>L</kbd></td><td>most (a jiné objekty kromě PHS): označit / odznačit fotku ložiska pro zvláštní export – v hlavním exportu nebude, uloží se do podsložky (např. „Loziska“) s číslováním navazujícím na hlavní export. V PDF ložisek (tlačítko v okně exportu) jsou všechna ložiska, označená i neoznačená.</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>L</kbd></td><td>hromadně označit L všechny zobrazené fotky ložisek (po F jen ložiska jedné části); znovu Shift+L označení zruší. Ctrl+Z vrátí.</td></tr>
         <tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>další v pořadí podle předchozí přiřazené fotky: u sloupků po směru → proti směru → další sloupek (+ k vyšším číslům, − k nižším, např. při návratu po rubu; mezilehlé přeskočí), jinde stejná část. Líc a rub se nemíchají.</td></tr>
         <tr><td><kbd>R</kbd></td><td>otočit fotku o 90°</td></tr>
         <tr><td><kbd>D</kbd></td><td>kreslení do fotky (R rámeček, E elipsa, L čára, A šipka, T text, O ořez, Ctrl+Z zpět, Enter uloží a zavře) a úprava fotky: Automaticky, jas, kontrast, stíny, sytost, „Použít na více fotek…“</td></tr>
@@ -656,7 +657,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.34'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.35'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1640,6 +1641,17 @@ function toggleLx(){
   toast(p.lx ? 'Ložisko – zvláštní export (podsložka)' + (part && !isBearing(part) ? '. Pozor: fotka není přiřazená k ložiskům.' : (!part ? '. Fotku ještě přiřaďte k části.' : '')) : 'Zvláštní export ložiska zrušen', p.lx && part && !isBearing(part));
   renderAll();
 }
+// v3.35: Shift+L = hromadně označit / odznačit L všechny fotky ložisek (podle aktuálního zobrazení, např. po F jen jedna část)
+function toggleLxAll(){
+  const list = state.photos.filter(p => passFilter(p) && p.partId && isBearing(partById(p.partId)));
+  if (!list.length){ toast('Žádná zobrazená fotka není přiřazená k ložiskům.', true); return; }
+  const on = !list.every(p => p.lx);
+  const group = list.filter(p => !!p.lx !== on).map(snapOf);
+  undoStack.push({group}); if (undoStack.length > 200) undoStack.shift(); redoStack.length = 0;
+  list.forEach(p => p.lx = on);
+  toast(on ? `Označeno L: ${group.length} fotek ložisek` : `Označení L zrušeno u ${group.length} fotek`);
+  renderAll();
+}
 
 /* ================== Porovnání ================== */
 const cmp = {on:false, other:-1, urls:[]};
@@ -2576,7 +2588,7 @@ document.addEventListener('keydown', e => {
     case 'c': case 'C': e.preventDefault(); compareToggle(); break;
     case 'u': case 'U': e.preventDefault(); nextUnassigned(); break;
     case 'z': case 'Z': e.preventDefault(); toggleDefect(); break;
-    case 'l': case 'L': e.preventDefault(); if (!isWall(curType())) toggleLx(); else { state.numBuf = 'L'; renderSide(); } break;
+    case 'l': case 'L': e.preventDefault(); if (!isWall(curType())) (e.shiftKey ? toggleLxAll() : toggleLx()); else { state.numBuf = 'L'; renderSide(); } break;
     case '+': e.preventDefault(); assignNextInSeq(1); break;
     case '-': e.preventDefault(); assignNextInSeq(-1); break;
     case 'n': case 'N': if (state.idx >= 0){ e.preventDefault(); note.focus(); note.select(); } break;
