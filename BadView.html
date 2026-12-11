@@ -462,7 +462,8 @@ progress{width:100%}
         <tr><td><kbd>C</kbd></td><td>porovnat se stejnou částí (← → jiná fotka, 1 / 2 odebrat levou / pravou z části, Esc konec)</td></tr>
         <tr><td><kbd>S</kbd></td><td>schéma (zelená = má fotku): u mostu nastavení podpěr pro matrici; u PHS stěna se sloupky – klik na sloupek přidá nebo odebere mezilehlý, klik mezi sloupky vybere nebo zruší panel („Panel 12-13“), přepínač nahoře „Klik: panel / východ“ (nebo Shift + klik) vybírá únikový východ („Unikovy vychod 12-13“); u klenbového mostu klenby, pilíře, opěry, čelní zdi a přesypávka; u propustku podélný řez troubou – počet dílců a trub v pravém panelu, klik na dílec nebo spáru ji přidá do matrice („NK dilec 5“, „NK spara 5-6“), u více trub příčný řez vpravo – klik na troubu ji zobrazí v podélném řezu (položky „NK trouba 2“, „NK trouba 2 dilec 5“); přepínač nahoře vlevo volí typ propustku trubní / rámový / klenbový – mění kresbu příčného řezu a názvy („NK pole 2 dilec 5“ u rámového, „NK klenba 2 usek 5“ u klenbového)</td></tr>
         <tr><td><kbd>L</kbd> číslo <kbd>Enter</kbd></td><td>PHS: přiřadit ke sloupku podle jeho čísla (L 27 Enter; chybí-li v seznamu, přidá se jako mezilehlý). L 27.1 / 27.2 = líc po / proti směru, L 27.3 / 27.4 = rub po / proti směru, L 27.5 = jen líc, L 27.6 = jen rub</td></tr>
-        <tr><td><kbd>L</kbd></td><td>most (a jiné objekty kromě PHS): označit / odznačit fotku ložiska pro zvláštní export – v hlavním exportu nebude, uloží se do podsložky (např. „Loziska“) s číslováním navazujícím na hlavní export. V PDF ložisek (tlačítko v okně exportu) jsou všechna ložiska, označená i neoznačená.</td></tr>
+        <tr><td><kbd>L</kbd></td><td>most (a jiné objekty kromě PHS): označit / odznačit fotku ložiska pro zvláštní export – v hlavním exportu nebude, uloží se do podsložky (např. „Loziska“) s číslováním navazujícím na hlavní export. V PDF ložisek (tlačítko v okně exportu) jsou všechna ložiska, označená i neoznačená. Volbou „kopírovat označené L do podsložky“ v okně exportu jde kopírování vypnout (např. když jen znovu tisknete PDF); při každém otevření exportu je zapnutá.</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>L</kbd></td><td>hromadně označit L všechny zobrazené fotky ložisek (po F jen ložiska jedné části); znovu Shift+L označení zruší. Ctrl+Z vrátí.</td></tr>
         <tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>další v pořadí podle předchozí přiřazené fotky: u sloupků po směru → proti směru → další sloupek (+ k vyšším číslům, − k nižším, např. při návratu po rubu; mezilehlé přeskočí), jinde stejná část. Líc a rub se nemíchají.</td></tr>
         <tr><td><kbd>R</kbd></td><td>otočit fotku o 90°</td></tr>
         <tr><td><kbd>D</kbd></td><td>kreslení do fotky (R rámeček, E elipsa, L čára, A šipka, T text, O ořez, Ctrl+Z zpět, Enter uloží a zavře) a úprava fotky: Automaticky, jas, kontrast, stíny, sytost, „Použít na více fotek…“</td></tr>
@@ -610,7 +611,7 @@ progress{width:100%}
       <p id="exSummary"></p>
       <p><label title="Prohlížeč neumí datum souboru nastavit sám. Do cílové složky proto přidá malý soubor, který po spuštění dvojklikem nastaví kopiím datum a čas originálů a sám se smaže."><input type="checkbox" id="exKeepDate"> Zachovat původní datum a čas souborů (přidá „Obnovit datum fotek.bat“, spustit dvojklikem)</label></p>
       <p class="exEdRow">Úpravy kopií: <span id="exEdSum"></span> <button id="exEdit">Nastavit úpravy…</button></p>
-      <p class="exEdRow" id="exLozRow">Ložiska: <span id="exLozSum"></span> · podsložka pro označené L: <input type="text" id="exLozSub" style="width:110px;padding:3px 6px"> <button id="exPdf">PDF ložisek…</button></p>
+      <p class="exEdRow" id="exLozRow">Ložiska: <span id="exLozSum"></span> · <label title="Vypnout, když chcete jen znovu vytisknout PDF ložisek a fotky do podsložky nekopírovat"><input type="checkbox" id="exLozCopy" checked> kopírovat označené L do podsložky:</label> <input type="text" id="exLozSub" style="width:110px;padding:3px 6px"> <button id="exPdf">PDF ložisek…</button></p>
       <table>
         <thead><tr><th>Nový název</th><th>Originál</th><th>Pořízeno</th></tr></thead>
         <tbody id="exBody"></tbody>
@@ -656,7 +657,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.34'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.36'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1640,6 +1641,17 @@ function toggleLx(){
   toast(p.lx ? 'Ložisko – zvláštní export (podsložka)' + (part && !isBearing(part) ? '. Pozor: fotka není přiřazená k ložiskům.' : (!part ? '. Fotku ještě přiřaďte k části.' : '')) : 'Zvláštní export ložiska zrušen', p.lx && part && !isBearing(part));
   renderAll();
 }
+// v3.35: Shift+L = hromadně označit / odznačit L všechny fotky ložisek (podle aktuálního zobrazení, např. po F jen jedna část)
+function toggleLxAll(){
+  const list = state.photos.filter(p => passFilter(p) && p.partId && isBearing(partById(p.partId)));
+  if (!list.length){ toast('Žádná zobrazená fotka není přiřazená k ložiskům.', true); return; }
+  const on = !list.every(p => p.lx);
+  const group = list.filter(p => !!p.lx !== on).map(snapOf);
+  undoStack.push({group}); if (undoStack.length > 200) undoStack.shift(); redoStack.length = 0;
+  list.forEach(p => p.lx = on);
+  toast(on ? `Označeno L: ${group.length} fotek ložisek` : `Označení L zrušeno u ${group.length} fotek`);
+  renderAll();
+}
 
 /* ================== Porovnání ================== */
 const cmp = {on:false, other:-1, urls:[]};
@@ -2576,7 +2588,7 @@ document.addEventListener('keydown', e => {
     case 'c': case 'C': e.preventDefault(); compareToggle(); break;
     case 'u': case 'U': e.preventDefault(); nextUnassigned(); break;
     case 'z': case 'Z': e.preventDefault(); toggleDefect(); break;
-    case 'l': case 'L': e.preventDefault(); if (!isWall(curType())) toggleLx(); else { state.numBuf = 'L'; renderSide(); } break;
+    case 'l': case 'L': e.preventDefault(); if (!isWall(curType())) (e.shiftKey ? toggleLxAll() : toggleLx()); else { state.numBuf = 'L'; renderSide(); } break;
     case '+': e.preventDefault(); assignNextInSeq(1); break;
     case '-': e.preventDefault(); assignNextInSeq(-1); break;
     case 'n': case 'N': if (state.idx >= 0){ e.preventDefault(); note.focus(); note.select(); } break;
@@ -2934,6 +2946,13 @@ function buildPlan(){
   return out;
 }
 const LS_LOZSUB = 'fotoprohlidky.lozSub.v1';
+// v3.36: volba „kopírovat označené L do podsložky“ (vypnuto = fotky ložisek označené L se nekopírují vůbec, PDF zůstává)
+function renderExSummary(plan, un){
+  const nSub = plan.filter(x => x.sub).length, cp = $('exLozCopy').checked, n = cp ? plan.length : plan.length - nSub;
+  $('exSummary').textContent = `Zkopíruje se ${n} fotek` + (nSub ? (cp ? `, z toho ${nSub} ložisek označených L do podsložky „${lozSubName()}“` : `; ${nSub} ložisek označených L se nekopíruje`) : '') + (un ? ` (${un} nepřiřazených se nekopíruje).` : '.');
+  [...$('exBody').children].forEach((tr, i) => { const x = plan[i]; if (x) tr.style.opacity = x.sub && !cp ? '.4' : ''; });
+  $('exGo').disabled = !n;
+}
 const lozSubName = () => cleanName(lsGet(LS_LOZSUB) || 'Loziska') || 'Loziska';
 
 /* ================== Formát názvu ================== */
@@ -2997,7 +3016,8 @@ $('btnExport').addEventListener('click', e => {
   const plan = buildPlan();
   const un = state.photos.length - plan.length;
   const nSub = plan.filter(x => x.sub).length;
-  $('exSummary').textContent = `Zkopíruje se ${plan.length} fotek` + (nSub ? `, z toho ${nSub} ložisek označených L do podsložky „${lozSubName()}“` : '') + (un ? ` (${un} nepřiřazených se nekopíruje).` : '.');
+  $('exLozCopy').checked = true; // výchozí: fotky ložisek kopírovat (vypíná se jen pro opakovaný tisk PDF)
+  renderExSummary(plan, un);
   renderLozRow(plan);
   const body = $('exBody'); body.innerHTML = '';
   plan.forEach(x => {
@@ -3010,6 +3030,7 @@ $('btnExport').addEventListener('click', e => {
   $('dlgExport').showModal();
 });
 $('exClose').addEventListener('click', () => $('dlgExport').close());
+$('exLozCopy').addEventListener('change', e => { e.target.blur(); const plan = buildPlan(); renderExSummary(plan, state.photos.length - plan.length); });
 
 /* ---- dialog Úpravy kopií ---- */
 function renderEdSum(){ const el = $('exEdSum'); el.textContent = edSummary(ed); el.classList.toggle('on', !!edActive(ed)); }
@@ -3311,7 +3332,7 @@ async function exportTarget(){
   return await pickOut();
 }
 $('exGo').addEventListener('click', async () => {
-  const plan = buildPlan(); if (!plan.length) return;
+  const plan = buildPlan().filter(x => !x.sub || $('exLozCopy').checked); if (!plan.length) return;
   const dir = await exportTarget(); if (!dir) return;
   try { if (state.srcDir && await dir.isSameEntry(state.srcDir) && !confirm('Cílová složka je stejná jako složka s originály. Kopie se uloží vedle originálů. Pokračovat?')) return; } catch(e){}
   let subDir = null;
