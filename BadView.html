@@ -140,6 +140,7 @@ header .sp{flex:1}
 .th .zd{position:absolute;left:2px;bottom:2px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;padding:0 4px;border-radius:3px}
 #iDef{color:var(--bad);font-weight:700}
 .th .b{position:absolute;left:2px;top:2px;background:var(--ok);color:#062;font-size:11px;font-weight:700;padding:0 4px;border-radius:3px}
+.th .lx{position:absolute;right:2px;bottom:2px;background:#a95fd0;color:#fff;font-size:11px;font-weight:700;padding:0 4px;border-radius:3px}
 .th .nt{position:absolute;right:2px;top:2px;background:var(--warn);color:#331;font-size:11px;font-weight:700;padding:0 4px;border-radius:3px}
 .th.hidden{display:none}
 
@@ -461,6 +462,7 @@ progress{width:100%}
         <tr><td><kbd>C</kbd></td><td>porovnat se stejnou částí (← → jiná fotka, 1 / 2 odebrat levou / pravou z části, Esc konec)</td></tr>
         <tr><td><kbd>S</kbd></td><td>schéma (zelená = má fotku): u mostu nastavení podpěr pro matrici; u PHS stěna se sloupky – klik na sloupek přidá nebo odebere mezilehlý, klik mezi sloupky vybere nebo zruší panel („Panel 12-13“), přepínač nahoře „Klik: panel / východ“ (nebo Shift + klik) vybírá únikový východ („Unikovy vychod 12-13“); u klenbového mostu klenby, pilíře, opěry, čelní zdi a přesypávka; u propustku podélný řez troubou – počet dílců a trub v pravém panelu, klik na dílec nebo spáru ji přidá do matrice („NK dilec 5“, „NK spara 5-6“), u více trub příčný řez vpravo – klik na troubu ji zobrazí v podélném řezu (položky „NK trouba 2“, „NK trouba 2 dilec 5“); přepínač nahoře vlevo volí typ propustku trubní / rámový / klenbový – mění kresbu příčného řezu a názvy („NK pole 2 dilec 5“ u rámového, „NK klenba 2 usek 5“ u klenbového)</td></tr>
         <tr><td><kbd>L</kbd> číslo <kbd>Enter</kbd></td><td>PHS: přiřadit ke sloupku podle jeho čísla (L 27 Enter; chybí-li v seznamu, přidá se jako mezilehlý). L 27.1 / 27.2 = líc po / proti směru, L 27.3 / 27.4 = rub po / proti směru, L 27.5 = jen líc, L 27.6 = jen rub</td></tr>
+        <tr><td><kbd>L</kbd></td><td>most (a jiné objekty kromě PHS): označit / odznačit fotku ložiska pro zvláštní export – v hlavním exportu nebude, uloží se do podsložky (např. „Loziska“) s číslováním navazujícím na hlavní export. V PDF ložisek (tlačítko v okně exportu) jsou všechna ložiska, označená i neoznačená.</td></tr>
         <tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>další v pořadí podle předchozí přiřazené fotky: u sloupků po směru → proti směru → další sloupek (+ k vyšším číslům, − k nižším, např. při návratu po rubu; mezilehlé přeskočí), jinde stejná část. Líc a rub se nemíchají.</td></tr>
         <tr><td><kbd>R</kbd></td><td>otočit fotku o 90°</td></tr>
         <tr><td><kbd>D</kbd></td><td>kreslení do fotky (R rámeček, E elipsa, L čára, A šipka, T text, O ořez, Ctrl+Z zpět, Enter uloží a zavře) a úprava fotky: Automaticky, jas, kontrast, stíny, sytost, „Použít na více fotek…“</td></tr>
@@ -608,6 +610,7 @@ progress{width:100%}
       <p id="exSummary"></p>
       <p><label title="Prohlížeč neumí datum souboru nastavit sám. Do cílové složky proto přidá malý soubor, který po spuštění dvojklikem nastaví kopiím datum a čas originálů a sám se smaže."><input type="checkbox" id="exKeepDate"> Zachovat původní datum a čas souborů (přidá „Obnovit datum fotek.bat“, spustit dvojklikem)</label></p>
       <p class="exEdRow">Úpravy kopií: <span id="exEdSum"></span> <button id="exEdit">Nastavit úpravy…</button></p>
+      <p class="exEdRow" id="exLozRow">Ložiska: <span id="exLozSum"></span> · podsložka pro označené L: <input type="text" id="exLozSub" style="width:110px;padding:3px 6px"> <button id="exPdf">PDF ložisek…</button></p>
       <table>
         <thead><tr><th>Nový název</th><th>Originál</th><th>Pořízeno</th></tr></thead>
         <tbody id="exBody"></tbody>
@@ -626,11 +629,34 @@ progress{width:100%}
   </div>
 </dialog>
 
+<dialog id="dlgPdf" style="width:680px">
+  <div class="dlg">
+    <h2>PDF ložisek</h2>
+    <div class="body">
+      <p id="pdSummary"></p>
+      <p><b>Úvodní list</b></p>
+      <p><label>Nadpis<br><input type="text" id="pdTitle" style="width:100%"></label></p>
+      <p><label>Text úvodního listu<br><textarea id="pdText" rows="7" style="width:100%;font:inherit"></textarea></label></p>
+      <p class="help">Značky: <b>{pocet}</b> počet fotek v PDF · <b>{oznacene}</b> počet fotek v podsložce · <b>{podslozka}</b> název podsložky · <b>{datum}</b> datum pořízení fotek · <b>{slozka}</b> název složky s fotkami.</p>
+      <p><label><input type="checkbox" id="pdList"> Na úvodní list přidat seznam fotek</label></p>
+      <p><label>Záhlaví na každé stránce<br><input type="text" id="pdHead" style="width:100%"></label></p>
+      <p><label>Název souboru PDF<br><input type="text" id="pdFile" style="width:260px"></label> <span class="help">uloží se do cílové složky exportu, vedle fotek</span></p>
+      <p id="pdMsg"></p>
+    </div>
+    <div class="foot">
+      <button id="pdDefault">Výchozí text</button>
+      <span class="sp"></span>
+      <button id="pdClose">Zavřít</button>
+      <button id="pdGo" class="primary">Vytvořit PDF</button>
+    </div>
+  </div>
+</dialog>
+
 <div id="toast"></div>
 
 <script>
 'use strict';
-const APP_VERSION = '3.33'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.34'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1296,7 +1322,7 @@ function autoAdjFrom(src){
   return {...ADJ0, lo, hi, g:Math.round(100 + 100 * Math.log2(gam))};
 }
 const undoStack = [];
-const snapOf = p => ({p, keep:p.keep || null, partId:p.partId, ref:p.ref || null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || [])), adj:p.adj ? {...p.adj} : null, crop:p.crop ? {...p.crop} : null});
+const snapOf = p => ({p, keep:p.keep || null, partId:p.partId, ref:p.ref || null, note:p.note, defect:p.defect, lx:!!p.lx, rot:p.rot || 0, shapes:JSON.parse(JSON.stringify(p.shapes || [])), adj:p.adj ? {...p.adj} : null, crop:p.crop ? {...p.crop} : null});
 const redoStack = [];
 function pushUndo(p, snap){ undoStack.push(snap || snapOf(p)); if (undoStack.length > 200) undoStack.shift(); redoStack.length = 0; }
 function undo(){ stepHistory(undoStack, redoStack, 'Není co vrátit', 'Vráceno'); }
@@ -1310,7 +1336,7 @@ function stepHistory(from, to, emptyMsg, okMsg){
     const p = u.p, i = state.photos.indexOf(p); if (i < 0) continue;
     back.push(snapOf(p)); last = i;
     const imgChanged = (p.rot || 0) !== u.rot || JSON.stringify(p.shapes || []) !== JSON.stringify(u.shapes) || JSON.stringify(p.adj || null) !== JSON.stringify(u.adj || null) || JSON.stringify(p.crop || null) !== JSON.stringify(u.crop || null);
-    p.partId = u.partId; p.ref = u.ref || null; p.keep = u.keep; p.note = u.note; p.defect = u.defect; p.rot = u.rot; p.shapes = u.shapes; p.adj = u.adj || null; p.crop = u.crop || null;
+    p.partId = u.partId; p.ref = u.ref || null; p.keep = u.keep; p.note = u.note; p.defect = u.defect; p.lx = !!u.lx; p.rot = u.rot; p.shapes = u.shapes; p.adj = u.adj || null; p.crop = u.crop || null;
     if (imgChanged){ if (p.compUrl){ URL.revokeObjectURL(p.compUrl); p.compUrl = null; } drawThumb(p); }
   }
   to.push(u0.group ? {group:back} : back[0]); if (to.length > 200) to.shift();
@@ -1343,6 +1369,8 @@ function renderThumb(p, i){
   if (p.defect){ if (!z){ z = document.createElement('span'); z.className = 'zd'; z.textContent = 'ZÁVADA'; el.appendChild(z); } } else if (z) z.remove();
   let dr = el.querySelector('.dr');
   if ((p.shapes && p.shapes.length) || adjOn(p.adj) || p.crop){ if (!dr){ dr = document.createElement('span'); dr.className = 'dr'; dr.textContent = '✎'; el.appendChild(dr); } } else if (dr) dr.remove();
+  let lx = el.querySelector('.lx');
+  if (p.lx){ if (!lx){ lx = document.createElement('span'); lx.className = 'lx'; lx.textContent = 'L'; lx.title = 'ložisko – zvláštní export (podsložka)'; el.appendChild(lx); } } else if (lx) lx.remove();
   let n = el.querySelector('.nt');
   if (p.note){ if (!n){ n = document.createElement('span'); n.className = 'nt'; n.textContent = 'P'; el.appendChild(n); } n.title = p.note; }
   else if (n) n.remove();
@@ -1496,7 +1524,7 @@ function renderInfo(){
   $('iNote').textContent = p.note || '–';
   $('iDef').textContent = p.defect ? 'ZÁVADA ' : '';
   const x = isDone(p) && buildPlan().find(x => x.photo === p);
-  $('iNew').textContent = x ? x.newName : '–';
+  $('iNew').textContent = x ? (x.sub ? lozSubName() + ' / ' : '') + x.newName : '–';
 }
 function renderSide(){
   const p = state.photos[state.idx];
@@ -1603,6 +1631,15 @@ function toggleDefect(){
   renderAll();
 }
 $('defChk').addEventListener('change', e => { e.target.blur(); toggleDefect(); });
+// v3.34: L = fotka ložiska pro zvláštní export (podsložka + PDF), u PHS zůstává L = sloupek
+const isBearing = part => !!part && /^lozisk/i.test(stripDia(part.name).trim());
+function toggleLx(){
+  const p = state.photos[state.idx]; if (!p) return;
+  pushUndo(p); p.lx = !p.lx;
+  const part = p.partId && partById(p.partId);
+  toast(p.lx ? 'Ložisko – zvláštní export (podsložka)' + (part && !isBearing(part) ? '. Pozor: fotka není přiřazená k ložiskům.' : (!part ? '. Fotku ještě přiřaďte k části.' : '')) : 'Zvláštní export ložiska zrušen', p.lx && part && !isBearing(part));
+  renderAll();
+}
 
 /* ================== Porovnání ================== */
 const cmp = {on:false, other:-1, urls:[]};
@@ -2539,7 +2576,7 @@ document.addEventListener('keydown', e => {
     case 'c': case 'C': e.preventDefault(); compareToggle(); break;
     case 'u': case 'U': e.preventDefault(); nextUnassigned(); break;
     case 'z': case 'Z': e.preventDefault(); toggleDefect(); break;
-    case 'l': case 'L': e.preventDefault(); if (!isWall(curType())) toast('Sloupky podle čísla jsou jen u PHS.', true); else { state.numBuf = 'L'; renderSide(); } break;
+    case 'l': case 'L': e.preventDefault(); if (!isWall(curType())) toggleLx(); else { state.numBuf = 'L'; renderSide(); } break;
     case '+': e.preventDefault(); assignNextInSeq(1); break;
     case '-': e.preventDefault(); assignNextInSeq(-1); break;
     case 'n': case 'N': if (state.idx >= 0){ e.preventDefault(); note.focus(); note.select(); } break;
@@ -2563,9 +2600,9 @@ function saveWork(){
   const k = workKey(); if (!k) return;
   const items = {};
   state.photos.forEach(p => {
-    if (!p.partId && !p.keep && !p.note && !p.defect && !p.rot && !(p.shapes && p.shapes.length) && !adjOn(p.adj) && !p.crop) return;
+    if (!p.partId && !p.keep && !p.note && !p.defect && !p.lx && !p.rot && !(p.shapes && p.shapes.length) && !adjOn(p.adj) && !p.crop) return;
     const part = p.partId && partById(p.partId);
-    items[p.name] = {keep:p.keep || null, partId:p.partId, ref:p.ref || null, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, rot:p.rot || 0, shapes:p.shapes || [], adj:adjOn(p.adj) ? p.adj : null, crop:p.crop || null};
+    items[p.name] = {keep:p.keep || null, partId:p.partId, ref:p.ref || null, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, lx:p.lx || false, rot:p.rot || 0, shapes:p.shapes || [], adj:adjOn(p.adj) ? p.adj : null, crop:p.crop || null};
   });
   if (!Object.keys(items).length){ try { localStorage.removeItem(k); } catch(e){} return; }
   lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, fields:state.fields, bridge:state.bridge, wall:state.wall, label:state.srcLabel, total:state.photos.length,
@@ -2603,7 +2640,7 @@ function restoreWork(auto){
   state.photos.forEach(p => {
     const it = w.items[p.name]; if (!it) return;
     const part = parts.find(x => x.id === it.partId) || parts.find(x => x.num === it.num && x.name === it.partName);
-    p.partId = part ? part.id : null; p.ref = part ? (it.ref || null) : null; p.keep = part ? null : (it.keep || null); p.note = it.note || ''; p.defect = !!it.defect; p.shapes = it.shapes || []; p.adj = it.adj || null; p.crop = it.crop || null; p.rot = it.rot || 0;
+    p.partId = part ? part.id : null; p.ref = part ? (it.ref || null) : null; p.keep = part ? null : (it.keep || null); p.note = it.note || ''; p.defect = !!it.defect; p.lx = !!it.lx; p.shapes = it.shapes || []; p.adj = it.adj || null; p.crop = it.crop || null; p.rot = it.rot || 0;
   });
   toast('Rozdělaná práce obnovena');
   scheduleSave();
@@ -2863,12 +2900,14 @@ $('mxFile').addEventListener('change', async e => {
 function buildPlan(){
   const parts = curParts();
   const order = new Map(parts.map((p, i) => [p.id, i]));
-  const list = state.photos.filter(p => p.partId && order.has(p.partId))
+  const all = state.photos.filter(p => p.partId && order.has(p.partId))
     .sort((a,b) => (order.get(a.partId) - order.get(b.partId)) || ((a.ref || 0) - (b.ref || 0)) || (a.date - b.date) || a.name.localeCompare(b.name, 'cs', {numeric:true}));
+  // fotky označené L (ložiska) jdou do podsložky, jejich číslování navazuje za hlavní export
+  const list = all.filter(p => !p.lx), extra = all.filter(p => p.lx);
   const used = new Set();
   // převzaté fotky, u kterých se nepoznala část, jdou na konec řady; jejich pořadové číslo se přepíše, zbytek názvu zůstane
   const kept = state.photos.filter(p => p.keep && !p.partId).sort((a, b) => a.keep.localeCompare(b.keep, 'cs', {numeric:true}));
-  const total = list.length + kept.length;
+  const total = list.length + kept.length + extra.length;
   const start = Number.isFinite(fmt.start) ? fmt.start : 1;
   const w = fmt.pad > 0 ? fmt.pad : Math.max(2, String(total - 1 + start).length);
   const numbered = /\{poradi\}/.test(fmt.tpl);
@@ -2885,8 +2924,17 @@ function buildPlan(){
     base = base.trim() + (note ? ' - ' + note : '');
     out.push({photo:p, newName:uniq(base, outExt(p))});
   });
+  const usedSub = new Set();
+  extra.forEach((p, j) => {
+    const part = partById(p.partId);
+    const base = formatName(fmt, {i:list.length + kept.length + j, total, part, upr:refLabel(p), note:p.note || '', date:p.date, original:p.name.replace(/\.[^.]+$/, '')}) || 'foto';
+    let name = base + outExt(p), k = 2; while (usedSub.has(name.toLowerCase())) name = `${base} (${k++})${outExt(p)}`; usedSub.add(name.toLowerCase());
+    out.push({photo:p, newName:name, sub:true});
+  });
   return out;
 }
+const LS_LOZSUB = 'fotoprohlidky.lozSub.v1';
+const lozSubName = () => cleanName(lsGet(LS_LOZSUB) || 'Loziska') || 'Loziska';
 
 /* ================== Formát názvu ================== */
 const LS_FMT = 'fotoprohlidky.format.v1';
@@ -2948,12 +2996,14 @@ $('btnExport').addEventListener('click', e => {
   e.target.blur();
   const plan = buildPlan();
   const un = state.photos.length - plan.length;
-  $('exSummary').textContent = `Zkopíruje se ${plan.length} fotek` + (un ? ` (${un} nepřiřazených se nekopíruje).` : '.');
+  const nSub = plan.filter(x => x.sub).length;
+  $('exSummary').textContent = `Zkopíruje se ${plan.length} fotek` + (nSub ? `, z toho ${nSub} ložisek označených L do podsložky „${lozSubName()}“` : '') + (un ? ` (${un} nepřiřazených se nekopíruje).` : '.');
+  renderLozRow(plan);
   const body = $('exBody'); body.innerHTML = '';
   plan.forEach(x => {
     const tr = document.createElement('tr');
     tr.innerHTML = '<td></td><td class="help"></td><td class="help"></td>';
-    tr.children[0].textContent = x.newName; tr.children[1].textContent = x.photo.name; tr.children[2].textContent = fmtDate(x.photo.date);
+    tr.children[0].textContent = (x.sub ? lozSubName() + ' / ' : '') + x.newName; tr.children[1].textContent = x.photo.name; tr.children[2].textContent = fmtDate(x.photo.date);
     body.appendChild(tr);
   });
   $('exProg').hidden = true; $('exGo').disabled = false; $('exDelWork').hidden = true; renderExTarget(); renderEdSum();
@@ -3046,6 +3096,168 @@ $('exDelWork').addEventListener('click', () => {
   deleteWork(state.srcKey); clearCurrent(); $('dlgExport').close(); toast('Rozdělaná práce smazána');
 });
 
+/* ================== Ložiska: podsložka + PDF (v3.34) ================== */
+const LS_PDF = 'fotoprohlidky.pdfLoziska.v1';
+const DEFAULT_PDF = {
+  title:'Fotodokumentace ložisek',
+  text:'Kompletní fotodokumentace ložisek objektu.\n\nPočet fotek: {pocet}\nZ toho jen v podsložce „{podslozka}“: {oznacene}\nDatum pořízení: {datum}\n\nPopisek pod fotkou je stejný jako název souboru. Fotky, které nejsou v podsložce, jsou zařazené v hlavní fotodokumentaci.',
+  list:true, head:'Fotodokumentace ložisek – {slozka}', file:'Loziska.pdf'};
+let pdfSet = (() => { try { return Object.assign({}, DEFAULT_PDF, JSON.parse(lsGet(LS_PDF)) || {}); } catch(e){ return {...DEFAULT_PDF}; } })();
+// všechna ložiska (přiřazená k části „Loziska…“ nebo označená L) v pořadí matrice, s názvy z exportu
+function pdfEntries(plan){
+  plan = plan || buildPlan();
+  const order = new Map(curParts().map((p, i) => [p.id, i]));
+  return plan.filter(x => x.sub || (x.photo.partId && isBearing(partById(x.photo.partId))))
+    .sort((a, b) => (order.get(a.photo.partId) - order.get(b.photo.partId)) || ((a.photo.ref || 0) - (b.photo.ref || 0)) || (a.photo.date - b.photo.date) || a.newName.localeCompare(b.newName, 'cs', {numeric:true}));
+}
+function renderLozRow(plan){
+  const all = pdfEntries(plan), nSub = plan.filter(x => x.sub).length;
+  $('exLozRow').style.display = all.length ? '' : 'none';
+  $('exLozSum').textContent = `${all.length} fotek, z toho označených L: ${nSub}`;
+  if (document.activeElement !== $('exLozSub')) $('exLozSub').value = lsGet(LS_LOZSUB) || 'Loziska';
+}
+$('exLozSub').addEventListener('input', e => { lsSet(LS_LOZSUB, e.target.value); const plan = buildPlan(); renderLozRow(plan);
+  [...$('exBody').children].forEach((tr, i) => { const x = plan[i]; if (x) tr.children[0].textContent = (x.sub ? lozSubName() + ' / ' : '') + x.newName; }); });
+const fmtDay = d => d ? `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}` : '';
+function pdfVals(list){
+  const ds = list.map(x => x.photo.date).filter(Boolean).sort((a, b) => a - b);
+  const d1 = fmtDay(ds[0]), d2 = fmtDay(ds[ds.length - 1]);
+  return {pocet:String(list.length), oznacene:String(list.filter(x => x.sub).length), podslozka:lozSubName(), datum:d1 === d2 ? d1 : `${d1} – ${d2}`, slozka:state.srcLabel || ''};
+}
+const fillPdf = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m);
+function readPdfForm(){ return {title:$('pdTitle').value, text:$('pdText').value, list:$('pdList').checked, head:$('pdHead').value, file:$('pdFile').value}; }
+function fillPdfForm(f){ $('pdTitle').value = f.title; $('pdText').value = f.text; $('pdList').checked = f.list; $('pdHead').value = f.head; $('pdFile').value = f.file; }
+function savePdfForm(){ pdfSet = readPdfForm(); lsSet(LS_PDF, JSON.stringify(pdfSet)); }
+$('exPdf').addEventListener('click', e => {
+  e.target.blur();
+  const list = pdfEntries();
+  fillPdfForm(pdfSet); $('pdMsg').textContent = ''; $('pdGo').disabled = !list.length;
+  $('pdSummary').textContent = list.length ? `PDF bude obsahovat ${list.length} fotek ložisek (${Math.ceil(list.length / 2)} stran s fotkami + úvodní list), 2 fotky na stránku.` : 'Žádná fotka není přiřazená k ložiskům ani označená L.';
+  $('dlgPdf').showModal();
+});
+['pdTitle','pdText','pdList','pdHead','pdFile'].forEach(id => $(id).addEventListener('input', savePdfForm));
+$('pdDefault').addEventListener('click', () => { fillPdfForm(DEFAULT_PDF); savePdfForm(); });
+$('pdClose').addEventListener('click', () => $('dlgPdf').close());
+$('dlgPdf').addEventListener('close', () => { if ($('dlgExport').open){ $('dlgExport').tabIndex = -1; $('dlgExport').focus({preventScroll:true}); } });
+$('dlgPdf').addEventListener('keydown', e => e.stopPropagation());
+$('pdGo').addEventListener('click', async () => {
+  savePdfForm();
+  const list = pdfEntries(); if (!list.length) return;
+  let file = cleanName(pdfSet.file || '') || 'Loziska.pdf'; if (!/\.pdf$/i.test(file)) file += '.pdf';
+  const dir = await exportTarget(); if (!dir) return;
+  try { await dir.getFileHandle(file); if (!confirm(`Soubor „${file}“ už v cílové složce existuje. Přepsat?`)) return; } catch(e){}
+  $('pdGo').disabled = true;
+  try {
+    const blob = await buildBearingPdf(list, pdfSet, (i, n) => { $('pdMsg').className = 'help'; $('pdMsg').textContent = `Vytvářím PDF… stránka ${i} z ${n}`; });
+    const fh = await dir.getFileHandle(file, {create:true}), ws = await fh.createWritable(); await ws.write(blob); await ws.close();
+    $('pdMsg').className = 'okc'; $('pdMsg').textContent = `Hotovo: „${file}“ (${fmtKB(blob.size)}) uloženo do složky „${dir.name}“.`;
+  } catch(e){ $('pdMsg').className = 'err'; $('pdMsg').textContent = 'PDF se nepodařilo vytvořit: ' + e.message; }
+  $('pdGo').disabled = false;
+});
+
+// jednoduchý generátor PDF: A4, text vykreslený do šedého obrázku (kvůli češtině), fotky jako JPEG
+const PDF_W = 595.28, PDF_H = 841.89, PDF_S = 2.5, PDF_M = 40, PDF_FONT = '"Segoe UI", Arial, sans-serif';
+async function deflate(bytes){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()); }
+function pdfWrap(ctx, text, w){
+  const out = [];
+  String(text).split('\n').forEach(par => {
+    if (!par.trim()){ out.push(''); return; }
+    let line = '';
+    par.split(/\s+/).forEach(word => { const t = line ? line + ' ' + word : word; if (line && ctx.measureText(t).width > w){ out.push(line); line = word; } else line = t; });
+    out.push(line);
+  });
+  return out;
+}
+function pdfCut(ctx, s, w){ if (ctx.measureText(s).width <= w) return s; while (s.length > 1 && ctx.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; }
+async function buildBearingPdf(list, set, prog){
+  const v = pdfVals(list), head = fillPdf(set.head || '', v), cap = x => x.newName.replace(/\.[^.]+$/, '');
+  const cv = document.createElement('canvas'); cv.width = Math.round(PDF_W * PDF_S); cv.height = Math.round(PDF_H * PDF_S);
+  const ctx = cv.getContext('2d', {willReadFrequently:true});
+  const font = (sz, b) => { ctx.font = `${b ? '600 ' : ''}${sz}px ${PDF_FONT}`; };
+  // rozvržení úvodního listu (případně více listů, když je seznam fotek dlouhý)
+  font(11.5);
+  const textLines = pdfWrap(ctx, fillPdf(set.text || '', v), PDF_W - 2 * PDF_M);
+  const textTop = 128, lh = 17, listTop0 = textTop + textLines.length * lh + 18;
+  const ll = 12.5, colW = (PDF_W - 2 * PDF_M - 20) / 2, bottom = PDF_H - 36;
+  const introPages = [{text:true, items:[], top:listTop0 + 22}];
+  if (set.list){
+    let pg = introPages[0], cap1 = Math.max(0, Math.floor((bottom - pg.top) / ll)) * 2;
+    list.forEach(x => {
+      if (pg.items.length >= cap1){ pg = {text:false, items:[], top:70}; introPages.push(pg); cap1 = Math.floor((bottom - pg.top) / ll) * 2; }
+      pg.items.push(cap(x));
+    });
+  }
+  const nPhotoPages = Math.ceil(list.length / 2), N = introPages.length + nPhotoPages;
+  const objs = []; // [id] = Uint8Array[] části objektu
+  const enc = new TextEncoder(), A = s => enc.encode(s);
+  let nextId = 3; const pageIds = [];
+  const addObj = parts => { const id = nextId++; objs[id] = parts; return id; };
+  const header = (i) => {
+    ctx.fillStyle = '#fff'; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillRect(0, 0, cv.width, cv.height); ctx.setTransform(PDF_S, 0, 0, PDF_S, 0, 0);
+    ctx.fillStyle = '#000'; ctx.textBaseline = 'alphabetic';
+    font(9.5); const pg = `Strana ${i} / ${N}`, pw = ctx.measureText(pg).width;
+    ctx.textAlign = 'left'; ctx.fillText(pdfCut(ctx, head, PDF_W - 2 * PDF_M - pw - 16), PDF_M, 30);
+    ctx.textAlign = 'right'; ctx.fillText(pg, PDF_W - PDF_M, 30); ctx.textAlign = 'left';
+    ctx.fillStyle = '#777'; ctx.fillRect(PDF_M, 36, PDF_W - 2 * PDF_M, 0.8); ctx.fillStyle = '#000';
+  };
+  const finishPage = async (images) => {
+    const img = ctx.getImageData(0, 0, cv.width, cv.height).data, g = new Uint8Array(cv.width * cv.height);
+    for (let i = 0, j = 0; j < g.length; i += 4, j++) g[j] = img[i];
+    const z = await deflate(g);
+    const ov = addObj([A(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ${z.length} >>\nstream\n`), z, A('\nendstream')]);
+    let content = `q ${PDF_W} 0 0 ${PDF_H} 0 0 cm /Ov Do Q\n`, res = `/Ov ${ov} 0 R`;
+    images.forEach((im, k) => {
+      const id = addObj([A(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>\nstream\n`), im.data, A('\nendstream')]);
+      content += `q ${im.pw.toFixed(2)} 0 0 ${im.ph.toFixed(2)} ${im.px.toFixed(2)} ${(PDF_H - im.py - im.ph).toFixed(2)} cm /Im${k} Do Q\n`; res += ` /Im${k} ${id} 0 R`;
+    });
+    const cs = A(content), cid = addObj([A(`<< /Length ${cs.length} >>\nstream\n`), cs, A('\nendstream')]);
+    pageIds.push(addObj([A(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PDF_W} ${PDF_H}] /Resources << /XObject << ${res} >> >> /Contents ${cid} 0 R >>`)]));
+  };
+  let pno = 0;
+  for (const ip of introPages){
+    pno++; prog(pno, N); header(pno);
+    if (ip.text){
+      font(22, true); ctx.fillText(pdfCut(ctx, fillPdf(set.title || '', v), PDF_W - 2 * PDF_M), PDF_M, 96);
+      font(11.5); textLines.forEach((l, i) => ctx.fillText(l, PDF_M, textTop + i * lh));
+      if (ip.items.length){ font(12, true); ctx.fillText('Seznam fotek', PDF_M, listTop0 + 6); }
+    } else if (ip.items.length){ font(12, true); ctx.fillText('Seznam fotek (pokračování)', PDF_M, 58); }
+    font(9);
+    const per = Math.ceil(ip.items.length / 2);
+    ip.items.forEach((s, i) => { const c = i < per ? 0 : 1, r = c ? i - per : i; ctx.fillText(pdfCut(ctx, s, colW - 4), PDF_M + c * (colW + 20), ip.top + r * ll); });
+    await finishPage([]);
+  }
+  const slotTop = 48, slotH = (PDF_H - slotTop - 22) / 2, boxW = PDF_W - 2 * PDF_M, boxH = slotH - 26;
+  for (let i = 0; i < list.length; i += 2){
+    pno++; prog(pno, N); header(pno);
+    const ims = [];
+    for (let k = 0; k < 2 && i + k < list.length; k++){
+      const x = list[i + k];
+      let c = await compositeCanvas(x.photo);
+      const sc = Math.min(1, 1600 / Math.max(c.width, c.height)); if (sc < 1) c = scaledCanvas(c, sc);
+      if (srcFmt(x.photo) !== 'jpg'){ const w = document.createElement('canvas'); w.width = c.width; w.height = c.height; const wx = w.getContext('2d'); wx.fillStyle = '#fff'; wx.fillRect(0, 0, w.width, w.height); wx.drawImage(c, 0, 0); c = w; }
+      const data = new Uint8Array(await (await encode(c, 'jpg', 0.85)).arrayBuffer());
+      const f = Math.min(boxW / c.width, boxH / c.height), pw = c.width * f, ph = c.height * f;
+      const top = slotTop + k * slotH + (boxH - ph) / 2, px = (PDF_W - pw) / 2;
+      ims.push({data, w:c.width, h:c.height, pw, ph, px, py:top});
+      font(10, true); ctx.textAlign = 'center'; ctx.fillText(pdfCut(ctx, cap(x), boxW), PDF_W / 2, top + ph + 15); ctx.textAlign = 'left';
+    }
+    await finishPage(ims);
+  }
+  objs[1] = [A('<< /Type /Catalog /Pages 2 0 R >>')];
+  objs[2] = [A(`<< /Type /Pages /Kids [${pageIds.map(id => id + ' 0 R').join(' ')}] /Count ${pageIds.length} >>`)];
+  const out = [A('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n')], offs = [];
+  let pos = out[0].length;
+  for (let id = 1; id < nextId; id++){
+    offs[id] = pos;
+    const parts = [A(`${id} 0 obj\n`), ...objs[id], A('\nendobj\n')];
+    parts.forEach(p => { out.push(p); pos += p.length; });
+  }
+  let xref = `xref\n0 ${nextId}\n0000000000 65535 f \n`;
+  for (let id = 1; id < nextId; id++) xref += String(offs[id]).padStart(10, '0') + ' 00000 n \n';
+  out.push(A(xref + `trailer\n<< /Size ${nextId} /Root 1 0 R >>\nstartxref\n${pos}\n%%EOF\n`));
+  return new Blob(out, {type:'application/pdf'});
+}
+
 /* ---- původní datum a čas souborů: prohlížeč je nastavit neumí, proto skript pro Windows ---- */
 const DATE_BAT = 'Obnovit datum fotek.bat', LS_KEEPDATE = 'fotoprohlidky.keepDate.v1';
 function dateBat(list){
@@ -3102,22 +3314,27 @@ $('exGo').addEventListener('click', async () => {
   const plan = buildPlan(); if (!plan.length) return;
   const dir = await exportTarget(); if (!dir) return;
   try { if (state.srcDir && await dir.isSameEntry(state.srcDir) && !confirm('Cílová složka je stejná jako složka s originály. Kopie se uloží vedle originálů. Pokračovat?')) return; } catch(e){}
+  let subDir = null;
+  if (plan.some(x => x.sub)){
+    try { subDir = await dir.getDirectoryHandle(lozSubName(), {create:true}); } catch(e){ alert('Podsložku pro ložiska se nepodařilo vytvořit: ' + e.message); return; }
+  }
+  const dirOf = x => x.sub ? subDir : dir;
   const exist = [];
-  for (const x of plan){ try { await dir.getFileHandle(x.newName); exist.push(x.newName); } catch(e){} }
+  for (const x of plan){ try { await dirOf(x).getFileHandle(x.newName); exist.push(x.newName); } catch(e){} }
   if (exist.length && !confirm(`V cílové složce už existuje ${exist.length} souborů se stejným názvem (např. „${exist[0]}“). Přepsat je?`)) return;
   $('exGo').disabled = true; $('exProg').hidden = false;
   const bar = $('exBar'); bar.max = plan.length; bar.value = 0; $('exBlade').style.width = '0';
   { const C = [['#2a6bff','rgba(40,110,255,.65)'],['#ff2a2a','rgba(255,0,0,.6)'],['#ffd21f','rgba(255,210,0,.6)'],['#b23cff','rgba(170,40,255,.65)'],['#2bff4a','rgba(30,255,70,.6)']];
     const i = (parseInt(lsGet('fotoprohlidky.mec.v1'), 10) || 0) % C.length; lsSet('fotoprohlidky.mec.v1', String(i + 1));
     $('exBlade').style.setProperty('--sc', C[i][0]); $('exBlade').style.setProperty('--sg', C[i][1]); }
-  let ok = 0, total = 0; const errs = [], done = [], edOn = edActive(ed);
+  let ok = 0, total = 0; const errs = [], done = [], doneSub = [], edOn = edActive(ed);
   for (const x of plan){
     $('exMsg').textContent = `${edOn ? 'Upravuji a ukládám' : 'Kopíruji'} ${x.newName}…`;
     try {
-      const fh = await dir.getFileHandle(x.newName, {create:true});
+      const fh = await dirOf(x).getFileHandle(x.newName, {create:true});
       const ws = await fh.createWritable();
       const r = await processPhoto(x.photo, x.newName, ed);
-      await ws.write(r.data); await ws.close(); ok++; total += r.data.size; done.push([x.newName, x.photo.file.lastModified]);
+      await ws.write(r.data); await ws.close(); ok++; total += r.data.size; (x.sub ? doneSub : done).push([x.newName, x.photo.file.lastModified]);
     } catch(e){ errs.push(`${x.newName}: ${e.message}`); }
     bar.value++; $('exBlade').style.width = (100 * bar.value / bar.max) + '%';
   }
@@ -3126,13 +3343,17 @@ $('exGo').addEventListener('click', async () => {
     try { const fh = await dir.getFileHandle(DATE_BAT, {create:true}), ws = await fh.createWritable(); await ws.write(dateBat(done)); await ws.close(); batOk = true; }
     catch(e){ errs.push(`${DATE_BAT}: ${e.message}`); }
   }
+  if (doneSub.length && subDir && $('exKeepDate').checked){
+    try { const fh = await subDir.getFileHandle(DATE_BAT, {create:true}), ws = await fh.createWritable(); await ws.write(dateBat(doneSub)); await ws.close(); }
+    catch(e){ errs.push(`${subDir.name}/${DATE_BAT}: ${e.message}`); }
+  }
   $('exMsg').innerHTML = '';
   const m = document.createElement('span');
   m.className = errs.length ? 'err' : 'okc';
-  m.textContent = `Hotovo: zkopírováno ${ok} z ${plan.length} fotek do složky „${dir.name}“` + (ok ? ` (celkem ${fmtKB(total)}).` : '.') + (errs.length ? ' Chyby: ' + errs.join('; ') : '');
+  m.textContent = `Hotovo: zkopírováno ${ok} z ${plan.length} fotek do složky „${dir.name}“` + (doneSub.length ? ` (${doneSub.length} ložisek do podsložky „${subDir.name}“)` : '') + (ok ? ` (celkem ${fmtKB(total)}).` : '.') + (errs.length ? ' Chyby: ' + errs.join('; ') : '');
   $('exMsg').appendChild(m);
   if (batOk) $('exMsg').appendChild((() => { const q = document.createElement('div'); q.className = 'okc'; q.style.fontWeight = '600'; q.style.marginTop = '6px';
-    q.textContent = `Původní datum a čas: v cílové složce spusťte dvojklikem „${DATE_BAT}“ (pokud se Windows zeptá, zvolte Spustit). Soubor se pak sám smaže.`; return q; })());
+    q.textContent = `Původní datum a čas: v cílové složce spusťte dvojklikem „${DATE_BAT}“ (pokud se Windows zeptá, zvolte Spustit). Soubor se pak sám smaže.` + (doneSub.length ? ` Totéž v podsložce „${subDir.name}“.` : ''); return q; })());
   if (!errs.length){ $('exDelWork').hidden = false; const q = document.createElement('div'); q.className = 'help'; q.textContent = 'Práci můžete nechat uloženou, nebo ji tlačítkem „Smazat rozdělanou práci“ smazat.'; $('exMsg').appendChild(q); }
 });
 
