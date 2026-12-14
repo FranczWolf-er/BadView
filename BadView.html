@@ -132,6 +132,10 @@ header .sp{flex:1}
 #strip{width:200px;display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line);min-height:0}
 #stripbar{display:flex;gap:4px 10px;flex-wrap:wrap;align-items:center;padding:6px 10px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
 #stripbar label{display:flex;gap:4px;align-items:center;cursor:pointer}
+.sdet{width:100%}
+.sdet summary{cursor:pointer;user-select:none;padding:1px 0}
+.sdet summary b{color:var(--text,#ddd);font-weight:600}
+.sdet .sopts{display:flex;flex-direction:column;gap:2px;padding:3px 0 4px 14px}
 #thumbs{flex:1;display:flex;flex-direction:column;gap:6px;overflow-y:auto;overflow-x:hidden;padding:8px 10px}
 .th{position:relative;flex:0 0 auto;min-height:60px;width:100%;border:2px solid transparent;border-radius:4px;cursor:pointer;background:#111;display:flex;align-items:center;justify-content:center}
 .th canvas{width:100%;height:auto;display:block;border-radius:2px}
@@ -249,11 +253,18 @@ progress{width:100%}
 <div id="main">
 <div id="strip">
   <div id="stripbar">
-    <span>Zobrazit:</span>
+    <details class="sdet" id="detFlt"><summary>Zobrazení: <b id="fltSum">vše</b></summary><div class="sopts">
     <label><input type="radio" name="flt" value="all" checked> vše</label>
     <label><input type="radio" name="flt" value="un"> nepřiřazené</label>
     <label><input type="radio" name="flt" value="as"> přiřazené</label>
     <label><input type="radio" name="flt" value="def"> se závadou</label>
+    </div></details>
+    <details class="sdet" id="detSort"><summary>Řazení: <b id="sortSum">datum</b></summary><div class="sopts">
+    <label><input type="radio" name="srt" value="date" checked> datum (od nejstarší)</label>
+    <label><input type="radio" name="srt" value="dateDesc"> datum (od nejnovější)</label>
+    <label><input type="radio" name="srt" value="name"> název (A → Z)</label>
+    <label><input type="radio" name="srt" value="nameDesc"> název (Z → A)</label>
+    </div></details>
     <select id="fltPart" hidden style="width:100%;padding:3px 4px;font-size:12px"><option value="">jen jedna část…</option></select>
     <div style="width:100%"><div id="counts"></div><progress id="progBar" value="0" max="1" style="width:100%;height:8px"></progress></div>
   </div>
@@ -657,7 +668,7 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.37'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.38'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
@@ -1220,7 +1231,7 @@ async function loadPhotos(handles, dir, label, key, auto){
     const d = await readExifDate(p.file);
     p.exif = !!d; p.date = d || new Date(p.file.lastModified);
   }));
-  photos.sort((a,b) => (a.date - b.date) || a.name.localeCompare(b.name, 'cs', {numeric:true}));
+  photos.sort(sortCmp());
   thumbQueue.length = 0;
   state.fields = 1; state.bridge = {}; state.wall = defaultWall(); partsVer++; state.photos = photos; state.srcDir = dir; state.srcLabel = label; state.srcKey = key || label; state.startIn = dir || handles[0] || null; state.idx = photos.length ? 0 : -1; state.numBuf = '';
   state.srcHandles = dir || handles;
@@ -1233,12 +1244,46 @@ async function loadPhotos(handles, dir, label, key, auto){
 
 /* ================== Miniatury ================== */
 const thumbQueue = []; let thumbBusy = false;
+/* ================== Řazení miniatur ================== */
+// týká se jen pořadí v levém panelu; export dál čísluje podle matrice (uvnitř části dle data)
+const LS_SORT = 'fotoprohlidky.razeni.v1';
+const SORT_LABELS = {date:'datum', dateDesc:'datum (od nejnovější)', name:'název (A → Z)', nameDesc:'název (Z → A)'};
+let sortMode = SORT_LABELS[lsGet(LS_SORT)] ? lsGet(LS_SORT) : 'date';
+function sortCmp(){
+  const byName = (a, b) => a.name.localeCompare(b.name, 'cs', {numeric:true});
+  const byDate = (a, b) => (a.date - b.date) || byName(a, b);
+  if (sortMode === 'dateDesc') return (a, b) => byDate(b, a);
+  if (sortMode === 'name') return (a, b) => byName(a, b) || (a.date - b.date);
+  if (sortMode === 'nameDesc') return (a, b) => byName(b, a) || (b.date - a.date);
+  return byDate;
+}
+function setSort(m){
+  if (!SORT_LABELS[m]) m = 'date';
+  sortMode = m; lsSet(LS_SORT, m);
+  document.querySelectorAll('input[name=srt]').forEach(r => r.checked = r.value === m);
+  $('sortSum').textContent = SORT_LABELS[m];
+  if (!state.photos.length) return;
+  if (cmp.on) compareOff();
+  const cur = state.photos[state.idx];
+  state.photos.sort(sortCmp());
+  state.idx = cur ? state.photos.indexOf(cur) : state.idx;
+  const c = $('thumbs'); state.photos.forEach(p => { if (p.el) c.appendChild(p.el); });
+  renderAll();
+  state.photos[state.idx]?.el?.scrollIntoView({block:'center'});
+}
+document.querySelectorAll('input[name=srt]').forEach(r => r.addEventListener('change', e => { e.target.blur(); setSort(e.target.value); }));
+const LS_SDET = 'fotoprohlidky.panelmenu.v1';
+try { const o = JSON.parse(lsGet(LS_SDET) || '{}'); ['detFlt', 'detSort'].forEach(id => { if (o[id]) $(id).open = true; }); } catch(e){}
+['detFlt', 'detSort'].forEach(id => $(id).addEventListener('toggle', () => lsSet(LS_SDET, JSON.stringify({detFlt:$('detFlt').open, detSort:$('detSort').open}))));
+document.querySelectorAll('input[name=srt]').forEach(r => r.checked = r.value === sortMode);
+$('sortSum').textContent = SORT_LABELS[sortMode];
+
 function buildThumbs(){
   const c = $('thumbs'); c.innerHTML = '';
   state.photos.forEach((p, i) => {
     const d = document.createElement('div'); d.className = 'th'; d.title = p.name;
     const cv = document.createElement('canvas'); cv.width = 120; cv.height = 88; d.appendChild(cv);
-    d.addEventListener('click', () => go(i));
+    d.addEventListener('click', () => go(state.photos.indexOf(p)));
     c.appendChild(d); p.el = d; thumbQueue.push(p);
   });
   pumpThumbs();
@@ -1387,6 +1432,7 @@ function passFilter(p){
 function setFilter(f){
   state.filter = f;
   document.querySelectorAll('input[name=flt]').forEach(r => r.checked = r.value === f);
+  $('fltSum').textContent = ({all:'vše', un:'nepřiřazené', as:'přiřazené', def:'se závadou'})[f] || (f.startsWith('p:') ? 'jedna část' : f);
   $('fltPart').value = f.startsWith('p:') ? f : '';
   if (state.idx >= 0 && !passFilter(state.photos[state.idx])){ const n = nextIdx(1, true); if (n >= 0) state.idx = n; }
   renderAll();
