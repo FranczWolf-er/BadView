@@ -264,6 +264,7 @@ progress{width:100%}
     <label><input type="radio" name="srt" value="dateDesc"> datum (od nejnovější)</label>
     <label><input type="radio" name="srt" value="name"> název (A → Z)</label>
     <label><input type="radio" name="srt" value="nameDesc"> název (Z → A)</label>
+    <label title="Pořadí jako po exportu (podle matrice). Po dalším přiřazování se přepočítá opětovným kliknutím."><input type="radio" name="srt" value="export"> název exportu (A → Z)</label>
     </div></details>
     <select id="fltPart" hidden style="width:100%;padding:3px 4px;font-size:12px"><option value="">jen jedna část…</option></select>
     <div style="width:100%"><div id="counts"></div><progress id="progBar" value="0" max="1" style="width:100%;height:8px"></progress></div>
@@ -280,7 +281,7 @@ progress{width:100%}
         <p class="help">
           <kbd>←</kbd> <kbd>→</kbd> předchozí / další fotka<br>
           číslo části + <kbd>Enter</kbd> přiřadit (např. <kbd>3</kbd><kbd>2</kbd><kbd>Enter</kbd> = 32 Vozovka)<br>
-          <kbd>?</kbd> všechny klávesové zkratky<br><kbd>N</kbd> napsat poznámku (Enter uloží) · <kbd>Z</kbd> označit závadu · <kbd>F</kbd> jen fotky této části (zapnout/vypnout) · <kbd>R</kbd> otočit o 90° · <kbd>D</kbd> kreslit do fotky · <kbd>C</kbd> porovnat s jinou fotkou stejné části · <kbd>U</kbd> další nepřiřazená · <kbd>Delete</kbd> zrušit přiřazení · <kbd>Esc</kbd> smazat napsané číslo
+          <kbd>?</kbd> všechny klávesové zkratky<br><kbd>N</kbd> napsat poznámku (Enter uloží) · <kbd>Z</kbd> označit závadu · <kbd>F</kbd> jen fotky této části (zapnout/vypnout) · <kbd>R</kbd> otočit o 90° · <kbd>D</kbd> kreslit do fotky · <kbd>C</kbd> porovnat s jinou fotkou stejné části · <kbd>U</kbd> další nepřiřazená · <kbd>Delete</kbd> zrušit přiřazení · <kbd>Shift</kbd>+<kbd>Delete</kbd> vyřadit z výběru · <kbd>Esc</kbd> smazat napsané číslo
         </p>
       </div>
       <img id="img" alt="" hidden>
@@ -460,9 +461,10 @@ progress{width:100%}
         <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>předchozí / další fotka (také PageUp / PageDown)</td></tr>
         <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>první / poslední fotka</td></tr>
         <tr><td>číslo + <kbd>Enter</kbd></td><td>přiřadit fotku k části matrice (Backspace opraví číslo, Esc ho smaže)</td></tr>
-        <tr><td>3 číslice + <kbd>Enter</kbd></td><td>část + upřesnění: první dvě číslice část, třetí upřesnění (063 = část 06, upřesnění 3 → „OP1 - drik“). Nabídka upřesnění se ukáže nad seznamem částí, jde i kliknout. Lze psát i s tečkou nebo čárkou (6.3), nutné u matrice nad 99 částí.</td></tr>
+        <tr><td>3 číslice + <kbd>Enter</kbd></td><td>část + upřesnění: první dvě číslice část, třetí upřesnění (063 = část 06, upřesnění 3 → „OP1 - dřík“). Nabídka upřesnění se ukáže nad seznamem částí, jde i kliknout. Lze psát i s tečkou nebo čárkou (6.3), nutné u matrice nad 99 částí.</td></tr>
         <tr><td><kbd>Delete</kbd></td><td>zrušit přiřazení</td></tr>
-        <tr><td><kbd>N</kbd></td><td>poznámka k fotce (Enter uloží, Esc zruší)</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>Delete</kbd></td><td>vyřadit fotku z výběru (zmizí ze seznamu i z exportu, originál zůstane beze změny; pamatuje se i po znovuotevření složky). Ctrl+Z ji vrátí.</td></tr>
+        <tr><td><kbd>N</kbd> nebo <kbd>Tab</kbd></td><td>poznámka k fotce (Enter nebo Tab uloží, Esc zruší)</td></tr>
         <tr><td><kbd>Z</kbd></td><td>označit / zrušit závadu</td></tr>
         <tr><td><kbd>U</kbd></td><td>další nepřiřazená fotka</td></tr>
         <tr><td><kbd>P</kbd></td><td>jen přiřazené fotky (znovu P = vše)</td></tr>
@@ -471,8 +473,8 @@ progress{width:100%}
         <tr><td><kbd>E</kbd></td><td>export (v okně exportu E spustí kopírování)</td></tr>
         <tr><td><kbd>F</kbd></td><td>jen fotky části aktuální fotky (znovu F = vše)</td></tr>
         <tr><td><kbd>C</kbd></td><td>porovnat se stejnou částí (← → jiná fotka, 1 / 2 odebrat levou / pravou z části, Esc konec)</td></tr>
-        <tr><td><kbd>S</kbd></td><td>schéma (zelená = má fotku): u mostu nastavení podpěr pro matrici; u PHS stěna se sloupky – klik na sloupek přidá nebo odebere mezilehlý, klik mezi sloupky vybere nebo zruší panel („Panel 12-13“), přepínač nahoře „Klik: panel / východ“ (nebo Shift + klik) vybírá únikový východ („Unikovy vychod 12-13“); u klenbového mostu klenby, pilíře, opěry, čelní zdi a přesypávka; u propustku podélný řez troubou – počet dílců a trub v pravém panelu, klik na dílec nebo spáru ji přidá do matrice („NK dilec 5“, „NK spara 5-6“), u více trub příčný řez vpravo – klik na troubu ji zobrazí v podélném řezu (položky „NK trouba 2“, „NK trouba 2 dilec 5“); přepínač nahoře vlevo volí typ propustku trubní / rámový / klenbový – mění kresbu příčného řezu a názvy („NK pole 2 dilec 5“ u rámového, „NK klenba 2 usek 5“ u klenbového)</td></tr>
-        <tr><td><kbd>L</kbd> číslo <kbd>Enter</kbd></td><td>PHS: přiřadit ke sloupku podle jeho čísla (L 27 Enter; chybí-li v seznamu, přidá se jako mezilehlý). L 27.1 / 27.2 = líc po / proti směru, L 27.3 / 27.4 = rub po / proti směru, L 27.5 = jen líc, L 27.6 = jen rub</td></tr>
+        <tr><td><kbd>S</kbd></td><td>schéma (zelená = má fotku): u mostu nastavení podpěr pro matrici; u PHS stěna se sloupky – klik na sloupek přidá nebo odebere mezilehlý, klik mezi sloupky vybere nebo zruší panel („Panel 12-13“), přepínač nahoře „Klik: panel / východ“ (nebo Shift + klik) vybírá únikový východ („Únikový východ 12-13“); každý sloupek má v matrici dvě položky – „Sloupek 10 líc“ a „Sloupek 10 rub“ (levá / pravá polovina sloupku ve schématu); u klenbového mostu klenby, pilíře, opěry, čelní zdi a přesypávka; u propustku podélný řez troubou – počet dílců a trub v pravém panelu, klik na dílec nebo spáru ji přidá do matrice („NK dílec 5“, „NK spára 5-6“; výchozí 1 dílec), u více trub příčný řez vpravo – klik na troubu ji zobrazí v podélném řezu (položky „NK trouba 2“, „NK trouba 2 dilec 5“); přepínač nahoře vlevo volí typ propustku trubní / rámový / klenbový – mění kresbu příčného řezu a názvy („NK pole 2 dílec 5“ u rámového, „NK klenba 2 úsek 5“ u klenbového)</td></tr>
+        <tr><td><kbd>L</kbd> číslo <kbd>Enter</kbd></td><td>PHS: přiřadit ke sloupku podle jeho čísla (L 27 Enter; chybí-li v seznamu, přidá se jako mezilehlý). Líc nebo rub podle předchozího přiřazeného sloupku (na začátku líc; na rub přepnete tak, že jednu fotku přiřadíte k „Sloupek … rub“ číslem nebo klikem v seznamu). L 27.1 / 27.2 = po / proti směru, L 27.3 kotvení a patka, L 27.4 hlava, L 27.5 detail</td></tr>
         <tr><td><kbd>L</kbd></td><td>most (a jiné objekty kromě PHS): označit / odznačit fotku ložiska pro zvláštní export – v hlavním exportu nebude, uloží se do podsložky (např. „Loziska“) s číslováním navazujícím na hlavní export. V PDF ložisek (tlačítko v okně exportu) jsou všechna ložiska, označená i neoznačená. Podsložka dostane navíc i kopie neoznačených ložisek z hlavního exportu, takže obsahuje všechna ložiska. Volbou „kopírovat označené L do podsložky“ v okně exportu jde kopírování vypnout (např. když jen znovu tisknete PDF); při každém otevření exportu je zapnutá.</td></tr>
         <tr><td><kbd>Shift</kbd>+<kbd>L</kbd></td><td>hromadně označit L všechny zobrazené fotky ložisek (po F jen ložiska jedné části); znovu Shift+L označení zruší. Ctrl+Z vrátí.</td></tr>
         <tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>další v pořadí podle předchozí přiřazené fotky: u sloupků po směru → proti směru → další sloupek (+ k vyšším číslům, − k nižším, např. při návratu po rubu; mezilehlé přeskočí), jinde stejná část. Líc a rub se nemíchají.</td></tr>
@@ -668,24 +670,24 @@ progress{width:100%}
 
 <script>
 'use strict';
-const APP_VERSION = '3.38'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
+const APP_VERSION = '3.39'; // hlavní verze = velká změna (2.0 matrice CEV + upřesnění), drobné úpravy 2.1, 2.2…
 /* ================== Výchozí matrice ================== */
 const DEFAULT_TYPES = [
   {key:'most', name:'Most', parts:[
-    [1,'Pohled po smeru staniceni'],[2,'Pohled proti smeru staniceni'],[3,'Pohled zprava'],[4,'Pohled zleva'],[5,'OP1'],[6,'OP1 kridlo'],
-    [7,'OP1 rubova drenaz'],[8,'{P}'],[9,'{OPk}'],[10,'{OPk} kridlo'],[11,'{OPk} rubova drenaz'],[12,'Loziska {loz}'],
-    [13,'Loziska pevna'],[14,'Loziska podelne posuvna'],[15,'Loziska pricne posuvna'],[16,'Loziska vsesmerna'],[17,'Loziska poruchy'],[18,'NK pricnik {pric}'],
-    [19,'NK'],[20,'NK pole {pole}'],[21,'Pohled do prostoru pod mostem'],[22,'MDZ {zav}'],[23,'Rimsy'],[24,'Rimsy SDP'],
-    [25,'Zalivky'],[26,'Vozovka'],[27,'Svodidla'],[28,'Zabradli'],[29,'Odvodneni'],[30,'Odvodneni NK'],
-    [31,'Dlazby'],[32,'PHS'],[33,'Ochrana proti dotyku'],[34,'Vybaveni'],[35,'Okoli mostu'],[36,'Okoli mostu zprava'],
-    [37,'Okoli mostu zleva'],[38,'Cizi zarizeni']
+    [1,'Pohled po směru staničení'],[2,'Pohled proti směru staničení'],[3,'Pohled zprava'],[4,'Pohled zleva'],[5,'OP1'],[6,'OP1 křídlo'],
+    [7,'OP1 rubová drenáž'],[8,'{P}'],[9,'{OPk}'],[10,'{OPk} křídlo'],[11,'{OPk} rubová drenáž'],[12,'Ložiska {loz}'],
+    [13,'Ložiska pevná'],[14,'Ložiska podélně posuvná'],[15,'Ložiska příčně posuvná'],[16,'Ložiska všesměrná'],[17,'Ložiska poruchy'],[18,'NK příčník {pric}'],
+    [19,'NK'],[20,'NK pole {pole}'],[21,'Pohled do prostoru pod mostem'],[22,'MDZ {zav}'],[23,'Římsy'],[24,'Římsy SDP'],
+    [25,'Zálivky'],[26,'Vozovka'],[27,'Svodidla'],[28,'Zábradlí'],[29,'Odvodnění'],[30,'Odvodnění NK'],
+    [31,'Dlažby'],[32,'PHS'],[33,'Ochrana proti dotyku'],[34,'Vybavení'],[35,'Okolí mostu'],[36,'Okolí mostu zprava'],
+    [37,'Okolí mostu zleva'],[38,'Cizí zařízení']
   ]},
   {key:'propustek', name:'Propustek', parts:[
-    [1,'Pohled po smeru staniceni'],[2,'Pohled proti smeru staniceni'],[3,'Pohled zprava'],[4,'Detailni pohled na prave celo'],[5,'Pohled do propustku zprava'],[6,'Prava rimsa'],
-    [7,'Pohled zleva'],[8,'Detailni pohled na leve celo'],[9,'Pohled do propustku zleva'],[10,'Leva rimsa'],[11,'NK - dno'],[12,'NK - steny'],
-    [13,'NK - pohled'],[14,'NK - spara'],[15,'Vozovka'],[16,'Odlazdeni'],[17,'Koryto'],[18,'Zabradli vpravo'],
-    [19,'Svodidlo vpravo'],[20,'Zabradelni svodidlo vpravo'],[21,'Ulicni vpust vpravo'],[22,'Mriz vpravo'],[23,'Zabradli vlevo'],[24,'Svodidlo vlevo'],
-    [25,'Zabradelni svodidlo vlevo'],[26,'Ulicni vpust vlevo'],[27,'Mriz vlevo'],[28,'Okoli propustku vpravo'],[29,'Okoli propustku vlevo'],[30,'Cizi zarizeni']
+    [1,'Pohled po směru staničení'],[2,'Pohled proti směru staničení'],[3,'Pohled zprava'],[4,'Detailní pohled na pravé čelo'],[5,'Pohled do propustku zprava'],[6,'Pravá římsa'],
+    [7,'Pohled zleva'],[8,'Detailní pohled na levé čelo'],[9,'Pohled do propustku zleva'],[10,'Levá římsa'],[11,'NK - dno'],[12,'NK - stěny'],
+    [13,'NK - pohled'],[14,'NK - spára'],[15,'Vozovka'],[16,'Odláždění'],[17,'Koryto'],[18,'Zábradlí vpravo'],
+    [19,'Svodidlo vpravo'],[20,'Zábradelní svodidlo vpravo'],[21,'Uliční vpusť vpravo'],[22,'Mříž vpravo'],[23,'Zábradlí vlevo'],[24,'Svodidlo vlevo'],
+    [25,'Zábradelní svodidlo vlevo'],[26,'Uliční vpusť vlevo'],[27,'Mříž vlevo'],[28,'Okolí propustku vpravo'],[29,'Okolí propustku vlevo'],[30,'Cizí zařízení']
   ]}
 ];
 const OLD_MOST_NAMES = ["Pohled po smeru staniceni", "Pohled proti smeru staniceni", "Pohled zprava", "Pohled zleva", "OP1", "OP1 kridlo", "OP1 rubova drenaz", "P2", "P3", "P4", "P5", "OP2", "OP2 kridlo", "OP2 rubova drenaz", "Loziska", "Loziska pevna", "Loziska podelne posuvna", "Loziska pricne posuvna", "Loziska vsesmerna", "Loziska poruchy", "NK pricnik OP1", "NK pricnik OP2", "NK", "NK pole 1", "NK pole 2", "Pohled do prostoru pod mostem", "MDZ OP1", "MDZ OP2", "Rimsy", "Rimsy SDP", "Zalivky", "Vozovka", "Svodidla", "Zabradli", "Odvodneni", "Odvodneni NK", "Dlazby", "PHS", "Ochrana proti dotyku", "Vybaveni", "Okoli mostu", "Okoli mostu zprava", "Okoli mostu zleva", "Cizi zarizeni"];
@@ -693,219 +695,217 @@ const PREV_MOST_NAMES = ["Pohled po smeru staniceni", "Pohled proti smeru stanic
 const PREV_PROP_NAMES = ["Pohled po smeru staniceni", "Pohled proti smeru staniceni", "Pohled zprava", "Detailni pohled na prave celo", "Pohled do propustku zprava", "Prava rimsa", "Pohled zleva", "Detailni pohled na leve celo", "Pohled do propustku zleva", "Leva rimsa", "Vozovka", "Zabradli vpravo", "Svodidlo vpravo", "Zabradelni svodidlo vpravo", "Ulicni vpust vpravo", "Mriz vpravo", "Zabradli vlevo", "Svodidlo vlevo", "Zabradelni svodidlo vlevo", "Ulicni vpust vlevo", "Mriz vlevo", "Okoli propustku vpravo", "Okoli propustku vlevo", "Cizi zarizeni"];
 const OLD_DEFAULT_NUMS = {"most": [1, 2, 3, 4, 10, 11, 12, 15, 16, 17, 18, 35, 36, 37, 40, 41, 42, 43, 44, 45, 51, 52, 53, 54, 55, 60, 65, 66, 70, 71, 73, 74, 75, 76, 80, 81, 82, 83, 84, 85, 86, 87, 88, 90], "propustek": [1, 2, 5, 6, 7, 8, 10, 11, 12, 13, 20, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 41, 42, 45]};
 const DEFAULT_GROUPS = {
-  most:[['Pohled po smeru staniceni','Pohledy','#8a94a3'],['OP1','Spodní stavba','#c98a3a'],['Loziska {loz}','Ložiska','#a95fd0'],
-        ['NK pricnik {pric}','Nosná konstrukce','#3c8dde'],['MDZ {zav}','Mostní závěry','#e05252'],['Rimsy','Svršek a vybavení','#3fae6a'],['Okoli mostu','Okolí','#c9b23a']],
-  propustek:[['Pohled po smeru staniceni','Pohledy','#8a94a3'],['Pohled zprava','Vpravo – čelo a římsa','#c98a3a'],['Pohled zleva','Vlevo – čelo a římsa','#3c8dde'],
-        ['NK - dno','Nosná konstrukce','#e05252'],['Vozovka','Vozovka','#a95fd0'],['Zabradli vpravo','Vybavení vpravo','#3fae6a'],['Zabradli vlevo','Vybavení vlevo','#2bb0a8'],['Okoli propustku vpravo','Okolí','#c9b23a']]
+  most:[['Pohled po směru staničení','Pohledy','#8a94a3'],['OP1','Spodní stavba','#c98a3a'],['Ložiska {loz}','Ložiska','#a95fd0'],
+        ['NK příčník {pric}','Nosná konstrukce','#3c8dde'],['MDZ {zav}','Mostní závěry','#e05252'],['Římsy','Svršek a vybavení','#3fae6a'],['Okolí mostu','Okolí','#c9b23a']],
+  propustek:[['Pohled po směru staničení','Pohledy','#8a94a3'],['Pohled zprava','Vpravo – čelo a římsa','#c98a3a'],['Pohled zleva','Vlevo – čelo a římsa','#3c8dde'],
+        ['NK - dno','Nosná konstrukce','#e05252'],['Vozovka','Vozovka','#a95fd0'],['Zábradlí vpravo','Vybavení vpravo','#3fae6a'],['Zábradlí vlevo','Vybavení vlevo','#2bb0a8'],['Okolí propustku vpravo','Okolí','#c9b23a']]
 };
 // Matrice podle kategorií CEV s upřesněním (řádky + = sada upřesnění: pod [typem] společná, pod == skupinou pro skupinu, pod částí jen pro ni)
 const CEV_TEXT = `[Most (CEV)]
-+ 1 vpravo | 2 vlevo | 3 po smeru staniceni | 4 proti smeru staniceni | 5 celkovy pohled | 6 detail
++ 1 vpravo | 2 vlevo | 3 po směru staničení | 4 proti směru staničení | 5 celkový pohled | 6 detail
 == Pohledy #8a94a3
-01 Pohled po smeru staniceni
-02 Pohled proti smeru staniceni
+01 Pohled po směru staničení
+02 Pohled proti směru staničení
 03 Pohled zprava
 04 Pohled zleva
 05 Pohled do prostoru pod mostem
 == 1 Spodní stavba #c98a3a
-+ 1 kridlo vpravo | 2 kridlo vlevo | 3 drik | 4 ulozny prah | 5 zaverna zidka | 6 zaklad | 7 rubova drenaz | 8 prechodova oblast | 9 svahovy kuzel
++ 1 křídlo vpravo | 2 křídlo vlevo | 3 dřík | 4 úložný práh | 5 závěrná zídka | 6 základ | 7 rubová drenáž | 8 přechodová oblast | 9 svahový kužel
 06 OP1
 07 {P}
 08 {OPk}
-09 Vodotec
-+ 1 dno pod mostem | 2 zahoz | 3 zpevneni svahu | 4 koryto nad mostem | 5 koryto pod mostem
+09 Vodoteč
++ 1 dno pod mostem | 2 zához | 3 zpevnění svahu | 4 koryto nad mostem | 5 koryto pod mostem | 6 detail
 == 2.1 Nosná konstrukce #3c8dde
-+ 1 konzola vpravo | 2 konzola vlevo | 3 mostovka | 4 hlavni nosniky | 5 ztuzeni | 6 pricnik | 7 podhled
++ 1 konzola vpravo | 2 konzola vlevo | 3 mostovka | 4 hlavní nosníky | 5 ztužení | 6 příčník | 7 podhled
 10 NK
 11 NK pole {pole}
-12 NK pricnik {pric}
+12 NK příčník {pric}
 == 2.2 Ložiska, klouby #a95fd0
-+ 1 vpravo | 2 vlevo | 3 pevne | 4 podelne posuvne | 5 pricne posuvne | 6 vsesmerne | 7 ulozny blok
-13 Loziska {loz}
++ 1 vpravo | 2 vlevo | 3 pevné | 4 podélně posuvné | 5 příčně posuvné | 6 všesměrné | 7 úložný blok
+13 Ložiska {loz}
 == 2.3 Mostní závěry #e05252
-+ 1 vpravo | 2 vlevo | 3 celkovy pohled | 4 zespodu | 5 odvodneni zaveru
++ 1 vpravo | 2 vlevo | 3 celkový pohled | 4 zespodu | 5 odvodnění závěru
 14 MDZ {zav}
 == 3 Svršek #3fae6a
 15 Vozovka
-16 Rimsy
-+ 1 vpravo | 2 vlevo | 3 obrubnik vpravo | 4 obrubnik vlevo | 5 zalivka vpravo | 6 zalivka vlevo | 7 chodnik vpravo | 8 chodnik vlevo | 9 SDP
-17 Kolejovy svrsek
+16 Římsy
++ 1 vpravo | 2 vlevo | 3 obrubník vpravo | 4 obrubník vlevo | 5 zálivka vpravo | 6 zálivka vlevo | 7 chodník vpravo | 8 chodník vlevo | 9 SDP
+17 Kolejový svršek
 18 Izolace
 == 4 Vybavení #2bb0a8
 19 Svodidla
-+ 1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni | 6 zabradelni
-20 Zabradli
-21 Dopravni znaceni
++ 1 vpravo | 2 vlevo | 3 zábradelní vpravo | 4 zábradelní vlevo | 5 náběh a ukončení | 6 zábradelní
+20 Zábradlí
+21 Dopravní značení
 22 Ochrana proti dotyku
 23 PHS
 == 4.6 Okolí, území pod mostem #c9b23a
-24 Okoli mostu
+24 Okolí mostu
 == 4 Vybavení #2bb0a8
-25 Cizi zarizeni
-26 Odvodneni
-+ 1 vpravo | 2 vlevo | 3 odvodnovace NK | 4 svody | 5 vpusti | 6 vyust a rigoly
+25 Cizí zařízení
+26 Odvodnění
++ 1 vpravo | 2 vlevo | 3 odvodňovače NK | 4 svody | 5 vpusti | 6 výusť a rigoly
 == 5 Další části #777777
-27 Ostatni
+27 Ostatní
 [Most klenbový (CEV)]
-+ 1 vpravo | 2 vlevo | 3 po smeru staniceni | 4 proti smeru staniceni | 5 celkovy pohled | 6 detail
++ 1 vpravo | 2 vlevo | 3 po směru staničení | 4 proti směru staničení | 5 celkový pohled | 6 detail
 == Pohledy #8a94a3
-01 Pohled po smeru staniceni
-02 Pohled proti smeru staniceni
+01 Pohled po směru staničení
+02 Pohled proti směru staničení
 03 Pohled zprava
 04 Pohled zleva
 05 Pohled pod klenbu
 == 1 Spodní stavba #c98a3a
-+ 1 kridlo vpravo | 2 kridlo vlevo | 3 drik | 4 pata klenby | 6 zaklad | 9 svahovy kuzel
++ 1 křídlo vpravo | 2 křídlo vlevo | 3 dřík | 4 pata klenby | 6 základ | 7 detail | 9 svahový kužel
 06 OP1
 07 {P}
 08 {OPk}
-09 Vodotec
-+ 1 dno pod mostem | 2 zahoz | 3 zpevneni svahu | 4 koryto nad mostem | 5 koryto pod mostem
+09 Vodoteč
++ 1 dno pod mostem | 2 zához | 3 zpevnění svahu | 4 koryto nad mostem | 5 koryto pod mostem | 6 detail
 == 2.1 Nosná konstrukce #3c8dde
-+ 1 celo vpravo | 2 celo vlevo | 3 podhled | 4 vrchol | 5 paty | 6 zdivo a spary
++ 1 čelo vpravo | 2 čelo vlevo | 3 podhled | 4 vrchol | 5 paty | 6 zdivo a spáry
 10 Klenba pole {pole}
 == 2.4 Čelní zdi a přesypávka #5c6bc0
-11 Celni zdi
-12 Presypavka
+11 Čelní zdi
+12 Přesypávka
 == 3 Svršek #3fae6a
 13 Vozovka
-14 Rimsy
-+ 1 vpravo | 2 vlevo | 3 obrubnik vpravo | 4 obrubnik vlevo | 5 zalivka vpravo | 6 zalivka vlevo | 7 chodnik vpravo | 8 chodnik vlevo | 9 SDP
+14 Římsy
++ 1 vpravo | 2 vlevo | 3 obrubník vpravo | 4 obrubník vlevo | 5 zálivka vpravo | 6 zálivka vlevo | 7 chodník vpravo | 8 chodník vlevo | 9 SDP
 15 Izolace
 == 4 Vybavení #2bb0a8
 16 Svodidla
-+ 1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni | 6 zabradelni
-17 Zabradli
-18 Dopravni znaceni
++ 1 vpravo | 2 vlevo | 3 zábradelní vpravo | 4 zábradelní vlevo | 5 náběh a ukončení | 6 zábradelní
+17 Zábradlí
+18 Dopravní značení
 == 4.6 Okolí, území pod mostem #c9b23a
-19 Okoli mostu
+19 Okolí mostu
 == 4 Vybavení #2bb0a8
-20 Cizi zarizeni
-21 Odvodneni
-+ 1 vpravo | 2 vlevo | 3 odvodnovace NK | 4 svody | 5 vpusti | 6 vyust a rigoly
+20 Cizí zařízení
+21 Odvodnění
++ 1 vpravo | 2 vlevo | 3 odvodňovače NK | 4 svody | 5 vpusti | 6 výusť a rigoly
 == 5 Další části #777777
-22 Ostatni
+22 Ostatní
 [Most ekodukt (CEV)]
-+ 1 vpravo | 2 vlevo | 3 po smeru staniceni | 4 proti smeru staniceni | 5 celkovy pohled | 6 detail
++ 1 vpravo | 2 vlevo | 3 po směru staničení | 4 proti směru staničení | 5 celkový pohled | 6 detail
 == Pohledy #8a94a3
-01 Pohled po smeru staniceni
-02 Pohled proti smeru staniceni
+01 Pohled po směru staničení
+02 Pohled proti směru staničení
 03 Pohled zprava
 04 Pohled zleva
 05 Pohled na povrch mostu
 06 Pohled do prostoru pod mostem
 == 1 Spodní stavba #c98a3a
-+ 1 kridlo vpravo | 2 kridlo vlevo | 3 drik | 4 ulozny prah | 5 zaverna zidka | 6 zaklad | 7 rubova drenaz | 8 prechodova oblast | 9 svahovy kuzel
++ 1 křídlo vpravo | 2 křídlo vlevo | 3 dřík | 4 úložný práh | 5 závěrná zídka | 6 základ | 7 rubová drenáž | 8 přechodová oblast | 9 svahový kužel
 07 OP1
 08 {P}
 09 {OPk}
-10 Navazne rampy a nasypy
+10 Návazné rampy a násypy
 == 2.1 Nosná konstrukce #3c8dde
-+ 1 konzola vpravo | 2 konzola vlevo | 3 mostovka | 4 hlavni nosniky | 5 ztuzeni | 6 pricnik | 7 podhled
++ 1 konzola vpravo | 2 konzola vlevo | 3 mostovka | 4 hlavní nosníky | 5 ztužení | 6 příčník | 7 podhled
 11 NK
 12 NK pole {pole}
 == 2.2 Ložiska, klouby #a95fd0
-+ 1 vpravo | 2 vlevo | 3 pevne | 4 podelne posuvne | 5 pricne posuvne | 6 vsesmerne | 7 ulozny blok
-13 Loziska {loz}
++ 1 vpravo | 2 vlevo | 3 pevné | 4 podélně posuvné | 5 příčně posuvné | 6 všesměrné | 7 úložný blok
+13 Ložiska {loz}
 == 2.3 Mostní závěry #e05252
-+ 1 vpravo | 2 vlevo | 3 celkovy pohled | 4 zespodu | 5 odvodneni zaveru
++ 1 vpravo | 2 vlevo | 3 celkový pohled | 4 zespodu | 5 odvodnění závěru
 14 MDZ {zav}
 == 2.4 Čelní zdi a přesypávka #5c6bc0
-15 Celni zdi
-16 Presypavka
+15 Čelní zdi
+16 Přesypávka
 == 3 Svršek #3fae6a
-17 Rimsy
-+ 1 vpravo | 2 vlevo | 3 obrubnik vpravo | 4 obrubnik vlevo | 5 zalivka vpravo | 6 zalivka vlevo | 7 chodnik vpravo | 8 chodnik vlevo | 9 SDP
+17 Římsy
++ 1 vpravo | 2 vlevo | 3 obrubník vpravo | 4 obrubník vlevo | 5 zálivka vpravo | 6 zálivka vlevo | 7 chodník vpravo | 8 chodník vlevo | 9 SDP
 18 Izolace
 == 4 Vybavení #2bb0a8
 19 Svodidla
-+ 1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni | 6 zabradelni
-20 Clony a oploceni
-+ 1 vpravo | 2 vlevo | 3 clona | 4 navadeci oploceni | 5 zabrana
++ 1 vpravo | 2 vlevo | 3 zábradelní vpravo | 4 zábradelní vlevo | 5 náběh a ukončení | 6 zábradelní
+20 Clony a oplocení
++ 1 vpravo | 2 vlevo | 3 clona | 4 naváděcí oplocení | 5 zábrana
 == 4.6 Okolí, území pod mostem #c9b23a
 21 Prostor pod mostem
-22 Okoli mostu
+22 Okolí mostu
 == 4 Vybavení #2bb0a8
-23 Cizi zarizeni
-24 Odvodneni
-+ 1 vpravo | 2 vlevo | 3 odvodnovace NK | 4 svody | 5 vpusti | 6 vyust a rigoly
+23 Cizí zařízení
+24 Odvodnění
++ 1 vpravo | 2 vlevo | 3 odvodňovače NK | 4 svody | 5 vpusti | 6 výusť a rigoly
 == 5 Další části #777777
 25 Vegetace
-26 Ostatni
+26 Ostatní
 [Propustek (CEV)]
-+ 1 vpravo | 2 vlevo | 3 po smeru staniceni | 4 proti smeru staniceni | 5 celkovy pohled | 6 detail
++ 1 vpravo | 2 vlevo | 3 po směru staničení | 4 proti směru staničení | 5 celkový pohled | 6 detail
 == Pohledy #8a94a3
-01 Pohled po smeru staniceni
-02 Pohled proti smeru staniceni
+01 Pohled po směru staničení
+02 Pohled proti směru staničení
 03 Pohled zprava
 04 Pohled zleva
 05 Pohled do propustku zprava
 06 Pohled do propustku zleva
 == 1 Spodní stavba #c98a3a
-07 Celo vpravo
-+ 1 kridlo po smeru | 2 kridlo proti smeru | 3 celni zed | 5 celkovy pohled | 6 zaklad
-08 Celo vlevo
-+ 1 kridlo po smeru | 2 kridlo proti smeru | 3 celni zed | 5 celkovy pohled | 6 zaklad
-09 Sachta
-+ 1 poklop a mriz | 2 stupadla | 3 steny | 4 dno | 5 celkovy pohled
+07 Čelo vpravo
++ 1 křídlo po směru | 2 křídlo proti směru | 3 čelní zeď | 5 celkový pohled | 6 základ | 7 detail
+08 Čelo vlevo
++ 1 křídlo po směru | 2 křídlo proti směru | 3 čelní zeď | 5 celkový pohled | 6 základ | 7 detail
+09 Šachta
++ 1 poklop a mříž | 2 stupadla | 3 stěny | 4 dno | 5 celkový pohled | 6 detail
 10 Koryto
-+ 1 vpravo | 2 vlevo | 3 odlazdeni vpravo | 4 odlazdeni vlevo | 5 zahoz
++ 1 vpravo | 2 vlevo | 3 odláždění vpravo | 4 odláždění vlevo | 5 zához | 6 detail
 == 2.1 Nosná konstrukce #3c8dde
-+ 1 vpravo | 2 vlevo | 3 dno | 4 steny | 5 strop | 6 spary a styky | 7 prechod typu | 8 pohled skrz
++ 1 vpravo | 2 vlevo | 3 dno | 4 stěny | 5 strop | 6 spáry a styky | 7 přechod typu | 8 zleva | 9 zprava
 11 NK
 12 NK trouba {tr}
-13 NK dilec {dil}
-14 NK spara {spr}
-+ 1 vpravo | 2 vlevo | 3 dno | 4 strop | 5 tesneni | 6 celkovy pohled
+13 NK dílec {dil}
+14 NK spára {spr}
++ 1 vpravo | 2 vlevo | 3 dno | 4 strop | 5 těsnění | 6 celkový pohled | 7 zleva | 8 zprava
 == 2.4 Čelní zdi a přesypávka #5c6bc0
-15 Presypavka
+15 Přesypávka
 == 3 Svršek #3fae6a
 16 Vozovka
-17 Rimsy
-+ 1 vpravo | 2 vlevo | 3 obrubnik vpravo | 4 obrubnik vlevo | 5 zalivka vpravo | 6 zalivka vlevo | 7 chodnik vpravo | 8 chodnik vlevo | 9 SDP
+17 Římsy
++ 1 vpravo | 2 vlevo | 3 obrubník vpravo | 4 obrubník vlevo | 5 zálivka vpravo | 6 zálivka vlevo | 7 chodník vpravo | 8 chodník vlevo | 9 SDP
 == 4 Vybavení #2bb0a8
 18 Svodidla
-+ 1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni | 6 zabradelni
-19 Zabradli
-20 Dopravni znaceni
-21 Mrize
++ 1 vpravo | 2 vlevo | 3 zábradelní vpravo | 4 zábradelní vlevo | 5 náběh a ukončení | 6 zábradelní
+19 Zábradlí
+20 Dopravní značení
+21 Mříže
 == 4.6 Okolí, území pod mostem #c9b23a
-22 Okoli propustku
+22 Okolí propustku
 == 4 Vybavení #2bb0a8
-23 Cizi zarizeni
-24 Odvodneni
-+ 1 ulicni vpust vpravo | 2 ulicni vpust vlevo | 3 rigol vpravo | 4 rigol vlevo
+23 Cizí zařízení
+24 Odvodnění
++ 1 uliční vpusť vpravo | 2 uliční vpusť vlevo | 3 rigol vpravo | 4 rigol vlevo
 [PHS (CEV)]
-+ 1 vpravo | 2 vlevo | 3 po smeru staniceni | 4 proti smeru staniceni | 5 celkovy pohled | 6 detail
++ 1 vpravo | 2 vlevo | 3 po směru staničení | 4 proti směru staničení | 5 celkový pohled | 6 detail
 == Pohledy #8a94a3
-01 Pohled po smeru staniceni
-02 Pohled proti smeru staniceni
-03 Pohled od komunikace
-04 Pohled z chranene strany
-05 Zacatek steny
-06 Konec steny
+01 Pohled po směru staničení
+02 Pohled proti směru staničení
+03 Začátek stěny
+04 Konec stěny
 == 1 Spodní stavba #c98a3a
-07 Zaklady
-08 Soklove panely
-09 Zemni teleso
+05 Základy
+06 Soklové panely
+07 Zemní těleso
 == 2.1 Nosná konstrukce #3c8dde
-10 Sloupek {sl}
-+ 1 lic po smeru | 2 lic proti smeru | 3 rub po smeru | 4 rub proti smeru | 5 lic | 6 rub | 7 kotveni a patka | 8 hlava | 9 detail
-11 Panely {pan}
-+ 1 lic | 2 rub | 3 pohltive | 4 pruhledne | 5 spary a tesneni | 6 protikorozni ochrana
+08 Sloupek {sl}
++ 1 po směru | 2 proti směru | 3 kotvení a patka | 4 hlava | 5 detail
+09 Panely {pan}
++ 1 líc | 2 rub | 3 pohltivé | 4 průhledné | 5 spáry a těsnění | 6 protikorozní ochrana
 == 4 Vybavení #2bb0a8
-12 Svodidla
-+ 1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni | 6 zabradelni
-13 Unikovy vychod {dv}
-14 Dopravni znaceni
+10 Svodidla
++ 1 vpravo | 2 vlevo | 3 zábradelní vpravo | 4 zábradelní vlevo | 5 náběh a ukončení | 6 zábradelní
+11 Únikový východ {dv}
+12 Dopravní značení
 == 4.6 Okolí, území pod mostem #c9b23a
-15 Okoli steny
+13 Okolí stěny
 == 4 Vybavení #2bb0a8
-16 Cizi zarizeni
-17 Odvodneni
-+ 1 ulicni vpust vpravo | 2 ulicni vpust vlevo | 3 rigol vpravo | 4 rigol vlevo
+14 Cizí zařízení
+15 Odvodnění
++ 1 uliční vpusť vpravo | 2 uliční vpusť vlevo | 3 rigol vpravo | 4 rigol vlevo
 == 5 Další části #777777
-18 Ostatni`;
+16 Ostatní`;
 const CEV_KEYS = {'Most (CEV)':'cev_most', 'Most klenbový (CEV)':'cev_klenba', 'Most ekodukt (CEV)':'cev_ekodukt', 'Propustek (CEV)':'cev_propustek', 'PHS (CEV)':'cev_phs'};
 function parsedToType(pt, key){
   const parts = pt.parts.map(p => Object.assign({id:uid(), num:p.num, name:p.name}, p.refine ? {refine:p.refine} : {}));
@@ -938,7 +938,7 @@ function validTypes(x){
     t.parts.every(p => p && Number.isFinite(p.num) && typeof p.name==='string'));
 }
 function loadTypes(){
-  try { const x = JSON.parse(lsGet(LS_MATRIX)); if (validTypes(x)) { if (!lsGet('fotoprohlidky.nozed.v1')){ lsSet('fotoprohlidky.nozed.v1', '1'); const i = x.findIndex(t => t.key === 'zed'); if (i >= 0 && x.length > 1){ x.splice(i, 1); lsSet(LS_MATRIX, JSON.stringify(x)); } if (lsGet(LS_TYPE) === 'zed') lsSet(LS_TYPE, 'most'); } if (!lsGet('fotoprohlidky.cev.v1')){ lsSet('fotoprohlidky.cev.v1', '1'); cevDefaults().forEach(d => { if (!x.find(t => t.key === d.key)) x.push(d); }); } if (!lsGet('fotoprohlidky.cev2.v1')){ lsSet('fotoprohlidky.cev2.v1', '1'); const t = x.find(t => t.key === 'cev_propustek'); if (t && !t.parts.some(p => p.name === 'Dopravni znaceni')){ const z = t.parts.find(p => p.name === 'Zabradli'); if (z){ t.parts.forEach(p => { if (p.num > z.num) p.num++; }); t.parts.push({id:uid(), num:z.num + 1, name:'Dopravni znaceni'}); t.parts.sort((a, b) => a.num - b.num); } } } if (!lsGet('fotoprohlidky.cev3.v1')){ lsSet('fotoprohlidky.cev3.v1', '1'); x.forEach(t => t.parts.forEach(p => { if (p.refine && p.refine.trim() === '1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni') p.refine = '1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni | 6 zabradelni'; })); } if (!lsGet('fotoprohlidky.pole.v1')){ lsSet('fotoprohlidky.pole.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === OLD_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === OLD_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.schema.v1')){ lsSet('fotoprohlidky.schema.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === PREV_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.propNK.v1')){ lsSet('fotoprohlidky.propNK.v1', '1'); const i = x.findIndex(t => t.key === 'propustek'); if (i >= 0 && x[i].parts.length === PREV_PROP_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_PROP_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'propustek'); } migratePhs(x); migratePhs2(x); migratePhs3(x); migratePhs4(x); migratePhs5(x); migrateProp(x); migrateProp2(x); x.forEach(t => { t.parts.forEach(p => { if (!p.id) p.id = uid(); }); if (!Array.isArray(t.groups)) t.groups = defaultGroups(t); const o = OLD_DEFAULT_NUMS[t.key]; if (o && o.length === t.parts.length && t.parts.every((p, i) => p.num === o[i])) t.parts.forEach((p, i) => p.num = i + 1); }); return x; } } catch(e){}
+  try { const x = JSON.parse(lsGet(LS_MATRIX)); if (validTypes(x)) { if (!lsGet('fotoprohlidky.nozed.v1')){ lsSet('fotoprohlidky.nozed.v1', '1'); const i = x.findIndex(t => t.key === 'zed'); if (i >= 0 && x.length > 1){ x.splice(i, 1); lsSet(LS_MATRIX, JSON.stringify(x)); } if (lsGet(LS_TYPE) === 'zed') lsSet(LS_TYPE, 'most'); } if (!lsGet('fotoprohlidky.cev.v1')){ lsSet('fotoprohlidky.cev.v1', '1'); cevDefaults().forEach(d => { if (!x.find(t => t.key === d.key)) x.push(d); }); } if (!lsGet('fotoprohlidky.cev2.v1')){ lsSet('fotoprohlidky.cev2.v1', '1'); const t = x.find(t => t.key === 'cev_propustek'); if (t && !t.parts.some(p => stripDia(p.name) === 'Dopravni znaceni')){ const z = t.parts.find(p => stripDia(p.name) === 'Zabradli'); if (z){ t.parts.forEach(p => { if (p.num > z.num) p.num++; }); t.parts.push({id:uid(), num:z.num + 1, name:'Dopravni znaceni'}); t.parts.sort((a, b) => a.num - b.num); } } } if (!lsGet('fotoprohlidky.cev3.v1')){ lsSet('fotoprohlidky.cev3.v1', '1'); x.forEach(t => t.parts.forEach(p => { if (p.refine && p.refine.trim() === '1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni') p.refine = '1 vpravo | 2 vlevo | 3 zabradelni vpravo | 4 zabradelni vlevo | 5 nabeh a ukonceni | 6 zabradelni'; })); } if (!lsGet('fotoprohlidky.pole.v1')){ lsSet('fotoprohlidky.pole.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === OLD_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === OLD_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.schema.v1')){ lsSet('fotoprohlidky.schema.v1', '1'); const i = x.findIndex(t => t.key === 'most'); if (i >= 0 && x[i].parts.length === PREV_MOST_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_MOST_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'most'); } if (!lsGet('fotoprohlidky.propNK.v1')){ lsSet('fotoprohlidky.propNK.v1', '1'); const i = x.findIndex(t => t.key === 'propustek'); if (i >= 0 && x[i].parts.length === PREV_PROP_NAMES.length && x[i].parts.every((p, j) => p.name === PREV_PROP_NAMES[j])) x[i] = buildDefaults().find(t => t.key === 'propustek'); } migratePhs(x); migratePhs2(x); migratePhs3(x); migratePhs4(x); migratePhs5(x); migrateProp(x); migrateProp2(x); migratePhs6(x); migrateDia(x); x.forEach(t => { t.parts.forEach(p => { if (!p.id) p.id = uid(); }); if (!Array.isArray(t.groups)) t.groups = defaultGroups(t); const o = OLD_DEFAULT_NUMS[t.key]; if (o && o.length === t.parts.length && t.parts.every((p, i) => p.num === o[i])) t.parts.forEach((p, i) => p.num = i + 1); }); return x; } } catch(e){}
   return buildDefaults();
 }
 // v3.25: PHS – „Sloupky“ → generované „Sloupek {sl}“ se směrem v upřesnění
@@ -986,6 +986,42 @@ function migrateProp2(x){
   t.parts.push({id:uid(), num:nk.num + 1, name:'NK trouba {tr}'});
   t.parts.sort((a, b) => a.num - b.num);
 }
+// v3.39: PHS – bez „Pohled od komunikace“ a „Pohled z chráněné strany“ (líc a rub jsou u každého sloupku); sloupek jen po/proti směru + detaily
+const PHS_REF2 = '1 po směru | 2 proti směru | 3 kotvení a patka | 4 hlava | 5 detail';
+function migratePhs6(x){
+  if (lsGet('fotoprohlidky.phs6.v1')) return; lsSet('fotoprohlidky.phs6.v1', '1');
+  const t = x.find(t => t.key === 'cev_phs'); if (!t) return;
+  ['Pohled od komunikace', 'Pohled z chranene strany'].forEach(nm => {
+    const i = t.parts.findIndex(p => stripDia(p.name) === nm); if (i < 0) return;
+    const [q] = t.parts.splice(i, 1);
+    (t.groups || []).forEach(g => { if (g.start === q.id){ const nx = t.parts.find(p => p.num > q.num); if (nx) g.start = nx.id; } });
+    t.parts.forEach(p => { if (p.num > q.num) p.num--; });
+  });
+}
+// v3.39: matrice s diakritikou – uložené výchozí názvy a upřesnění se převedou (vlastní texty zůstanou, jak jsou)
+const REF_UP = {
+  '1 kridlo vpravo | 2 kridlo vlevo | 3 drik | 4 pata klenby | 6 zaklad | 9 svahovy kuzel':'1 kridlo vpravo | 2 kridlo vlevo | 3 drik | 4 pata klenby | 6 zaklad | 7 detail | 9 svahovy kuzel',
+  '1 dno pod mostem | 2 zahoz | 3 zpevneni svahu | 4 koryto nad mostem | 5 koryto pod mostem':'1 dno pod mostem | 2 zahoz | 3 zpevneni svahu | 4 koryto nad mostem | 5 koryto pod mostem | 6 detail',
+  '1 kridlo po smeru | 2 kridlo proti smeru | 3 celni zed | 5 celkovy pohled | 6 zaklad':'1 kridlo po smeru | 2 kridlo proti smeru | 3 celni zed | 5 celkovy pohled | 6 zaklad | 7 detail',
+  '1 poklop a mriz | 2 stupadla | 3 steny | 4 dno | 5 celkovy pohled':'1 poklop a mriz | 2 stupadla | 3 steny | 4 dno | 5 celkovy pohled | 6 detail',
+  '1 vpravo | 2 vlevo | 3 odlazdeni vpravo | 4 odlazdeni vlevo | 5 zahoz':'1 vpravo | 2 vlevo | 3 odlazdeni vpravo | 4 odlazdeni vlevo | 5 zahoz | 6 detail',
+  '1 vpravo | 2 vlevo | 3 dno | 4 steny | 5 strop | 6 spary a styky | 7 prechod typu | 8 pohled skrz':'1 vpravo | 2 vlevo | 3 dno | 4 steny | 5 strop | 6 spary a styky | 7 prechod typu | 8 zleva | 9 zprava',
+  '1 vpravo | 2 vlevo | 3 dno | 4 strop | 5 tesneni | 6 celkovy pohled':'1 vpravo | 2 vlevo | 3 dno | 4 strop | 5 tesneni | 6 celkovy pohled | 7 zleva | 8 zprava',
+  '1 lic po smeru | 2 lic proti smeru | 3 rub po smeru | 4 rub proti smeru | 5 lic | 6 rub | 7 kotveni a patka | 8 hlava | 9 detail':PHS_REF2,
+};
+function migrateDia(x){
+  if (lsGet('fotoprohlidky.dia.v1')) return; lsSet('fotoprohlidky.dia.v1', '1');
+  // slovník bez diakritiky → s diakritikou z výchozích matric (celé názvy částí a jednotlivé položky upřesnění)
+  const names = new Map(), items = new Map();
+  const addRef = r => String(r || '').split('|').forEach(y => { const m = y.trim().match(/^\d\s*[.:)-]?\s*(.+)$/); if (m) items.set(stripDia(m[1].trim()), m[1].trim()); });
+  buildDefaults().forEach(t => { addRef(t.refine); (t.groups || []).forEach(g => addRef(g.refine)); t.parts.forEach(p => { names.set(stripDia(p.name), p.name); addRef(p.refine); }); });
+  const fixRef = r => { if (!r) return r; r = REF_UP[stripDia(r).trim()] || r; return r.split('|').map(y => y.replace(/^(\s*\d\s*[.:)-]?\s*)(.+?)(\s*)$/, (m, a, b, c) => a + (items.get(b) || b) + c)).join('|'); };
+  x.forEach(t => {
+    if (t.refine) t.refine = fixRef(t.refine);
+    (t.groups || []).forEach(g => { if (g.refine) g.refine = fixRef(g.refine); });
+    t.parts.forEach(p => { if (names.has(p.name)) p.name = names.get(p.name); if (p.refine) p.refine = fixRef(p.refine); });
+  });
+}
 function migratePhs3(x){
   if (lsGet('fotoprohlidky.phs3.v1')) return; lsSet('fotoprohlidky.phs3.v1', '1');
   const t = x.find(t => t.key === 'cev_phs'); if (!t) return;
@@ -1000,9 +1036,13 @@ types.forEach(t => sortParts(t.parts));
 /* ================== Pomocné ================== */
 { const v = document.getElementById('appVer'); if (v) v.textContent = 'BadView verze ' + APP_VERSION; }
 const $ = id => document.getElementById(id);
-const stripDia = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+// function (ne const): používá se už při načítání matric (loadTypes)
+function stripDia(s){ return String(s).normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+// v3.39: diakritika se v názvech ponechá – odstraní ji až volba „Odstranit diakritiku“ ve formátu názvu
+// porovnání názvů částí bez ohledu na diakritiku (schémata hledají např. „Celo vpravo“)
+function sameName(a, b){ return stripDia(a).toLowerCase() === stripDia(b).toLowerCase(); }
 function cleanName(s){
-  return stripDia(s).replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '');
+  return String(s).replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '');
 }
 const pad2 = n => String(n).padStart(2, '0');
 function fmtDate(d){ return d ? `${d.getDate()}. ${d.getMonth()+1}. ${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}` : ''; }
@@ -1069,6 +1109,7 @@ const state = {
   bridge: {},
   wall: null,     // PHS: {n počet sloupků, step krok, extra [mezilehlé]}
   photos: [],     // {file, name, date, exif, partId, note, el}
+  removed: new Set(), // názvy fotek vyřazených z výběru (Shift+Delete)
   idx: -1,
   srcDir: null,
   numBuf: '',
@@ -1086,10 +1127,11 @@ const CULV_RE = /\{(dil|spr|tr)\}/;
 const isArch = t => !!t && t.parts.some(p => /^Klenba .*\{pole\}/.test(p.name));
 const isCulv = t => !!t && t.parts.some(p => CULV_RE.test(p.name));
 const isWall = t => !!t && t.parts.some(p => WALL_RE.test(p.name) || PAN_RE.test(p.name) || DV_RE.test(p.name));
+const FACES = [['lic', 'líc'], ['rub', 'rub']];
 const LS_STEP = 'fotoprohlidky.krok.v1';
-const defaultWall = () => ({n:0, step:Math.max(1, parseInt(lsGet(LS_STEP), 10) || 10), extra:[], panels:[], doors:[], dn:0, dils:[], sprs:[], tubes:1, tube:1, kind:'trub'});
+const defaultWall = () => ({n:0, step:Math.max(1, parseInt(lsGet(LS_STEP), 10) || 10), extra:[], panels:[], doors:[], dn:1, dils:[], sprs:[], tubes:1, tube:1, kind:'trub'});
 // v3.33: typ propustku (volba ve schématu) – mění kresbu příčného řezu a názvy položek
-const CULV_KINDS = {trub:{lab:'trubní', unit:'trouba', units:'trub', seg:'dilec', segs:'Dílců'}, ram:{lab:'rámový', unit:'pole', units:'polí', seg:'dilec', segs:'Dílců'}, klen:{lab:'klenbový', unit:'klenba', units:'kleneb', seg:'usek', segs:'Úseků'}};
+const CULV_KINDS = {trub:{lab:'trubní', unit:'trouba', units:'trub', seg:'dilec', segN:'dílec', segs:'Dílců'}, ram:{lab:'rámový', unit:'pole', units:'polí', seg:'dilec', segN:'dílec', segs:'Dílců'}, klen:{lab:'klenbový', unit:'klenba', units:'kleneb', seg:'usek', segN:'úsek', segs:'Úseků'}};
 const culvKind = w => CULV_KINDS[(w || {}).kind] || CULV_KINDS.trub;
 state.wall = defaultWall();
 // čísla sloupků, které se fotí: první, násobky kroku, poslední + mezilehlé
@@ -1118,7 +1160,7 @@ function expandParts(t, n, bridge, wall = state.wall){
     if (fm) sups.filter(su => supFlags(su, bridge)[fm[1]]).forEach(su => out.push({id:p.id + ':' + su.id, name:sub(p.name).replace(/\{(loz|pric|zav)\}/g, su.name)}));
     else if (CULV_RE.test(p.name)){ // propustek: jen dílce / spáry vybrané ve schématu (bez obecné položky)
       // hodnota v = (trouba - 1) * 1000 + dílec; u jedné trouby beze změny názvu
-      const w = wall || {}, dn = w.dn | 0, nt = Math.max(1, w.tubes | 0), ck = culvKind(w), nm0 = sub(p.name).replace(/\btrouba\b/g, ck.unit).replace(/\bdilec\b/g, ck.seg);
+      const w = wall || {}, dn = w.dn | 0, nt = Math.max(1, w.tubes | 0), ck = culvKind(w), nm0 = sub(p.name).replace(/\btrouba\b/g, ck.unit).replace(/\bd[ií]lec\b/g, ck.segN);
       const tubeName = (nm, t) => nt > 1 ? (/^NK /.test(nm) ? nm.replace(/^NK /, `NK ${ck.unit} ${t} `) : `${nm} (${ck.unit} ${t})`) : nm;
       if (/\{tr\}/.test(p.name)){ if (nt > 1) for (let t = 1; t <= nt; t++) out.push({id:p.id + ':t' + t, tube:t, name:nm0.replace(/\{tr\}/g, t)}); }
       else {
@@ -1140,7 +1182,8 @@ function expandParts(t, n, bridge, wall = state.wall){
     }
     else if (WALL_RE.test(p.name)){
       const cs = wallCols(wall);
-      if (cs.length) cs.forEach(k => out.push({id:p.id + ':s' + k, col:k, name:sub(p.name).replace(/\{sl\}/g, k)}));
+      // v3.39: každý sloupek zvlášť z líce a z rubu (dvě položky matrice)
+      if (cs.length) cs.forEach(k => FACES.forEach(([f, lab]) => out.push({id:p.id + ':s' + k + (f === 'rub' ? 'r' : ''), col:k, face:f, name:sub(p.name).replace(/\{sl\}/g, k + ' ' + lab)})));
       else out.push({id:p.id, name:sub(p.name).replace(/^Sloupek \{sl\}$/, 'Sloupky').replace(/\s*\{sl\}/g, '')});
     }
     else if (/\{P\}/.test(p.name)) for (let k = 2; k <= n; k++) out.push({id:p.id + ':' + k, name:sub(p.name).replace(/\{P\}/g, 'P' + k)});
@@ -1233,7 +1276,7 @@ async function loadPhotos(handles, dir, label, key, auto){
   }));
   photos.sort(sortCmp());
   thumbQueue.length = 0;
-  state.fields = 1; state.bridge = {}; state.wall = defaultWall(); partsVer++; state.photos = photos; state.srcDir = dir; state.srcLabel = label; state.srcKey = key || label; state.startIn = dir || handles[0] || null; state.idx = photos.length ? 0 : -1; state.numBuf = '';
+  state.fields = 1; state.bridge = {}; state.wall = defaultWall(); partsVer++; state.photos = photos; state.removed = new Set(); state.srcDir = dir; state.srcLabel = label; state.srcKey = key || label; state.startIn = dir || handles[0] || null; state.idx = photos.length ? 0 : -1; state.numBuf = '';
   state.srcHandles = dir || handles;
   restoreWork(auto);
   idbSet('h:' + state.srcKey, state.srcHandles);
@@ -1247,7 +1290,7 @@ const thumbQueue = []; let thumbBusy = false;
 /* ================== Řazení miniatur ================== */
 // týká se jen pořadí v levém panelu; export dál čísluje podle matrice (uvnitř části dle data)
 const LS_SORT = 'fotoprohlidky.razeni.v1';
-const SORT_LABELS = {date:'datum', dateDesc:'datum (od nejnovější)', name:'název (A → Z)', nameDesc:'název (Z → A)'};
+const SORT_LABELS = {date:'datum', dateDesc:'datum (od nejnovější)', name:'název (A → Z)', nameDesc:'název (Z → A)', export:'název exportu (A → Z)'};
 let sortMode = SORT_LABELS[lsGet(LS_SORT)] ? lsGet(LS_SORT) : 'date';
 function sortCmp(){
   const byName = (a, b) => a.name.localeCompare(b.name, 'cs', {numeric:true});
@@ -1255,6 +1298,11 @@ function sortCmp(){
   if (sortMode === 'dateDesc') return (a, b) => byDate(b, a);
   if (sortMode === 'name') return (a, b) => byName(a, b) || (a.date - b.date);
   if (sortMode === 'nameDesc') return (a, b) => byName(b, a) || (b.date - a.date);
+  if (sortMode === 'export'){ // v3.39: pořadí jako v exportu (budoucí názvy), nepřiřazené na konci podle data
+    const rank = new Map(); try { buildPlan().forEach((x, i) => rank.set(x.photo, i)); } catch(e){}
+    const rk = p => rank.has(p) ? rank.get(p) : Infinity;
+    return (a, b) => (rk(a) - rk(b)) || byDate(a, b);
+  }
   return byDate;
 }
 function setSort(m){
@@ -1271,7 +1319,8 @@ function setSort(m){
   renderAll();
   state.photos[state.idx]?.el?.scrollIntoView({block:'center'});
 }
-document.querySelectorAll('input[name=srt]').forEach(r => r.addEventListener('change', e => { e.target.blur(); setSort(e.target.value); }));
+// click (ne change): opětovný klik na zvolené řazení ho přepočítá (u „název exportu“ po dalším přiřazování)
+document.querySelectorAll('input[name=srt]').forEach(r => r.addEventListener('click', e => { e.target.blur(); setSort(e.target.value); }));
 const LS_SDET = 'fotoprohlidky.panelmenu.v1';
 try { const o = JSON.parse(lsGet(LS_SDET) || '{}'); ['detFlt', 'detSort'].forEach(id => { if (o[id]) $(id).open = true; }); } catch(e){}
 ['detFlt', 'detSort'].forEach(id => $(id).addEventListener('toggle', () => lsSet(LS_SDET, JSON.stringify({detFlt:$('detFlt').open, detSort:$('detSort').open}))));
@@ -1376,6 +1425,12 @@ function redo(){ stepHistory(redoStack, undoStack, 'Není co opakovat', 'Znovu p
 // vezme stav z jednoho zásobníku, současný stav uloží do druhého (zpět ↔ vpřed)
 function stepHistory(from, to, emptyMsg, okMsg){
   const u0 = from.pop(); if (!u0){ toast(emptyMsg); return; }
+  if (u0.rm || u0.unrm){ // vyřazení fotky z výběru
+    if (u0.key !== state.srcKey) return;
+    if (u0.rm){ const i = putBackPhoto(u0.rm, u0.at); to.push({unrm:u0.rm, key:u0.key}); go(i); toast(okMsg + ' – fotka zpět ve výběru'); }
+    else { const i = takeOutPhoto(u0.unrm); if (i < 0) return; to.push({rm:u0.unrm, at:i, key:u0.key}); if (state.photos.length) go(Math.min(i, state.photos.length - 1)); else renderAll(); toast(okMsg + ' – fotka vyřazena'); }
+    if (to.length > 200) to.shift(); scheduleSave(); return;
+  }
   const list = u0.group || [u0], back = [];
   let last = -1;
   for (const u of list){
@@ -1474,6 +1529,31 @@ function go(i){
 }
 function step(dir){ const i = nextIdx(dir, false); if (i >= 0) go(i); }
 
+/* ---- v3.39: vyřazení fotky z výběru (Shift+Delete) – originál zůstává, jen zmizí ze seznamu a z exportu ---- */
+function takeOutPhoto(p){
+  const i = state.photos.indexOf(p); if (i < 0) return -1;
+  state.photos.splice(i, 1); p.el?.remove(); state.removed.add(p.name);
+  if (state.idx > i || state.idx >= state.photos.length) state.idx--;
+  return i;
+}
+function putBackPhoto(p, at){
+  at = Math.max(0, Math.min(at, state.photos.length));
+  const nx = state.photos[at]; state.photos.splice(at, 0, p); state.removed.delete(p.name);
+  if (p.el) $('thumbs').insertBefore(p.el, nx && nx.el ? nx.el : null);
+  return at;
+}
+function removeCurrent(){
+  const p = state.photos[state.idx]; if (!p) return;
+  if (cmp.on) compareOff();
+  const i = takeOutPhoto(p);
+  undoStack.push({rm:p, at:i, key:state.srcKey}); if (undoStack.length > 200) undoStack.shift(); redoStack.length = 0;
+  toast('Fotka vyřazena z výběru (originál zůstává). Ctrl+Z ji vrátí.');
+  let j = -1; for (let k = i; k < state.photos.length; k++) if (passFilter(state.photos[k])){ j = k; break; }
+  if (j < 0) for (let k = i - 1; k >= 0; k--) if (passFilter(state.photos[k])){ j = k; break; }
+  if (j >= 0) go(j); else { state.idx = state.photos.length ? Math.min(i, state.photos.length - 1) : -1; renderAll(); }
+  scheduleSave();
+}
+
 /* ================== Přiřazení ================== */
 function assign(partId, ref){
   const p = state.photos[state.idx]; if (!p) return;
@@ -1507,7 +1587,8 @@ function commitNum(){
   assign(part.id, r);
 }
 
-// L 27 Enter = sloupek 27 (chybí-li, přidá se jako mezilehlý), L 27.2 = s upřesněním 2 (proti směru)
+// L 27 Enter = sloupek 27 (chybí-li, přidá se jako mezilehlý), L 27.2 = s upřesněním 2 (proti směru);
+// líc / rub podle naposledy přiřazeného sloupku před touto fotkou (na začátku líc)
 function commitCol(){
   const m = state.numBuf.match(/^L(\d+)(?:\.(\d))?$/); state.numBuf = '';
   if (!m){ toast('Napište L, číslo sloupku a Enter (např. L 27, nebo L 27.2 = proti směru).', true); renderSide(); return; }
@@ -1519,13 +1600,15 @@ function commitCol(){
     if (!setWall(Object.assign({}, state.wall, {extra:[...(state.wall.extra || []), k].sort((a, b) => a - b)}))){ renderSide(); return; }
     toast(`Přidán sloupek ${k}`);
   }
-  const part = curParts().find(p => p.id === tp.id + ':s' + k);
+  let face = 'lic';
+  for (let i = state.idx - 1; i >= 0; i--){ const q = state.photos[i], qp = q.partId && partById(q.partId); if (qp && qp.col){ face = qp.face || 'lic'; break; } }
+  const part = curParts().find(p => p.id === tp.id + ':s' + k + (face === 'rub' ? 'r' : ''));
   if (!part){ renderSide(); return; }
   if (r){ const set = refineOf(part); if (!set.has(r)){ toast(`Sloupek nemá upřesnění ${r} (má ${[...set.keys()].join(', ')}).`, true); renderAll(); return; } }
   if (state.idx < 0){ renderAll(); return; }
   assign(part.id, r);
 }
-// + = další v pořadí podle předchozí přiřazené fotky (sloupek 10 po → 10 proti → 20 po…; jinde stejná část), − = totéž směrem k nižším sloupkům
+// + = další v pořadí podle předchozí přiřazené fotky (sloupek 10 líc po → 10 líc proti → 20 líc po…, rub zvlášť; jinde stejná část), − = totéž směrem k nižším sloupkům
 function assignNextInSeq(dir = 1){
   const p = state.photos[state.idx]; if (!p) return;
   let prev = null;
@@ -1534,13 +1617,13 @@ function assignNextInSeq(dir = 1){
   const parts = curParts(), part = partById(prev.partId);
   let id = part.id, r = prev.ref || null;
   if (part.col){
-    if (r === 1 || r === 3) r++; // po směru → proti směru (líc 1→2, rub 3→4)
+    if (r === 1) r = 2; // po směru → proti směru
     else {
       const ex = new Set(state.wall.extra || []), i = parts.indexOf(part);
       const rest = dir > 0 ? parts.slice(i + 1) : parts.slice(0, i).reverse();
-      const nx = rest.find(x => x.col && !ex.has(x.col)); // mezilehlé (jen při závadě) přeskočí
+      const nx = rest.find(x => x.col && x.face === part.face && !ex.has(x.col)); // stejná strana (líc / rub); mezilehlé (jen při závadě) přeskočí
       if (!nx){ toast(dir > 0 ? `Za sloupkem ${part.col} už další není.` : `Před sloupkem ${part.col} už žádný není.`, true); return; }
-      id = nx.id; if (r === 2 || r === 4) r--;
+      id = nx.id; if (r === 2) r = 1;
     }
   }
   state.numBuf = ''; assign(id, r);
@@ -1655,7 +1738,7 @@ note.addEventListener('input', () => {
   renderInfo(); scheduleSave();
 });
 note.addEventListener('keydown', e => {
-  if (e.key === 'Enter'){ e.preventDefault(); note.value = note.value.trim(); note.dispatchEvent(new Event('input')); note.blur(); }
+  if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey)){ e.preventDefault(); note.value = note.value.trim(); note.dispatchEvent(new Event('input')); note.blur(); }
   else if (e.key === 'Escape'){ e.preventDefault(); note.value = noteBefore; note.dispatchEvent(new Event('input')); note.blur(); }
   e.stopPropagation();
 });
@@ -2319,7 +2402,7 @@ function renderSchema(){
   const n = state.fields, sups = supportsOf(n), parts = curParts();
   const counts = {}; state.photos.forEach(p => { if (p.partId) counts[p.partId] = (counts[p.partId] || 0) + 1; });
   const cp = state.photos[state.idx], curId = cp && cp.partId;
-  const byName = nm => parts.find(p => p.name === nm);
+  const byName = nm => parts.find(p => sameName(p.name, nm));
   const cls = nm => { const p = byName(nm); return 'el' + (p && counts[p.id] ? ' has' : '') + (p && p.id === curId ? ' cur' : ''); };
   const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const W = Math.max(1000, 160 + n * 120), x0 = 80, x1 = W - 80;
@@ -2402,7 +2485,7 @@ function renderArchSchema(){
   const svg = $('schemaSvg'), n = state.fields, sups = supportsOf(n), parts = curParts(), cp = state.photos[state.idx];
   const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const cnt = {}; state.photos.forEach(p => { if (p.partId) cnt[p.partId] = (cnt[p.partId] || 0) + 1; });
-  const byName = nm => parts.find(p => p.name === nm);
+  const byName = nm => parts.find(p => sameName(p.name, nm));
   const cls = nm => { const p = byName(nm); return 'el' + (p && cnt[p.id] ? ' has' : '') + (p && cp && cp.partId === p.id ? ' cur' : ''); };
   const tit = nm => { const p = byName(nm); return `<title>${esc(p ? pad2(p.num) + ' ' + p.name : nm)}: ${p ? cnt[p.id] || 0 : 0} fotek</title>`; };
   const W = Math.max(1000, 160 + n * 150), x0 = 90, x1 = W - 90;
@@ -2440,7 +2523,7 @@ function renderCulvSchema(){
   const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const cnt = {}; state.photos.forEach(p => { if (p.partId) cnt[p.partId] = (cnt[p.partId] || 0) + 1; });
   const cls = p => 'el' + (p && cnt[p.id] ? ' has' : '') + (p && cp && cp.partId === p.id ? ' cur' : '');
-  const byName = nm => parts.find(p => p.name === nm);
+  const byName = nm => parts.find(p => sameName(p.name, nm));
   const nt = Math.max(1, w.tubes | 0), at = Math.min(nt, Math.max(1, w.tube | 0)), off = (at - 1) * 1000, ck = culvKind(w), U = ck.unit.charAt(0).toUpperCase() + ck.unit.slice(1);
   const xsec = 120 + nt * 44, sw = n ? Math.max(40, (700 - xsec) / n) : 0, W = Math.max(1000, 300 + sw * n + xsec), x0 = 150, x1 = x0 + sw * n;
   svg.setAttribute('viewBox', `0 0 ${W} 190`); svg.style.width = W > 1000 ? W + 'px' : '100%';
@@ -2510,7 +2593,7 @@ function renderWallSchema(){
   const dx = n > 1 ? Math.max(28, 860 / (n - 1)) : 0, // min. šířka panelu, aby šel pohodlně kliknout (dlouhá stěna se posouvá kolečkem)
     W = Math.max(1000, 140 + dx * (n - 1)), X = k => n > 1 ? 70 + (k - 1) * dx : 500;
   svg.setAttribute('viewBox', `0 0 ${W} 190`); svg.style.width = W > 1000 ? W + 'px' : '100%';
-  const ex = new Set(w.extra || []), byCol = new Map(parts.filter(p => p.col).map(p => [p.col, p]));
+  const ex = new Set(w.extra || []), byCol = new Map(parts.filter(p => p.col && p.face !== 'rub').map(p => [p.col, p])), byColR = new Map(parts.filter(p => p.col && p.face === 'rub').map(p => [p.col, p]));
   let g = `<rect class="wallp" x="${X(1)}" y="78" width="${Math.max(4, X(n) - X(1))}" height="44"/>`;
   g += `<line x1="20" y1="140" x2="${W - 20}" y2="140" stroke="#6b7480" stroke-width="2"/>`;
   g += `<text x="${X(1)}" y="18" text-anchor="${n > 1 ? 'start' : 'middle'}">začátek → směr staničení</text>`;
@@ -2540,8 +2623,9 @@ function renderWallSchema(){
       continue;
     }
     const c = (id, r) => (cnt[r == null ? id : id + '|' + r] ? ' has' : '') + (cp && cp.partId === id && (r == null || (cp.ref || 0) === r) ? ' cur' : '');
-    g += `<rect class="el${ex.has(k) ? ' extra' : ''}${c(pt.id)}" data-col="${k}" x="${x - 5}" y="64" width="10" height="76"><title>${esc(pt.num + ' ' + pt.name)}${ex.has(k) ? ' (mezilehlý – kliknutím odebrat)' : ''}: ${cnt[pt.id] || 0} fotek</title></rect>`;
-    g += `<text x="${x}" y="160" text-anchor="middle" style="font-weight:600">${k}</text><text x="${x}" y="178" text-anchor="middle" style="font-size:11px;opacity:.7">${pad2(pt.num)}</text>`;
+    // levá polovina = líc, pravá = rub
+    [[pt, x - 5], [byColR.get(k), x]].forEach(([q, qx]) => { if (q) g += `<rect class="el${ex.has(k) ? ' extra' : ''}${c(q.id)}" data-col="${k}" x="${qx}" y="64" width="5" height="76"><title>${esc(q.num + ' ' + q.name)}${ex.has(k) ? ' (mezilehlý – kliknutím odebrat)' : ''}: ${cnt[q.id] || 0} fotek</title></rect>`; });
+    g += `<text x="${x}" y="160" text-anchor="middle" style="font-weight:600">${k}</text><text x="${x}" y="178" text-anchor="middle" style="font-size:11px;opacity:.7">${pad2(pt.num)}${byColR.get(k) ? '/' + pad2(byColR.get(k).num) : ''}</text>`;
   }
   svg.innerHTML = g;
 }
@@ -2614,7 +2698,8 @@ document.addEventListener('keydown', e => {
     case 'ArrowLeft': case 'PageUp': e.preventDefault(); step(-1); break;
     case 'Home': e.preventDefault(); { const f = state.photos.findIndex(passFilter); if (f >= 0) go(f); } break;
     case 'End': e.preventDefault(); { for (let i = state.photos.length-1; i >= 0; i--) if (passFilter(state.photos[i])) { go(i); break; } } break;
-    case 'Delete': e.preventDefault(); unassign(); break;
+    case 'Delete': e.preventDefault(); if (e.shiftKey) removeCurrent(); else unassign(); break;
+    case 'Tab': if (state.idx >= 0 && !e.shiftKey){ e.preventDefault(); note.focus(); note.select(); } break;
     case 'f': case 'F': e.preventDefault(); {
       const p = state.photos[state.idx];
       if (state.filter.startsWith('p:')) setFilter('all');
@@ -2662,6 +2747,7 @@ function saveWork(){
     const part = p.partId && partById(p.partId);
     items[p.name] = {keep:p.keep || null, partId:p.partId, ref:p.ref || null, num:part ? part.num : null, partName:part ? part.name : null, note:p.note, defect:p.defect, lx:p.lx || false, rot:p.rot || 0, shapes:p.shapes || [], adj:adjOn(p.adj) ? p.adj : null, crop:p.crop || null};
   });
+  (state.removed || []).forEach(n => { items[n] = {removed:true}; }); // vyřazené z výběru
   if (!Object.keys(items).length){ try { localStorage.removeItem(k); } catch(e){} return; }
   lsSet(k, JSON.stringify({t:Date.now(), typeKey:state.typeKey, fields:state.fields, bridge:state.bridge, wall:state.wall, label:state.srcLabel, total:state.photos.length,
     assigned:state.photos.filter(isDone).length, items}));
@@ -2696,11 +2782,14 @@ function restoreWork(auto){
   state.fields = w.fields || 1; state.bridge = w.bridge || {}; state.wall = w.wall || defaultWall(); partsVer++;
   const parts = curParts();
   state.photos.forEach(p => {
-    const it = w.items[p.name]; if (!it) return;
+    const it = w.items[p.name]; if (!it || it.removed) return;
     const part = parts.find(x => x.id === it.partId) || parts.find(x => x.num === it.num && x.name === it.partName);
     p.partId = part ? part.id : null; p.ref = part ? (it.ref || null) : null; p.keep = part ? null : (it.keep || null); p.note = it.note || ''; p.defect = !!it.defect; p.lx = !!it.lx; p.shapes = it.shapes || []; p.adj = it.adj || null; p.crop = it.crop || null; p.rot = it.rot || 0;
   });
-  toast('Rozdělaná práce obnovena');
+  const rem = Object.keys(w.items).filter(n => w.items[n].removed);
+  if (rem.length){ rem.forEach(n => state.removed.add(n)); state.photos = state.photos.filter(p => !state.removed.has(p.name)); state.idx = state.photos.length ? 0 : -1; }
+  if (sortMode === 'export') state.photos.sort(sortCmp());
+  toast('Rozdělaná práce obnovena' + (rem.length ? ` (${rem.length} fotek vyřazeno z výběru)` : ''));
   scheduleSave();
 }
 
